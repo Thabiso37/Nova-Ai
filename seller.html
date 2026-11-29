@@ -1375,7 +1375,7 @@ sb.auth.getSession().then(({data,error}) => {
     try{
       const {data,error}=await sb.auth.getSession();
       if(error||!data?.session?.access_token)throw new Error("Please sign in again before purchasing banner advertising.");
-      const response=await fetch("https://novaai-market-ai-backend.onrender.com/banner-ad/checkout",{
+      const response=await fetch("https://nxplffvklkopwfjaqexo.supabase.co/functions/v1/novaai-banner-payments?mode=checkout",{
         method:"POST",
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},
         body:JSON.stringify({
