@@ -1474,7 +1474,10 @@ function renderWishlist(){
   const wishlistBanner=createWishlistAdBoard("wishlistAdSlot","wishlist_banner","NOVAAI Wishlist top advertising board");
   const wishlistFooter=createWishlistAdBoard("wishlistFooterAd","wishlist_footer","NOVAAI Wishlist bottom advertising board");
   section.insertBefore(wishlistBanner,section.children[1]||null);
-  document.getElementById("pageFooterAdBoards")?.appendChild(wishlistFooter);
+  const footerBoards=document.getElementById("pageFooterAdBoards");
+  /* renderWishlist() runs repeatedly; keep exactly one Wishlist footer board. */
+  footerBoards?.querySelectorAll('[data-nova-ad-slot="wishlist_footer"]').forEach(board=>board.remove());
+  footerBoards?.appendChild(wishlistFooter);
   section.querySelectorAll("[data-wishlist-open]").forEach(button=>{
     button.addEventListener("click",()=>{
       const product=products.find(item=>wishlistProductKey(item.dbId||item.id)===wishlistProductKey(button.dataset.wishlistOpen));
