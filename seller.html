@@ -200,8 +200,28 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 <button type="button" onclick="openSellerPage('portalStd')">Account &amp; Sign-In</button>
 <button type="button" onclick="openSellerPage('sellerListingEditorPage')">Add Listing</button>
 <button type="button" onclick="openSellerPage('sellerModerationPage')">Product Moderation</button>
+<button type="button" onclick="openSellerPage('sellerBannerAdvertisingPage')">Banner Advertising</button>
 <button type="button" onclick="openSellerPage('sellerSupportPage')">Help &amp; Support</button>
 </nav>
+<section class="seller-page-card hidden" id="sellerBannerAdvertisingPage" aria-label="Banner Advertising">
+  <h3>Banner Advertising</h3>
+  <p class="seller-page-description">Promote your business with a paid banner on NOVAAI MARKET. Ordinary marketplace listings remain free. Banner advertising is optional and charged once per campaign.</p>
+  <div class="notice" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af;margin:12px 0">
+    <strong>Fixed banner advertising prices</strong><br>
+    7 days — R50 · 14 days — R100 · 30 days — R200
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
+    <article class="panel"><h4>7 days</h4><p style="font-size:26px;font-weight:900;margin:8px 0">R50</p><p class="seller-page-description">Once-off banner campaign</p></article>
+    <article class="panel"><h4>14 days</h4><p style="font-size:26px;font-weight:900;margin:8px 0">R100</p><p class="seller-page-description">Once-off banner campaign</p></article>
+    <article class="panel"><h4>30 days</h4><p style="font-size:26px;font-weight:900;margin:8px 0">R200</p><p class="seller-page-description">Once-off banner campaign</p></article>
+  </div>
+  <h4 style="margin:20px 0 6px">Available banner placements</h4>
+  <ul style="line-height:1.9;padding-left:20px">
+    <li>Homepage banner</li><li>Retail category banner</li><li>Motors category banner</li><li>Property category banner</li>
+  </ul>
+  <div class="notice" style="margin:14px 0">PayFast checkout is not connected yet. No payment will be requested or collected from this page until the secure payment connection and payment-confirmation checks are completed.</div>
+  <p class="seller-page-description">After PayFast is connected, this page will let you submit your banner image, destination link, placement and campaign duration. A banner will only be scheduled after the server verifies successful payment. Campaigns will end automatically on their expiry date.</p>
+</section>
 <div class="panel" id="sellerPublicLocationPanel" style="margin:14px 0">
 <h3>Public seller location</h3>
 <p class="muted">Choose the province, town/city and suburb or area where your business or listing is based. These details help buyers find sellers through nearby search and are shown publicly when you approve the display. Do not enter a street address or private home address. If you provide device GPS coordinates, they are used to create the public area pin and are rounded to about 1 km before shoppers can see them.</p>
@@ -451,7 +471,7 @@ function resizeSellerSupportFrame() {
 window.addEventListener("resize", resizeSellerSupportFrame);
 
 function openSellerPage(id) {
-  const validPages = ["sellerPublicLocationPanel","marketplaceAccessStatus","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerSupportPage"];
+  const validPages = ["sellerPublicLocationPanel","marketplaceAccessStatus","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerBannerAdvertisingPage","sellerSupportPage"];
   if (!validPages.includes(id)) return;
   const inventoryPanel = document.getElementById("sellerInventoryPanel");
   const inventoryPage = ["sellerListingEditorPage","sellerModerationPage"].includes(id);
@@ -463,6 +483,7 @@ function openSellerPage(id) {
   document.getElementById("sellerInventoryTabs").classList.toggle("hidden", !inventoryPage);
   document.getElementById("sellerListingEditorPage").classList.toggle("hidden", id !== "sellerListingEditorPage");
   document.getElementById("sellerModerationPage").classList.toggle("hidden", id !== "sellerModerationPage");
+  document.getElementById("sellerBannerAdvertisingPage").classList.toggle("hidden", id !== "sellerBannerAdvertisingPage");
   document.getElementById("sellerSupportPage").classList.toggle("hidden", id !== "sellerSupportPage");
   document.getElementById("portalStd").classList.toggle("hidden", id === "sellerSupportPage");
   if (id === "sellerSupportPage") resizeSellerSupportFrame();
