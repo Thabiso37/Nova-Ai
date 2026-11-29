@@ -146,7 +146,7 @@
     if(imageNode&&imageNode.tagName==='IMG')imageNode.style.display='none';
 
     const oldMedia=Array.from(host.querySelectorAll(
-      ':scope > img[data-nova-ad-image],:scope > video[data-nova-ad-video]'
+      ':scope > img[data-nova-ad-image],:scope > video[data-nova-ad-video],:scope > img[data-nova-ad-backdrop]'
     ));
 
     const media=document.createElement(isVideo?'video':'img');
@@ -175,7 +175,20 @@
       media.loading='eager';
     }
 
-    media.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center center;display:block;z-index:1;opacity:0;transition:opacity 450ms ease;pointer-events:none';
+    media.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center center;display:block;z-index:1;opacity:0;transition:opacity 450ms ease;pointer-events:none';
+
+    // Fill unused banner space with a soft, enlarged copy while keeping the full product visible.
+    if(!isVideo){
+      const backdrop=document.createElement('img');
+      backdrop.setAttribute('data-nova-ad-backdrop','1');
+      backdrop.alt='';
+      backdrop.setAttribute('aria-hidden','true');
+      backdrop.decoding='async';
+      backdrop.loading='eager';
+      backdrop.src=mediaUrl;
+      backdrop.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;filter:blur(18px);transform:scale(1.08);opacity:.58;display:block;z-index:0;pointer-events:none';
+      host.insertBefore(backdrop,host.firstChild);
+    }
 
     if(id==='motors_banner'){
       media.style.left='0';
@@ -211,7 +224,7 @@
         if(old.tagName==='VIDEO')old.pause();
         old.remove();
       });
-      media.style.zIndex='0';
+      media.style.zIndex='1';
     },500);
 
     if(isVideo){
