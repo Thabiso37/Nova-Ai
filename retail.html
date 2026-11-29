@@ -1876,10 +1876,11 @@ renderWishlist();
 /* Bottom promotional boards: Shop, Motors and Property only. */
 #pageFooterAdBoards{display:flex;flex-direction:column;gap:14px;width:min(1100px,calc(100% - 28px));margin:0 auto 18px}
 #pageFooterAdBoards .nova-footer-ad{width:100%;margin:0}
-/* Remove the two empty footer advertising boxes; active approved campaigns remain visible. */
-#shopFooterAd.nova-ad-empty,
-#pageFooterAdBoards [data-nova-ad-slot="wishlist_footer"].nova-ad-empty{display:none!important}
-#wishlist [data-nova-ad-slot="wishlist_banner"].nova-ad-empty{display:none!important}
+/* Hide only boards confirmed by the campaign feed to have no active campaign.
+   Do not hide a board merely because its creative is still loading or unavailable. */
+#shopFooterAd.nova-ad-empty[data-nova-ad-status="awaiting_management_campaign"],
+#pageFooterAdBoards [data-nova-ad-slot="wishlist_footer"].nova-ad-empty[data-nova-ad-status="awaiting_management_campaign"],
+#wishlist [data-nova-ad-slot="wishlist_banner"].nova-ad-empty[data-nova-ad-status="awaiting_management_campaign"]{display:none!important}
 .nova-footer-ad{position:relative;display:flex;align-items:stretch;min-height:142px;margin:18px 0 12px;overflow:hidden;border:1px solid #234f88;border-radius:16px;background:linear-gradient(115deg,#10284b 0%,#174ea6 58%,#2869b8 100%);color:#fff;isolation:isolate;box-shadow:0 8px 22px rgba(16,40,75,.16)}
 .nova-footer-ad[hidden]{display:none!important}
 .nova-footer-ad-image{position:absolute;inset:0;z-index:-1;background-position:center;background-size:cover;opacity:.38;transition:opacity .3s ease}
