@@ -211,13 +211,14 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
   </div>
   <div class="field"><label for="bannerPlacement">Advertising board</label>
     <select id="bannerPlacement" required>
-      <option value="home_hero">Homepage hero</option><option value="shop_tv">Retail shop TV</option><option value="cart_banner">Cart banner</option><option value="wishlist_banner">Wishlist banner</option><option value="motors_banner">Motors banner</option><option value="property_banner">Property banner</option><option value="shop_footer">Retail footer</option><option value="motors_footer">Motors footer</option><option value="property_footer">Property footer</option>
+      <option value="home_hero">Homepage hero</option><option value="shop_tv">Retail shop TV</option><option value="cart_banner">Enquiry List – Store-name board (text only)</option><option value="wishlist_banner">Wishlist banner</option><option value="motors_banner">Motors banner</option><option value="property_banner">Property banner</option><option value="shop_footer">Retail footer</option><option value="motors_footer">Motors footer</option><option value="property_footer">Property footer</option>
     </select>
   </div>
-  <div class="field"><label for="bannerCampaignType">What do you want to advertise?</label>
+  <div class="field" id="bannerCampaignTypeField"><label for="bannerCampaignType">What do you want to advertise?</label>
     <select id="bannerCampaignType" required><option value="product">Advertise my product</option><option value="store">Advertise my store</option></select>
   </div>
   <div class="field" id="bannerProductField"><label for="bannerProductSelect">Choose an approved product</label><select id="bannerProductSelect" required><option value="">Loading your approved products…</option></select><small class="seller-page-description">Only your approved, live listings are shown. The banner image and destination are filled automatically from the product you select.</small></div>
+  <div class="notice" id="bannerNameBoardNote" hidden style="margin:12px 0;background:#ecfeff;border-color:#a5f3fc;color:#155e75"><strong>Enquiry List store-name board</strong><br>Only your approved store name will appear in large text. No product photo, store banner, logo or extra advertising wording is displayed. Your name appears after payment verification and NOVAAI Admin approval, and disappears automatically when the paid period ends.</div>
   <div class="panel" id="bannerStorePreview" hidden style="margin:12px 0"><strong id="bannerStoreName"></strong><p id="bannerStoreDescription" class="seller-page-description"></p><p id="bannerStoreImageStatus" class="seller-page-description"></p></div>
   <div class="grid"><div class="field"><label for="bannerTitle">Banner title</label><input id="bannerTitle" maxlength="100" required></div><div class="field"><label for="bannerCta">Button text</label><input id="bannerCta" maxlength="36" value="View now" required></div></div>
   <div class="field"><label for="bannerDescription">Short description (optional)</label><textarea id="bannerDescription" maxlength="180" rows="2"></textarea></div>
@@ -1380,11 +1381,23 @@ sb.auth.getSession().then(({data,error}) => {
     updateCampaignSelection();loading=false;
   }
   function updateCampaignSelection(){
+    const isNameBoard=$("bannerPlacement").value==="cart_banner";
     const type=$("bannerCampaignType").value,isProduct=type==="product";
-    $("bannerProductField").hidden=!isProduct;$("bannerStorePreview").hidden=isProduct;
-    $("bannerProductSelect").required=isProduct;
+    $("bannerNameBoardNote").hidden=!isNameBoard;
+    $("bannerCampaignTypeField").hidden=isNameBoard;
+    $("bannerProductField").hidden=isNameBoard||!isProduct;
+    $("bannerStorePreview").hidden=isNameBoard||isProduct;
+    $("bannerProductSelect").required=!isNameBoard&&isProduct;
+    $("bannerTitle").readOnly=isNameBoard;
+    $("bannerTitle").required=true;
+    $("bannerCta").closest(".field").hidden=isNameBoard;
+    $("bannerDescription").closest(".field").hidden=isNameBoard;
     selected=null;
-    if(isProduct){
+    if(isNameBoard&&store){
+      $("bannerTitle").value=store.store_name||"";
+      $("bannerDescription").value="";
+      $("bannerCta").value="Visit store";
+    }else if(isProduct){
       selected=products.find(p=>String(p.id)===$("bannerProductSelect").value)||null;
       if(selected){$("bannerTitle").value=selected.name||"";$("bannerDescription").value=selected.description||"";$("bannerCta").value="View product";}
     }else if(store){
@@ -1395,6 +1408,7 @@ sb.auth.getSession().then(({data,error}) => {
   }
   $("bannerCampaignType").addEventListener("change",updateCampaignSelection);
   $("bannerProductSelect").addEventListener("change",updateCampaignSelection);
+  $("bannerPlacement").addEventListener("change",updateCampaignSelection);
   async function checkout(){
     const button=$("bannerPayButton");button.disabled=true;message("Preparing secure checkout…");
     try{
@@ -1402,7 +1416,12 @@ sb.auth.getSession().then(({data,error}) => {
       if(error||!data?.session?.access_token)throw new Error("Please sign in again before purchasing banner advertising.");
       const type=$("bannerCampaignType").value;
       let creativeUrl="",destinationUrl="",title=$("bannerTitle").value.trim();
-      if(type==="product"){
+      const isNameBoard=$("bannerPlacement").value==="cart_banner";
+      if(isNameBoard){
+        if(!store||!store.store_slug)throw new Error("An approved NOVAAI store is required for the Enquiry List board.");
+        title=store.store_name||"";
+        destinationUrl=new URL("./store-page.html?store="+encodeURIComponent(store.store_slug),location.href).href;
+      }else if(type==="product"){
         selected=products.find(p=>String(p.id)===$("bannerProductSelect").value)||null;
         if(!selected)throw new Error("Choose one of your approved products.");
         creativeUrl=productImage(selected);destinationUrl=productDestination(selected);
@@ -1416,7 +1435,7 @@ sb.auth.getSession().then(({data,error}) => {
       if(!title)throw new Error("Enter a banner title.");
       const response=await fetch("https://nxplffvklkopwfjaqexo.supabase.co/functions/v1/novaai-banner-payments?mode=checkout",{
         method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},
-        body:JSON.stringify({placement_slot:$("bannerPlacement").value,title,description:$("bannerDescription").value.trim(),creative_url:creativeUrl,destination_url:destinationUrl,cta_text:$("bannerCta").value.trim(),duration_days:Number($("bannerDuration").value),campaign_type:type,product_id:type==="product"?String(selected.id):null})
+        body:JSON.stringify({placement_slot:$("bannerPlacement").value,title,description:$("bannerDescription").value.trim(),creative_url:creativeUrl,destination_url:destinationUrl,cta_text:$("bannerCta").value.trim(),duration_days:Number($("bannerDuration").value),campaign_type:isNameBoard?"store_name":type,product_id:!isNameBoard&&type==="product"?String(selected.id):null})
       });
       const result=await response.json();if(!response.ok)throw new Error(result.error||"Checkout could not be prepared.");
       const paymentForm=document.createElement("form");paymentForm.method="POST";paymentForm.action=result.checkout_url;paymentForm.style.display="none";
