@@ -78,7 +78,10 @@ async function loadStorePage(){
    result=await sb.from("seller_stores").select("user_id,store_name,store_slug,status,store_banner_url").eq("store_slug",slug).eq("status","approved").maybeSingle();
   }
   if(result.error)throw result.error;
-  const store=result.data;if(!store){root.textContent="This approved store is unavailable.";return;}\n  const storeBackground=/^#[0-9a-f]{6}$/i.test(store.store_background_color||"")?store.store_background_color:"#ffffff";\n  document.body.style.backgroundColor=storeBackground;\n  const storeMain=document.querySelector("main");if(storeMain)storeMain.style.backgroundColor=storeBackground;
+  const store=result.data;if(!store){root.textContent="This approved store is unavailable.";return;}
+  const storeBackground=/^#[0-9a-f]{6}$/i.test(store.store_background_color||"")?store.store_background_color:"#ffffff";
+  document.body.style.backgroundColor=storeBackground;
+  const storeMain=document.querySelector("main");if(storeMain)storeMain.style.backgroundColor=storeBackground;
   const authPromise=sb.auth.getUser().catch(error=>({data:{user:null},error}));
   const nextView=document.createDocumentFragment();
   const banner=document.createElement("div");banner.className="nova-store-banner";
