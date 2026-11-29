@@ -80,11 +80,28 @@ async function loadStorePage(){
   if(result.error)throw result.error;
   const store=result.data;if(!store){root.textContent="This approved store is unavailable.";return;}
   const storeBackground=/^#[0-9a-f]{6}$/i.test(store.store_background_color||"")?store.store_background_color:"#ffffff";
-  document.documentElement.style.backgroundColor=storeBackground;
+  document.documentElement.style.setProperty("background-color",storeBackground,"important");
+  document.documentElement.style.setProperty("background-image","none","important");
   document.body.style.setProperty("background-color",storeBackground,"important");
   document.body.style.setProperty("background-image","none","important");
-  const storeMain=document.querySelector("main");if(storeMain){storeMain.style.setProperty("background-color",storeBackground,"important");storeMain.style.minHeight="calc(100vh - 58px)";}
+  document.body.style.setProperty("min-height","100vh","important");
+  const storeMain=document.querySelector("main");
+  if(storeMain){
+   storeMain.style.setProperty("background-color",storeBackground,"important");
+   storeMain.style.setProperty("background-image","none","important");
+   storeMain.style.setProperty("min-height","calc(100vh - 58px)","important");
+  }
+  root.style.setProperty("--nova-store-background",storeBackground);
   root.style.setProperty("background-color",storeBackground,"important");
+  root.style.setProperty("background-image","none","important");
+  root.style.setProperty("min-height","calc(100vh - 58px)","important");
+  let backgroundStyle=document.getElementById("novaStoreBackgroundStyles");
+  if(!backgroundStyle){
+   backgroundStyle=document.createElement("style");
+   backgroundStyle.id="novaStoreBackgroundStyles";
+   backgroundStyle.textContent="#novaStorePage{background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-identity,#novaStorePage .nova-store-products{background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-products-heading{padding:8px 10px;border-radius:8px;background-color:var(--nova-store-background)!important}";
+   document.head.append(backgroundStyle);
+  }
   const authPromise=sb.auth.getUser().catch(error=>({data:{user:null},error}));
   const nextView=document.createDocumentFragment();
   const banner=document.createElement("div");banner.className="nova-store-banner";
