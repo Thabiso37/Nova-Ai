@@ -95,7 +95,7 @@ header{box-shadow:0 3px 14px rgba(16,40,75,.07)}
 .seller-page-card h3,.panel h3,#sellerPublicLocationPanel h3,#marketplaceAccessStatus h3{font-size:17px;font-weight:850;letter-spacing:-.25px;color:#10284b}
 #portalStd{align-items:start;gap:18px}
 #portalStd>.panel{padding:20px;min-width:0}
-#sellerListingEditorPage,#sellerModerationPage,#sellerOrdersPage{scroll-margin-top:125px}
+#sellerListingEditorPage,#sellerModerationPage{scroll-margin-top:125px}
 #sellerPublicLocationPanel,#marketplaceAccessStatus,#portalStd{scroll-margin-top:125px}
 .field label{color:#33445d}
 .field input,.field select,.field textarea{border-radius:7px;border-color:#d7e0ec;background:#fbfcfe;padding:11px}
@@ -122,7 +122,7 @@ header{box-shadow:0 3px 14px rgba(16,40,75,.07)}
 #myProductsList .seller-property-card .property-card-actions .btn{flex:1;min-width:0;padding:6px 2px;font-size:9px;white-space:nowrap;border-radius:7px}
 #myProductsList>section{margin:14px 0!important;padding:14px!important;border:1px solid #e2e8f0!important;border-radius:9px!important;background:#f9fbfe}
 #myProductsList>section h3{font-size:14px;margin:0 0 12px}
-#sellerOrdersList>div{border-radius:9px!important;border-color:#dce4ef!important;box-shadow:0 3px 12px rgba(16,40,75,.04)}
+
 @media(max-width:760px){
  .head,main{padding-left:14px;padding-right:14px}
  .market-choice-grid{grid-template-columns:1fr}
@@ -200,7 +200,6 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 <button type="button" onclick="openSellerPage('portalStd')">Account &amp; Sign-In</button>
 <button type="button" onclick="openSellerPage('sellerListingEditorPage')">Add Listing</button>
 <button type="button" onclick="openSellerPage('sellerModerationPage')">Product Moderation</button>
-<button type="button" onclick="openSellerPage('sellerOrdersPage')">Orders &amp; Fulfilment</button>
 <button type="button" onclick="openSellerPage('sellerSupportPage')">Help &amp; Support</button>
 </nav>
 <div class="panel" id="sellerPublicLocationPanel" style="margin:14px 0">
@@ -333,18 +332,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 
     <div id="myProductsList"></div></section>
 
-    <!-- CUSTOMER ORDERS -->
-    <section class="seller-page-card" id="sellerOrdersPage"><h3 style="margin-top:0;">Customer Orders &amp; Fulfillment</h3>
 
-    <button class="btn outline" type="button" id="loadOrdersBtn">
-      Refresh Orders
-    </button>
-
-    <div id="sellerOrdersMsg" class="msg">
-      Sign in to view orders.
-    </div>
-
-    <div id="sellerOrdersList"></div></section>
 </div>
 </div>
 <section class="seller-page-card hidden" id="sellerSupportPage" aria-label="NOVAAI Support Centre" style="padding:0;border-radius:0;overflow:hidden">
@@ -463,10 +451,10 @@ function resizeSellerSupportFrame() {
 window.addEventListener("resize", resizeSellerSupportFrame);
 
 function openSellerPage(id) {
-  const validPages = ["sellerPublicLocationPanel","marketplaceAccessStatus","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerOrdersPage","sellerSupportPage"];
+  const validPages = ["sellerPublicLocationPanel","marketplaceAccessStatus","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerSupportPage"];
   if (!validPages.includes(id)) return;
   const inventoryPanel = document.getElementById("sellerInventoryPanel");
-  const inventoryPage = ["sellerListingEditorPage","sellerModerationPage","sellerOrdersPage"].includes(id);
+  const inventoryPage = ["sellerListingEditorPage","sellerModerationPage"].includes(id);
   document.getElementById("sellerPublicLocationPanel").classList.toggle("hidden", id !== "sellerPublicLocationPanel");
   document.getElementById("marketplaceAccessStatus").classList.toggle("hidden", id !== "marketplaceAccessStatus");
   document.getElementById("sellerAccountPanel").classList.toggle("hidden", id !== "sellerAccountPanel");
@@ -475,7 +463,6 @@ function openSellerPage(id) {
   document.getElementById("sellerInventoryTabs").classList.toggle("hidden", !inventoryPage);
   document.getElementById("sellerListingEditorPage").classList.toggle("hidden", id !== "sellerListingEditorPage");
   document.getElementById("sellerModerationPage").classList.toggle("hidden", id !== "sellerModerationPage");
-  document.getElementById("sellerOrdersPage").classList.toggle("hidden", id !== "sellerOrdersPage");
   document.getElementById("sellerSupportPage").classList.toggle("hidden", id !== "sellerSupportPage");
   document.getElementById("portalStd").classList.toggle("hidden", id === "sellerSupportPage");
   if (id === "sellerSupportPage") resizeSellerSupportFrame();
@@ -721,8 +708,6 @@ publish.disabled = true;
 publish.textContent = "Pending Approval";
 document.getElementById("myProductsList").innerHTML = "";
 document.getElementById("myProductsMsg").textContent = "Sign in to view items.";
-document.getElementById("sellerOrdersList").innerHTML = "";
-document.getElementById("sellerOrdersMsg").textContent = "Sign in to view orders.";
 refreshSeller2080();
 return true;
 }
@@ -865,8 +850,6 @@ approved ? "Your store is approved." :
 await loadMyProducts();
 
 if (version !== authVersion) return;
-
-await loadSellerOrders();
 refreshSeller2080();
 return true;
 }
@@ -1252,7 +1235,7 @@ async function deleteProduct(id) {
   const {data: target} = await sb.from("Products").select("category").eq("id",id).eq("seller_id",user.id).maybeSingle();
   const targetMarket=target && (motorCategories.includes(target.category)?"motors":propertyCategories.includes(target.category)?"property":"retail");
   if(!targetMarket || !requireMarketplaceAccess(targetMarket)) return;
-  if (!confirm("Delete this listing permanently? This will not delete any orders already placed.")) return;
+  if (!confirm("Delete this listing permanently?")) return;
   const { error } = await sb.from("Products").delete().eq("id", id).eq("seller_id", user.id);
   if (error) {
     document.getElementById("myProductsMsg").textContent = "Delete failed: " + error.message;
@@ -1326,384 +1309,6 @@ sb.auth.getSession().then(({data,error}) => {
   msg("authMsg", "Your saved sign-in could not be checked just now. Your seller data has not been changed; please retry.", true);
 });
 
-
-async function loadSellerOrders() {
-  const msgEl = document.getElementById("sellerOrdersMsg");
-  const list = document.getElementById("sellerOrdersList");
-
-  const targetUser = user;
-  const currentVersion = authVersion;
-
-  if (!targetUser) {
-    msgEl.textContent = "Sign in to view orders.";
-    list.innerHTML = "";
-    return;
-  }
-
-  if (!hasMarketplaceAccess(selectedMarket)) {
-    msgEl.textContent = "Your store and marketplace permission must both be approved to view orders.";
-    list.innerHTML = "";
-    return;
-  }
-
-  msgEl.textContent = "Loading orders...";
-  list.innerHTML = "";
-
-  const { data: sellerOrderRows, error: itemsError } = await sb
-    .rpc("get_my_seller_orders");
-
-  if (currentVersion !== authVersion || user !== targetUser) return;
-
-  if (itemsError) {
-    msgEl.textContent = "Unable to load primary-marketplace orders: " + itemsError.message;
-    return;
-  }
-
-  const items = (sellerOrderRows || []).map(row => ({
-    id: row.order_item_id,
-    order_id: row.order_id,
-    product_name: row.product_name,
-    quantity: row.quantity,
-    unit_price: row.unit_price,
-    created_at: row.order_created_at
-  }));
-
-  const orderIds = [...new Set(items.map(item => String(item.order_id)))];
-  let fulfillments = [];
-  let fulfillmentError = null;
-  if (orderIds.length) {
-    const result = await sb
-      .from("seller_fulfillments")
-      .select(`
-        id,
-        order_id,
-        fulfillment_status,
-        item_subtotal,
-        tracking_number,
-        courier_name,
-        delivery_date
-      `)
-      .eq("seller_id", targetUser.id)
-      .in("order_id", orderIds);
-    fulfillments = result.data || [];
-    fulfillmentError = result.error;
-  }
-
-  if (currentVersion !== authVersion || user !== targetUser) return;
-
-  if (fulfillmentError) {
-    msgEl.textContent = "Unable to load primary-marketplace fulfillment records: " + fulfillmentError.message;
-    return;
-  }
-
-  const fulfillmentMap = new Map(
-    fulfillments.map(f => [String(f.order_id), f])
-  );
-
-const { data: orders, error: ordersError } = await sb
-  .from("orders")
-  .select("id, buyer_selected_location")
-  .in("id", orderIds);
-
-if (currentVersion !== authVersion || user !== targetUser) return;
-
-if (ordersError) {
-  msgEl.textContent =
-    "Unable to load buyer locations: " + ordersError.message;
-  return;
-}
-
-const orderLocationMap = new Map(
-  (orders || []).map(order => [
-    String(order.id),
-    order.buyer_selected_location
-  ])
-);
-  const groupedOrders = new Map();
-
-  (items || []).forEach(item => {
-    const orderId = String(item.order_id);
-
-    if (!groupedOrders.has(orderId)) {
-      groupedOrders.set(orderId, []);
-    }
-
-    groupedOrders.get(orderId).push(item);
-  });
-
-  msgEl.textContent =
-    `${(items || []).length} customer order item(s) found. ` +
-    `${groupedOrders.size} order(s).`;
-
-  if (groupedOrders.size === 0) {
-    list.innerHTML = "<p>No customer orders found for your store yet.</p>";
-    return;
-  }
-
-  const statuses = [
-    "pending",
-    "processing",
-    "shipped",
-    "delivered",
-    "cancelled"
-  ];
-
-  list.innerHTML = Array.from(groupedOrders.entries())
-    .map(([orderId, orderItems]) => {
-
-      const fulfillment = fulfillmentMap.get(orderId);
-
-     const buyerLocation =
-  orderLocationMap.get(orderId) || "Not provided";
-
-      const currentStatus = fulfillment
-        ? String(fulfillment.fulfillment_status || "pending").toLowerCase()
-        : null;
-
-      const validStatus = statuses.includes(currentStatus);
-
-      const productsHTML = orderItems.map(item => `
-        <div style="padding:8px 0;border-bottom:1px solid var(--line);">
-          <div><b>Product:</b> ${escapeHTML(item.product_name || "Item")}</div>
-          <div><b>Quantity:</b> ${Number(item.quantity || 0)}</div>
-          <div><b>Unit Price:</b> R${Number(item.unit_price || 0).toFixed(2)}</div>
-        </div>
-      `).join("");
-
-      const shippingHTML = fulfillment
-        ? `
-          <div style="margin-top:16px;padding:12px;
-            background:#f1f5f9;border-radius:8px;">
-
-            <h4>🚚 Shipping & Delivery</h4>
-
-            <label>Courier Name</label>
-            <input
-              type="text"
-              id="courier_${orderId}"
-              value="${escapeHTML(fulfillment.courier_name || "")}"
-              placeholder="Enter courier name"
-              style="display:block;width:100%;padding:10px;margin:6px 0 12px;"
-            >
-
-            <label>Tracking Number</label>
-            <input
-              type="text"
-              id="tracking_${orderId}"
-              value="${escapeHTML(fulfillment.tracking_number || "")}"
-              placeholder="Enter tracking number"
-              style="display:block;width:100%;padding:10px;margin:6px 0 12px;"
-            >
-
-            <label>Delivery Date</label>
-            <input
-              type="date"
-              id="delivery_${orderId}"
-              value="${fulfillment.delivery_date
-                ? escapeHTML(String(fulfillment.delivery_date).slice(0, 10))
-                : ""}"
-              style="display:block;width:100%;padding:10px;margin:6px 0 12px;"
-            >
-
-            <button
-              type="button"
-              onclick="saveShippingDetails('${orderId}')"
-              style="padding:10px 16px;"
-            >
-              Save Shipping Details
-            </button>
-          </div>
-        `
-        : `<p>No fulfillment record found for this order.</p>`;
-
-      const statusHTML = fulfillment
-        ? `
-          <div style="margin-top:12px;">
-
-            <label><b>Fulfillment Status:</b></label>
-
-            <select
-              id="fulfillment_status_${orderId}"
-              style="display:block;width:100%;padding:10px;margin-top:6px;"
-              ${validStatus ? "" : "disabled"}
-            >
-              ${statuses.map(status => `
-                <option value="${status}"
-                  ${status === currentStatus ? "selected" : ""}>
-                  ${status.toUpperCase()}
-                </option>
-              `).join("")}
-            </select>
-
-            <button
-              type="button"
-              onclick="updateFulfillmentStatus('${orderId}')"
-              style="margin-top:10px;padding:10px 16px;"
-              ${validStatus ? "" : "disabled"}
-            >
-              Save Status
-            </button>
-
-          </div>
-        `
-        : "";
-
-      return `
-        <div style="padding:14px;margin-top:12px;background:#fff;
-          border:1px solid var(--line);border-radius:8px;">
-
-          <h3>Order #${escapeHTML(orderId.slice(0, 8))}</h3>
-
-   <p>
-     <b>Buyer's Selected Location:</b>
-     ${escapeHTML(buyerLocation)}
-   </p>
-
-         ${productsHTML}
-          ${statusHTML}
-          ${shippingHTML}
-
-        </div>
-      `;
-    }).join("");
-}
-
-
-
-const refreshOrdersBtn = document.getElementById("loadOrdersBtn");
-
-if (refreshOrdersBtn) {
-  refreshOrdersBtn.onclick = loadSellerOrders;
-}
-
-
-async function saveShippingDetails(orderId) {
-
-  const targetUser = user;
-  const currentVersion = authVersion;
-
-  if (!targetUser) {
-    alert("Please sign in again.");
-    return;
-  }
-
-  if (!hasMarketplaceAccess(selectedMarket)) {
-    alert("Your store and marketplace permission must both be approved.");
-    return;
-  }
-
-  const courier = document.getElementById("courier_" + orderId);
-  const tracking = document.getElementById("tracking_" + orderId);
-  const delivery = document.getElementById("delivery_" + orderId);
-
-  if (!courier || !tracking || !delivery) return;
-
-  const courierName = courier.value.trim();
-  const trackingNumber = tracking.value.trim();
-  const deliveryDate = delivery.value;
-
-  if (deliveryDate && !/^\d{4}-\d{2}-\d{2}$/.test(deliveryDate)) {
-    alert("Invalid delivery date.");
-    return;
-  }
-
-  const { data, error } = await sb
-    .from("seller_fulfillments")
-    .update({
-      courier_name: courierName || null,
-      tracking_number: trackingNumber || null,
-      delivery_date: deliveryDate
-        ? new Date(deliveryDate + "T12:00:00").toISOString()
-        : null,
-      updated_at: new Date().toISOString()
-    })
-    .eq("order_id", orderId)
-    .eq("seller_id", targetUser.id)
-    .select("id")
-    .maybeSingle();
-
-  if (currentVersion !== authVersion || user !== targetUser) return;
-
-  if (error) {
-    alert("Shipping update failed: " + error.message);
-    return;
-  }
-
-  if (!data) {
-    alert("No shipping record was updated.");
-    return;
-  }
-
-  alert("Shipping details saved successfully.");
-
-  await loadSellerOrders();
-}
-
-
-// UPDATE FULFILLMENT STATUS
-async function updateFulfillmentStatus(orderId) {
-
-  const targetUser = user;
-  const currentVersion = authVersion;
-
-  if (!targetUser) {
-    alert("Please sign in again.");
-    return;
-  }
-
-  if (!hasMarketplaceAccess(selectedMarket)) {
-    alert("Your store and marketplace permission must both be approved.");
-    return;
-  }
-
-  const selectEl = document.getElementById(
-    `fulfillment_status_${orderId}`
-  );
-
-  if (!selectEl) return;
-
-  const newStatus = selectEl.value;
-
-  const allowedStatuses = [
-    "pending",
-    "processing",
-    "shipped",
-    "delivered",
-    "cancelled"
-  ];
-
-  if (!allowedStatuses.includes(newStatus)) {
-    alert("Invalid fulfillment status.");
-    return;
-  }
-
-  const { data, error } = await sb
-    .from("seller_fulfillments")
-    .update({
-      fulfillment_status: newStatus,
-      updated_at: new Date().toISOString()
-    })
-    .eq("order_id", orderId)
-    .eq("seller_id", targetUser.id)
-    .select("id")
-    .maybeSingle();
-
-  if (currentVersion !== authVersion || user !== targetUser) return;
-
-  if (error) {
-    alert("Failed to update status: " + error.message);
-    return;
-  }
-
-  if (!data) {
-    alert("No fulfillment record was updated.");
-    return;
-  }
-
-  alert("Fulfillment updated to " + newStatus.toUpperCase());
-
-  await loadSellerOrders();
-}
 
 </script>
 <script src="seller-location.js?v=2"></script>
