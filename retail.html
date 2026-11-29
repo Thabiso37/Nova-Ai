@@ -2160,6 +2160,33 @@ renderWishlist();
 })();
 </script>
 
+
+<style id="nova-footer-single-board-layout">
+/* Retail and Wishlist each render as one uninterrupted advertising board.
+   The image and copy remain functional campaign layers, not separate panels. */
+#shopFooterAd .nova-footer-ad-image,
+#wishlistFooterAd .nova-footer-ad-image{
+  position:absolute!important;inset:0!important;left:0!important;right:0!important;
+  top:0!important;bottom:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;opacity:1!important;z-index:0!important;
+  background-size:cover!important;background-position:center!important;
+}
+#shopFooterAd .nova-footer-ad-copy,
+#wishlistFooterAd .nova-footer-ad-copy{
+  position:absolute!important;inset:0!important;left:0!important;right:0!important;
+  top:0!important;bottom:0!important;width:100%!important;max-width:none!important;
+  min-width:0!important;height:100%!important;box-sizing:border-box!important;
+  justify-content:flex-end!important;align-items:flex-start!important;
+  padding:18px 20px!important;gap:6px!important;
+  background:linear-gradient(90deg,rgba(9,27,53,.82),rgba(9,27,53,.12))!important;
+  z-index:2!important;
+}
+#shopFooterAd .nova-footer-ad-copy strong,
+#wishlistFooterAd .nova-footer-ad-copy strong,
+#shopFooterAd .nova-footer-ad-copy small,
+#wishlistFooterAd .nova-footer-ad-copy small{max-width:90%!important}
+</style>
+
 </body>
 </html>
 
