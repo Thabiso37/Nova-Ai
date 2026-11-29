@@ -1452,7 +1452,7 @@ function renderWishlist(){
           ${photo?`<img class="wishlist-photo" src="${esc(photo)}" alt="${esc(p.name)}" onerror="this.style.display='none'">`:`<div class="wishlist-photo" aria-hidden="true"></div>`}
           <span class="wishlist-info"><span class="wishlist-seller">${esc(p.seller||"NOVAAI Seller")}</span><span class="wishlist-name">${esc(p.name)}</span><span class="wishlist-price">${cash(p.price)}</span><span class="wishlist-stock">Stock status not provided by seller</span></span>
         </button>
-        <div class="wishlist-actions"><button type="button" class="wishlist-add" onclick="add('${esc(p.id)}')">Add to Cart</button><button type="button" class="wishlist-remove" onclick="removeWishlistItem('${esc(p.id)}')">Remove</button></div>
+        <div class="wishlist-actions"><button type="button" class="wishlist-add" onclick="add('${esc(p.id)}')">Add to Enquiry List</button><button type="button" class="wishlist-remove" onclick="removeWishlistItem('${esc(p.id)}')">Remove</button></div>
       </article>`;
     }).join(""):`<div class="wishlist-empty">Your wishlist is empty. Tap a heart on a product to save it.</div>`}
   `;
