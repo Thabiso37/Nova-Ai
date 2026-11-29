@@ -2028,44 +2028,37 @@ renderWishlist();
 </style>
 
 <script>
-/* Cart/Enquiry List only: show exactly one approved store name per slide. */
+/* Cart/Enquiry List only: display paid, approved, in-date store-name campaigns. */
 (function(){
   'use strict';
   const board=document.getElementById('cartAdBoard');
   const track=document.getElementById('cartStoreTickerTrack');
   if(!board||!track||!window.NOVAAI_SUPABASE_CLIENT)return;
-  /* Decorative hearts stay behind the text and never intercept store-page taps. */
-  const heartLayer=document.createElement('div');
-  heartLayer.className='nova-cart-falling-hearts';
-  heartLayer.setAttribute('aria-hidden','true');
-  ['💗','💖','💕','💗','💞','💖','💕','💗','💞','💖'].forEach((heart,index)=>{
-    const particle=document.createElement('span');
-    particle.textContent=heart;
-    particle.style.setProperty('--heart-x',(5+index*10)+'%');
-    particle.style.setProperty('--heart-size',(11+(index%3)*3)+'px');
-    particle.style.setProperty('--heart-speed',(5.5+(index%4)*1.1)+'s');
-    particle.style.setProperty('--heart-delay',(-index*.83)+'s');
-    heartLayer.append(particle);
-  });
-  board.append(heartLayer);
   const client=window.NOVAAI_SUPABASE_CLIENT;
-  let refreshInFlight=false;
-  let stores=[];
-  let currentIndex=0;
-  let slideTimer=null;
-  function showCurrentStore(){
+  let refreshInFlight=false,campaigns=[],currentIndex=0,slideTimer=null;
+  const seenImpressions=new Set();
+  function safeStoreDestination(value){
+    try{const url=new URL(String(value||''),location.href);return url.origin===location.origin&&url.pathname.endsWith('/store-page.html')?url.href:null;}catch(_){return null;}
+  }
+  function activePaidCampaign(c){
+    if(!c||c.slot_id!=='cart_banner'||c.status!=='active'||!String(c.title||'').trim())return false;
+    const now=Date.now();
+    if(c.starts_at&&(!Number.isFinite(Date.parse(c.starts_at))||now<Date.parse(c.starts_at)))return false;
+    if(c.ends_at&&(!Number.isFinite(Date.parse(c.ends_at))||now>=Date.parse(c.ends_at)))return false;
+    return Boolean(safeStoreDestination(c.destination_url));
+  }
+  function recordEvent(campaign,type){
+    if(!campaign?.campaign_id||!window.crypto?.randomUUID)return;
+    fetch('https://nxplffvklkopwfjaqexo.supabase.co/functions/v1/record-novaai-ad-event',{
+      method:'POST',headers:{'apikey':'sb_publishable_dsWU7vWNRN2Nzi5D8JzH3g_W9vNsafQ','Content-Type':'application/json'},
+      body:JSON.stringify({event_id:window.crypto.randomUUID(),campaign_code:campaign.campaign_id,event_type:type}),keepalive:true
+    }).catch(()=>{});
+  }
+  function showCurrentCampaign(){
     track.replaceChildren();
-    if(!stores.length){
-      const empty=document.createElement('span');
-      empty.className='cart-store-ticker-loading';
-      empty.textContent='Approved stores will appear here';
-      track.append(empty);
-      return;
-    }
-    const store=stores[currentIndex%stores.length];
-    const item=document.createElement('a');
+    if(!campaigns.length)return;
+    const campaign=campaigns[currentIndex%campaigns.length],item=document.createElement('a');
     item.className='cart-store-ticker-item';
-    /* Lock stadium sizing directly on every newly-created slide so it cannot shrink on the next rotation. */
     item.style.setProperty('font-size','clamp(48px,19vw,88px)','important');
     item.style.setProperty('font-weight','1000','important');
     item.style.setProperty('line-height','0.92','important');
@@ -2075,8 +2068,10 @@ renderWishlist();
     item.style.setProperty('align-items','center','important');
     item.style.setProperty('justify-content','center','important');
     item.style.setProperty('text-align','center','important');
-    item.href='./store-page.html?store='+encodeURIComponent(store.store_slug);
-    item.setAttribute('aria-label','Visit '+store.store_name);
+    item.href=safeStoreDestination(campaign.destination_url);
+    item.setAttribute('aria-label','Visit '+campaign.title);
+    item.rel='sponsored';
+    item.addEventListener('click',()=>recordEvent(campaign,'click'),{once:true});
     const name=document.createElement('span');
     name.className='cart-store-ticker-name';
     name.style.setProperty('font-size','inherit','important');
@@ -2085,47 +2080,29 @@ renderWishlist();
     name.style.setProperty('display','block','important');
     name.style.setProperty('width','100%','important');
     name.style.setProperty('text-align','center','important');
-    name.textContent=store.store_name;
-    item.append(name);
-    track.append(item);
+    name.textContent=campaign.title;
+    item.append(name);track.append(item);
+    if(!seenImpressions.has(campaign.campaign_id)&&!document.hidden){seenImpressions.add(campaign.campaign_id);recordEvent(campaign,'impression');}
   }
-  function renderStores(rows){
-    const next=(Array.isArray(rows)?rows:[]).filter(store=>
-      store&&store.status==='approved'&&store.store_name&&store.store_slug
-    );
-    const signature=next.map(store=>store.user_id+':'+store.store_slug+':'+store.store_name).join('|');
-    const oldSignature=stores.map(store=>store.user_id+':'+store.store_slug+':'+store.store_name).join('|');
-    if(signature===oldSignature)return;
-    stores=next;
-    currentIndex=0;
-    showCurrentStore();
+  function renderCampaigns(rows){
+    const next=(Array.isArray(rows)?rows:[]).filter(activePaidCampaign);
+    const signature=next.map(c=>[c.campaign_id,c.title,c.destination_url,c.starts_at,c.ends_at].join(':')).join('|');
+    const previous=campaigns.map(c=>[c.campaign_id,c.title,c.destination_url,c.starts_at,c.ends_at].join(':')).join('|');
+    if(signature===previous)return;
+    campaigns=next;currentIndex=0;showCurrentCampaign();
     if(slideTimer)window.clearInterval(slideTimer);
-    slideTimer=stores.length>1?window.setInterval(()=>{
-      if(document.hidden)return;
-      currentIndex=(currentIndex+1)%stores.length;
-      showCurrentStore();
-    },3500):null;
+    slideTimer=campaigns.length>1?window.setInterval(()=>{if(document.hidden)return;currentIndex=(currentIndex+1)%campaigns.length;showCurrentCampaign();},3500):null;
   }
-  async function refreshStores(){
+  async function refreshCampaigns(){
     if(refreshInFlight||document.hidden)return;
     refreshInFlight=true;
-    try{
-      const {data,error}=await client.from('seller_stores')
-        .select('user_id,store_name,store_slug,status')
-        .eq('status','approved')
-        .order('store_name',{ascending:true});
-      if(error)throw error;
-      renderStores(data||[]);
-    }catch(error){
-      console.warn('NOVAAI approved-store slideshow refresh failed:',error);
-      if(!stores.length)track.textContent='Approved stores are temporarily unavailable';
-    }finally{
-      refreshInFlight=false;
-    }
+    try{const {data,error}=await client.rpc('get_live_novaai_ad_campaigns');if(error)throw error;renderCampaigns(data||[]);}
+    catch(error){console.warn('NOVAAI paid Enquiry List campaign refresh failed:',error);if(!campaigns.length)track.replaceChildren();}
+    finally{refreshInFlight=false;}
   }
-  refreshStores();
-  window.setInterval(refreshStores,60000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStores();});
+  refreshCampaigns();
+  window.setInterval(refreshCampaigns,30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCampaigns();});
 })();
 </script>
 
