@@ -94,11 +94,11 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
 <div class="field">
 <label for="artwork">Advert photo or video (optional)</label>
 <input id="artwork" name="artwork" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple>
-<p class="note">Select up to 3 images or videos. Maximum 25 MB per file. The enquiry is saved in Admin. Artwork files are shared separately with Advertising Support and are not uploaded by this form.</p>
+<p class="note">Upload up to 3 advert images or videos (25 MB each). Supported formats: JPG, PNG, WEBP, MP4 and WEBM. Files are stored in NOVAAI’s public advertising-media area so the advert can display on the marketplace.</p>
 <div id="fileStatus" class="note" role="status" aria-live="polite">No advert files selected.</div>
 </div>
-<button class="btn" type="submit">Prepare my advertising enquiry</button>
-<p class="note">Choose your advert photo or video above. On supported devices, submit opens the share panel so you can send the enquiry and selected files to NOVAAI MARKET Advertising Support. If file sharing is unavailable, your email app opens and you can attach the files manually. Do not include passwords, bank details or identity documents.</p>
+<button class="btn" type="submit">Submit enquiry & continue to PayFast</button>
+<p class="note">Your enquiry and advert artwork are submitted to NOVAAI Admin. For a selected board, you can continue to the existing PayFast checkout. A recommended placement is reviewed and quoted by Admin before payment.</p>
 <div id="formStatus" class="note" role="status" aria-live="polite"></div>
 </form>
 </section>
@@ -125,8 +125,8 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
 <div class="price"><span>7 days</span><strong>R50</strong></div>
 <div class="price"><span>14 days</span><strong>R100</strong></div>
 <div class="price"><span>30 days</span><strong>R200</strong></div>
-<ol class="steps"><li>Send your enquiry and advert artwork.</li><li>NOVAAI reviews the request and confirms placement.</li><li>Payment instructions are provided after confirmation.</li><li>Your advert goes live after payment verification and approval.</li></ol>
-<div class="notice"><strong>Important:</strong> Submitting an enquiry does not publish an advert or charge you. Campaigns are subject to review, available space and approval. Card payment availability depends on PayFast merchant activation.</div>
+<ol class="steps"><li>Submit your business details and advert artwork.</li><li>Choose a board and duration (or ask NOVAAI to recommend one).</li><li>Pay securely through the existing NOVAAI PayFast checkout.</li><li>Admin reviews the paid campaign before it can go live.</li></ol>
+<div class="notice"><strong>Important:</strong> Submitting an enquiry does not publish an advert. Selected-board campaigns continue to the existing PayFast checkout; recommended placements wait for an Admin quote. Verified payments create draft campaigns that still require Admin approval.</div>
 </section>
 </aside>
 </div>
@@ -141,6 +141,8 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
  const MAX_FILES=3, MAX_BYTES=25*1024*1024;
  const SUPABASE_URL='https://nxplffvklkopwfjaqexo.supabase.co';
  const SUPABASE_PUBLIC_KEY='sb_publishable_dsWU7vWNRN2Nzi5D8JzH3g_W9vNsafQ';
+ const ENQUIRY_FN=SUPABASE_URL+'/functions/v1/submit-novaai-advertiser-enquiry';
+ const PAYMENT_FN=SUPABASE_URL+'/functions/v1/novaai-banner-payments?mode=external_checkout';
  const BOARD_KEYS={
   'Home Hero':'home_hero','Shop TV':'shop_tv','Cart Banner':'cart_banner',
   'Wishlist Banner':'wishlist_banner','Motors Banner':'motors_banner',
@@ -148,90 +150,77 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
   'Motors Footer':'motors_footer','Property Footer':'property_footer',
   'Wishlist Footer':'wishlist_footer','Please recommend a suitable board':'recommend'
  };
+ const ALLOWED_TYPES=['image/jpeg','image/png','image/webp','video/mp4','video/webm'];
+ function extType(file){
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  const map={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',webm:'video/webm'};
+  return ALLOWED_TYPES.includes(file.type)?file.type:(map[ext]||'');
+ }
+ async function post(url,payload){
+  const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLIC_KEY},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.success)throw new Error(data.error||'The request could not be completed.');
+  return data;
+ }
  artwork.addEventListener('change',function(){
   const files=Array.from(artwork.files||[]);
-  if(files.length>MAX_FILES || files.some(file=>file.size>MAX_BYTES)){
-   artwork.value='';
-   fileStatus.textContent='Please choose no more than 3 files, with each file 25 MB or smaller.';
-   return;
-  }
-  fileStatus.textContent=files.length ? files.map(file=>file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)').join(' · ') : 'No advert files selected.';
+  const invalid=files.length>MAX_FILES||files.some(file=>file.size>MAX_BYTES||!extType(file));
+  if(invalid){artwork.value='';fileStatus.textContent='Choose up to 3 JPG, PNG, WEBP, MP4 or WEBM files, each no larger than 25 MB.';return;}
+  fileStatus.textContent=files.length?files.map(file=>file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)').join(' · '):'No advert files selected.';
  });
  form.addEventListener('submit',async function(event){
   event.preventDefault();
   if(!form.reportValidity())return;
   const button=form.querySelector('button[type="submit"]');
-  button.disabled=true;
-  status.textContent='Saving your advertising enquiry…';
-  const values=new FormData(form);
   const files=Array.from(artwork.files||[]);
-  const duration=String(values.get('duration')||'');
-  const durationDays=Number((duration.match(/^\d+/)||[])[0]);
-  const payload={
-   business_name:values.get('business'),
-   contact_person:values.get('contact'),
-   email:values.get('email'),
-   phone:values.get('whatsapp'),
-   business_type:values.get('industry'),
-   preferred_board:BOARD_KEYS[String(values.get('board')||'')],
-   duration_days:durationDays,
-   website_url:values.get('destination')||'',
-   promotion_details:values.get('message'),
-   artwork_file_names:files.map(file=>file.name)
-  };
+  const values=new FormData(form);
+  const boardName=String(values.get('board')||'');
+  const board=BOARD_KEYS[boardName];
+  if(board!=='recommend'&&board!=='cart_banner'&&!files.length){status.textContent='Please attach at least one advert image or video before payment.';return;}
+  if(files.some(file=>!extType(file)||file.size>MAX_BYTES)||files.length>MAX_FILES){status.textContent='Please check your advert files and try again.';return;}
+  button.disabled=true;
   try{
-   const response=await fetch(SUPABASE_URL+'/functions/v1/submit-novaai-advertiser-enquiry',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLIC_KEY},
-    body:JSON.stringify(payload)
-   });
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok||!result.success)throw new Error(result.error||'Your enquiry could not be saved.');
-   const reference=result.reference||'Received';
-   const lines=[
-    'NOVAAI MARKET — Advertising Enquiry',
-    'Enquiry reference: '+reference,
-    'Business / brand: '+payload.business_name,
-    'Contact person: '+payload.contact_person,
-    'Email: '+payload.email,
-    'WhatsApp / phone: '+payload.phone,
-    'Business type: '+payload.business_type,
-    'Preferred board: '+values.get('board'),
-    'Preferred duration: '+duration,
-    'Website / social page: '+(payload.website_url||'Not provided'),
-    '',
-    'Promotion details:',
-    payload.promotion_details,
-    '',
-    'This enquiry has already been saved in NOVAAI Admin. Artwork is attached separately for review.'
-   ];
-   const subject='NOVAAI advertising artwork — enquiry '+reference;
-   if(files.length){
-    const shareBody=lines.join('\n');
-    if(navigator.canShare&&navigator.share&&navigator.canShare({files})){
-     try{
-      status.textContent='Enquiry '+reference+' saved. Choose your email app in the share panel to send the selected artwork files.';
-      await navigator.share({title:subject,text:shareBody,files});
-      status.textContent='Enquiry '+reference+' is saved in Admin. Check your email app and send the artwork message.';
-     }catch(error){
-      if(error&&error.name==='AbortError'){
-       status.textContent='Enquiry '+reference+' is saved in Admin, but artwork was not shared. You can email the files to novaaimarket.support@gmail.com and include the reference.';
-      }else{
-       status.textContent='Enquiry '+reference+' is saved in Admin. Please email the selected artwork to novaaimarket.support@gmail.com with this reference.';
-      }
-     }
-    }else{
-     status.textContent='Enquiry '+reference+' is saved in Admin. Please email the selected artwork to novaaimarket.support@gmail.com and include reference '+reference+'.';
-     window.location.href='mailto:novaaimarket.support@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\n'));
-    }
-   }else{
-    status.textContent='Enquiry '+reference+' submitted successfully. It is now in NOVAAI Admin → Advertising Management → External Advertiser Enquiries. This does not charge you or publish an advert.';
+   status.textContent='Saving your advertiser enquiry…';
+   const duration=String(values.get('duration')||'');
+   const durationDays=Number((duration.match(/^\d+/)||[])[0]);
+   const payload={
+    business_name:values.get('business'),contact_person:values.get('contact'),
+    email:values.get('email'),phone:values.get('whatsapp'),business_type:values.get('industry'),
+    preferred_board:board,duration_days:durationDays,website_url:values.get('destination')||'',
+    promotion_details:values.get('message')
+   };
+   const saved=await post(ENQUIRY_FN,payload);
+   const uploaded=[];
+   for(let i=0;i<files.length;i++){
+    const file=files[i],mime=extType(file);
+    status.textContent='Preparing secure artwork upload '+(i+1)+' of '+files.length+'…';
+    const signed=await post(ENQUIRY_FN,{action:'create_upload',enquiry_id:saved.id,email:payload.email,content_type:mime,size:file.size});
+    const uploadResponse=await fetch(signed.upload_url,{method:'PUT',headers:{'apikey':SUPABASE_PUBLIC_KEY,'Content-Type':mime,'x-signature':signed.token},body:file});
+    if(!uploadResponse.ok)throw new Error('Artwork upload failed for '+file.name+'. Please retry the enquiry.');
+    uploaded.push(signed.public_url);
    }
-   form.reset();
-   fileStatus.textContent='No advert files selected.';
+   if(uploaded.length){
+    status.textContent='Saving artwork references…';
+    await post(ENQUIRY_FN,{action:'attach_artwork',enquiry_id:saved.id,email:payload.email,artwork_urls:uploaded});
+   }
+   const reference=saved.reference||String(saved.id).slice(0,8).toUpperCase();
+   if(board==='recommend'||board==='cart_banner'){
+    status.textContent='Enquiry '+reference+' saved successfully. NOVAAI Admin will review the requested placement and contact you before payment. No payment has been taken.';
+    form.reset();fileStatus.textContent='No advert files selected.';
+    return;
+   }
+   status.textContent='Enquiry saved. Preparing your PayFast checkout…';
+   const checkout=await post(PAYMENT_FN,{enquiry_id:saved.id,email:payload.email});
+   const payForm=document.createElement('form');
+   payForm.method='POST';payForm.action=checkout.checkout_url;
+   Object.entries(checkout.fields||{}).forEach(([key,value])=>{
+    const input=document.createElement('input');input.type='hidden';input.name=key;input.value=String(value);payForm.appendChild(input);
+   });
+   document.body.appendChild(payForm);
+   status.textContent='Redirecting to PayFast for R'+Number(checkout.amount_zar).toFixed(2)+'.';
+   payForm.submit();
   }catch(error){
-   status.textContent=error.message||'We could not save your enquiry. Please try again shortly.';
-  }finally{
+   status.textContent=(error&&error.message?error.message:'Something went wrong.')+' Your enquiry may already be saved; contact NOVAAI Support before submitting again if you received a reference.';
    button.disabled=false;
   }
  });
