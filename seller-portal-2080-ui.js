@@ -37,7 +37,8 @@ function mountExisting(){
  if(location)$("sp2080StoreMount").append(location);
  if(access)$("sp2080AccessMount").append(access);
  if(account)$("sp2080AccountMount").append(account);
- if(inventory)$("sp2080ListingMount").append(inventory);\n const advertising=$("sellerBannerAdvertisingPage");if(advertising){advertising.classList.remove("hidden");$("sp2080BannerMount").append(advertising);}
+ if(inventory)$("sp2080ListingMount").append(inventory);
+ const advertising=$("sellerBannerAdvertisingPage");if(advertising){advertising.classList.remove("hidden");$("sp2080BannerMount").append(advertising);}
  const workspace=$("sellerWorkspace");if(workspace)workspace.classList.add("hidden");
 }
 function navigate(id){
@@ -56,7 +57,8 @@ function navigate(id){
  location?.classList.add("hidden");access?.classList.add("hidden");account?.classList.add("hidden");advertising?.classList.add("hidden");
  if(id==="store"){location?.classList.remove("hidden");if(typeof window.loadSellerPublicLocation==="function")window.loadSellerPublicLocation().catch(error=>console.error("[NOVAAI Seller Portal 2080 location refresh]",error));}
  if(id==="access")access?.classList.remove("hidden");
- if(id==="account")account?.classList.remove("hidden");\n if(id==="advertising")advertising?.classList.remove("hidden");
+ if(id==="account")account?.classList.remove("hidden");
+ if(id==="advertising")advertising?.classList.remove("hidden");
  if(id==="listings"){
   inventory?.classList.remove("hidden");heading?.classList.remove("hidden");tabs?.classList.remove("hidden");
   editor?.classList.remove("hidden");moderation?.classList.remove("hidden");orders?.classList.remove("hidden");
