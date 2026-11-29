@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07152f">
+<title>Sign in | NOVAAI MARKET</title>
+<style>
+:root{color-scheme:dark;--navy:#07152f;--blue:#176bff;--yellow:#ffd21f;--ink:#eaf3ff;--muted:#9bb0cc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 15% 10%,#176bff38,transparent 35rem),linear-gradient(180deg,#07152d,#050d1d);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.card{width:min(100%,440px);padding:clamp(22px,5vw,34px);border:1px solid #5a8ac255;border-radius:20px;background:#0b1d3beF;box-shadow:0 20px 60px #0006}
+.brand{margin:0 0 8px;color:#8bc5ff;font-size:25px;font-weight:950;letter-spacing:-.7px}.brand span{color:var(--yellow)}h1{margin:24px 0 7px;font-size:26px}.intro{margin:0 0 22px;color:var(--muted);font-size:13px;line-height:1.6}
+label{display:block;margin:15px 0 7px;font-size:12px;font-weight:800}input{width:100%;min-height:48px;padding:12px 13px;border:1px solid #47658e;border-radius:10px;background:#07152f;color:#fff;font:inherit}button{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:linear-gradient(135deg,#2588ff,#1456d9);color:#fff;font:inherit;font-weight:900;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.links{display:flex;justify-content:space-between;gap:12px;margin-top:17px;font-size:12px}.links a{color:#9dc8ff;text-decoration:none}.message{min-height:20px;margin:14px 0 0;font-size:12px;line-height:1.5}.message.error{color:#ff9b9b}.message.success{color:#8de2b7}.back{display:block;margin-top:24px;text-align:center;color:var(--muted);font-size:12px;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="card">
+<a href="./index.html" class="brand" aria-label="NOVAAI MARKET home">NOVA<span>AI</span> MARKET</a>
+<h1 id="title">Sign in to NOVAAI</h1>
+<p class="intro" id="intro">Use your existing NOVAAI account. This is the public account sign-in page; it does not open the Retail or Seller Portal.</p>
+<form id="authForm">
+<div id="normalFields">
+<label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="submitButton" type="submit">Sign in</button>
+</div>
+<div id="recoveryFields" hidden>
+<label for="newPassword">New password</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password">
+<button id="savePassword" type="button">Save new password</button>
+</div>
+</form>
+<p id="message" class="message" role="status" aria-live="polite"></p>
+<div class="links" id="authLinks"><a href="#" id="forgotPassword">Forgot password?</a><a href="./seller.html">Seller Portal</a></div>
+<a href="./index.html" class="back">← Back to NOVAAI MARKET</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+ const client=window.supabase.createClient("https://nxplffvklkopwfjaqexo.supabase.co","sb_publishable_dsWU7vWNRN2Nzi5D8JzH3g_W9vNsafQ");
+ const form=document.getElementById("authForm"),email=document.getElementById("email"),password=document.getElementById("password"),message=document.getElementById("message");
+ const normalFields=document.getElementById("normalFields"),recoveryFields=document.getElementById("recoveryFields"),links=document.getElementById("authLinks");
+ const params=new URLSearchParams(location.search);
+ function say(text,type=""){message.textContent=text;message.className="message "+type;}
+ function showRecovery(){normalFields.hidden=true;links.hidden=true;recoveryFields.hidden=false;document.getElementById("title").textContent="Set a new password";document.getElementById("intro").textContent="Choose a new password for your NOVAAI account.";document.getElementById("newPassword").required=true;}
+ if(params.get("password_recovery")==="1"||location.hash.includes("type=recovery"))showRecovery();
+ form.addEventListener("submit",async e=>{
+   e.preventDefault();say("");const button=document.getElementById("submitButton");button.disabled=true;
+   try{const {data,error}=await client.auth.signInWithPassword({email:email.value.trim().toLowerCase(),password:password.value});if(error)throw error;
+     say("Signed in successfully. Returning you to the public marketplace…","success");setTimeout(()=>location.assign("./index.html"),700);
+   }catch(error){say(error.message||"Sign-in failed. Please try again.","error");}
+   finally{button.disabled=false;}
+ });
+ document.getElementById("forgotPassword").addEventListener("click",async e=>{
+   e.preventDefault();const address=email.value.trim().toLowerCase();if(!address){say("Enter your registered email address first.","error");email.focus();return;}
+   const button=e.currentTarget;button.style.pointerEvents="none";
+   try{const redirectTo=new URL("./signin.html?password_recovery=1",location.href).toString();const {error}=await client.auth.resetPasswordForEmail(address,{redirectTo});if(error)throw error;say("If this email belongs to a NOVAAI account, a password-reset link will be sent.","success");}
+   catch(error){say(error.message||"Could not request a password reset.","error");}
+   finally{button.style.pointerEvents="";}
+ });
+ document.getElementById("savePassword").addEventListener("click",async()=>{
+   const value=document.getElementById("newPassword").value;if(value.length<6){say("Use at least 6 characters for your new password.","error");return;}
+   const button=document.getElementById("savePassword");button.disabled=true;
+   try{const {error}=await client.auth.updateUser({password:value});if(error)throw error;say("Your password has been updated. You can now sign in.","success");setTimeout(()=>location.assign("./index.html"),1000);}
+   catch(error){say(error.message||"Could not update the password. Open the reset link again.","error");}
+   finally{button.disabled=false;}
+ });
+ client.auth.getSession().then(({data})=>{if(data.session&&!params.get("password_recovery"))say("You are already signed in. Return to the marketplace.","success");});
+})();
+</script>
+</body>
+</html>
