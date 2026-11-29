@@ -196,7 +196,13 @@ button,input{font:inherit}
   border:1px solid var(--line);
   border-bottom-left-radius:5px;
 }
-.nova-ai-reply{font-size:14px;line-height:1.7;color:var(--ink);margin:0}
+.nova-ai-reply{font-size:15px;line-height:1.75;color:#202b3c;margin:0;letter-spacing:.01px}
+.nova-ai-reply strong{font-weight:750;color:#172b49}
+.nova-ai-reply h1{font-size:24px}.nova-ai-reply h2{font-size:20px}.nova-ai-reply h3,.nova-ai-reply h4{font-size:17px}
+.nova-ai-writing{display:inline-flex;align-items:center;gap:5px;color:#64748b;font-size:13px;padding:4px 0}
+.nova-ai-writing i{width:6px;height:6px;border-radius:50%;background:#174ea6;display:inline-block;animation:novaTyping 1s infinite ease-in-out}
+.nova-ai-writing i:nth-child(2){animation-delay:.15s}.nova-ai-writing i:nth-child(3){animation-delay:.3s}
+@keyframes novaTyping{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
 .nova-ai-reply p{margin:0 0 10px}
 .nova-ai-reply p:last-child{margin-bottom:0}
 .nova-ai-reply h1,.nova-ai-reply h2,.nova-ai-reply h3,.nova-ai-reply h4{
@@ -817,6 +823,19 @@ button,input{font:inherit}
         throw new Error('The AI service returned an empty response.');
       }
 
+      // Reveal the completed answer progressively, then apply rich Markdown formatting.
+      const writingText = document.createElement('div');
+      writingText.className = 'nova-ai-reply';
+      loading.replaceChildren(writingText);
+      const fullText = String(result.reply || '');
+      const step = fullText.length > 1400 ? 12 : fullText.length > 600 ? 7 : 4;
+      for (let position = 0; position < fullText.length; position += step) {
+        writingText.textContent = fullText.slice(0, position + step);
+        if (position % (step * 8) === 0) {
+          loading.scrollIntoView({behavior:'smooth', block:'end'});
+        }
+        await new Promise(resolve => setTimeout(resolve, 13));
+      }
       renderAssistantResponse(loading, result);
 
       // Save only successful exchanges in temporary browser memory.
