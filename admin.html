@@ -1171,13 +1171,28 @@ async function loadAdCampaigns(){
               ${String(c.campaign_code||"").startsWith("NOVA-PF-")&&c.status==="draft"?`<button type="button" onclick="reviewBannerCampaign('${escapeHTML(c.campaign_code)}','approve')">Approve &amp; publish</button><button type="button" onclick="reviewBannerCampaign('${escapeHTML(c.campaign_code)}','reject')">Reject</button>`: `<button type="button" onclick="toggleAdCampaign('${escapeHTML(c.id)}')">${c.status==="active"?"Pause":"Activate"}</button>`}
               <button type="button" onclick="deleteAdCampaign('${escapeHTML(c.id)}')">Delete</button>
             </div>
-          </article>`).join(""):"<p class='muted'>No campaigns assigned to this board yet.</p>"}
+          </article>`).join(""):`<div class="ad-board-empty"><p class="muted">No campaigns assigned to this board yet.</p><button type="button" onclick="createAdCampaignForBoard('${slot}')">Create campaign for Board ${index+1}</button></div>`}
       </section>`;
     }).join("");
   }catch(error){
     adCampaignMessage("Could not load campaigns: "+(error?.message||"Unknown error"));
   }
 }
+
+function createAdCampaignForBoard(slot){
+  const form=document.getElementById("adCampaignForm");
+  if(!form)return;
+  form.reset();
+  document.getElementById("adCampaignId").value="";
+  document.getElementById("adCampaignFile").dataset.existingUrl="";
+  document.getElementById("adCreativePreview").textContent="";
+  document.getElementById("saveAdCampaignBtn").textContent="Save campaign";
+  Array.from(document.getElementById("adCampaignSlots").options).forEach(o=>o.selected=o.value===slot);
+  document.getElementById("adCampaignStatus").value="draft";
+  document.getElementById("advertisementManagement").scrollIntoView({behavior:"smooth"});
+  document.getElementById("adCampaignTitle").focus({preventScroll:true});
+}
+
 function editAdCampaign(id){
   const c=adCampaignRows.find(x=>x.id===id);if(!c)return;
   document.getElementById("adCampaignId").value=c.id;
