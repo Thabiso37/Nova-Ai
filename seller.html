@@ -1372,16 +1372,29 @@ sb.auth.getSession().then(({data,error}) => {
       sb.from("Products").select("id,name,description,price,category,image_url,images,status").eq("seller_id",user.id).eq("status","approved").order("created_at",{ascending:false}),
       sb.from("seller_stores").select("store_name,store_slug,description,status,primary_marketplace,store_banner_url").eq("user_id",user.id).eq("status","approved").maybeSingle()
     ]);
-    if(productResult.error){message("Your approved products could not be loaded: "+productResult.error.message,true);loading=false;return;}
-    products=productResult.data||[];store=storeResult.data||null;
+    // Load the approved store independently: the text-only Enquiry List board
+    // must not depend on the seller's approved-products query succeeding.
+    products=productResult.error?[]:(productResult.data||[]);
+    store=storeResult.error?null:(storeResult.data||null);
     const select=$("bannerProductSelect");select.replaceChildren();
     if(!products.length){const o=document.createElement("option");o.value="";o.textContent="No approved products available";select.append(o);}
     else{const first=document.createElement("option");first.value="";first.textContent="Choose a product";select.append(first);products.forEach(p=>{const o=document.createElement("option");o.value=String(p.id);o.textContent=p.name+" · R"+Number(p.price||0).toLocaleString("en-ZA");select.append(o);});}
     if(store){$("bannerStoreName").textContent=store.store_name||"Your NOVAAI store";$("bannerStoreDescription").textContent=store.description||"Your approved NOVAAI seller store."; $("bannerStoreImageStatus").textContent=store.store_banner_url?"Your approved store banner will be used.":"No store banner is set. Add one in My Store before advertising your whole store.";}
-    updateCampaignSelection();loading=false;
+    updateCampaignSelection();
+    if(productResult.error && $("bannerPlacement").value!=="cart_banner"){
+      message("Your approved products could not be loaded: "+productResult.error.message,true);
+    }else if(storeResult.error){
+      message("Your approved store could not be loaded: "+storeResult.error.message,true);
+    }
+    loading=false;
   }
   function updateCampaignSelection(){
     const isNameBoard=$("bannerPlacement").value==="cart_banner";
+    if(isNameBoard && !store){
+      message("Your approved store could not be loaded. Please refresh the page; an approved NOVAAI store is required for this board.",true);
+    }else if(isNameBoard){
+      message("");
+    }
     const type=$("bannerCampaignType").value,isProduct=type==="product";
     $("bannerNameBoardNote").hidden=!isNameBoard;
     $("bannerCampaignTypeField").hidden=isNameBoard;
