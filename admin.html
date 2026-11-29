@@ -1167,7 +1167,7 @@ async function loadAdCampaigns(){
             </div>
             <div class="ad-campaign-record-actions">
               <button type="button" onclick="editAdCampaign('${escapeHTML(c.id)}')">Edit</button>
-              <button type="button" onclick="toggleAdCampaign('${escapeHTML(c.id)}')">${c.status==="active"?"Pause":"Activate"}</button>
+              ${String(c.campaign_code||"").startsWith("NOVA-PF-")&&c.status==="draft"?`<button type="button" onclick="reviewBannerCampaign('${escapeHTML(c.campaign_code)}','approve')">Approve &amp; publish</button><button type="button" onclick="reviewBannerCampaign('${escapeHTML(c.campaign_code)}','reject')">Reject</button>`: `<button type="button" onclick="toggleAdCampaign('${escapeHTML(c.id)}')">${c.status==="active"?"Pause":"Activate"}</button>`}
               <button type="button" onclick="deleteAdCampaign('${escapeHTML(c.id)}')">Delete</button>
             </div>
           </article>`).join(""):"<p class='muted'>No campaigns assigned to this board yet.</p>"}
@@ -1384,8 +1384,23 @@ async function saveAdCampaign(event) {
     }
   }
 }
+async function reviewBannerCampaign(campaignCode,decision){
+  if(!campaignCode||!["approve","reject"].includes(decision))return;
+  const action=decision==="approve"?"approve and publish":"reject";
+  if(!confirm("Are you sure you want to "+action+" this paid banner campaign?"))return;
+  adCampaignMessage(decision==="approve"?"Approving campaign…":"Rejecting campaign…");
+  const {data,error}=await sb.rpc("admin_review_novaai_banner_campaign",{p_campaign_code:campaignCode,p_decision:decision});
+  if(error){adCampaignMessage("Banner review failed: "+error.message);return;}
+  adCampaignMessage(decision==="approve"?"Payment verified and banner approved. It is now scheduled on the selected board(s).":"Banner rejected. It will not appear on live boards; refund handling remains an admin task.");
+  await loadAdCampaigns();
+  if(typeof loadBannerPaymentRecords==="function")await loadBannerPaymentRecords();
+}
 async function toggleAdCampaign(id){
   const c=adCampaignRows.find(x=>x.id===id);if(!c)return;
+  if(String(c.campaign_code||"").startsWith("NOVA-PF-")&&c.status==="draft"){
+    await reviewBannerCampaign(c.campaign_code,"approve");
+    return;
+  }
   const payload={...c,status:c.status==="active"?"paused":"active"};
   const {error}=await sb.rpc("admin_save_novaai_ad_campaign",{p_campaign:payload});
   if(error){adCampaignMessage("Status update failed: "+error.message);return;}
