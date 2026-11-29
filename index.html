@@ -1004,13 +1004,35 @@ if(!window.supabase)throw new Error('Marketplace service is unavailable.');const
 const homeAuthButton=document.querySelector('.home-signin-link');
 if(homeAuthButton&&!homeAuthButton.dataset.authWatchAttached){
   homeAuthButton.dataset.authWatchAttached='true';
+  let homeCurrentSession=null;
   const showHomeAuthState=session=>{
+    homeCurrentSession=session||null;
     const signedIn=!!(session&&session.user);
-    homeAuthButton.textContent=signedIn?"You're in":"Sign in";
+    homeAuthButton.textContent=signedIn?"Sign out":"Sign in";
+    homeAuthButton.href=signedIn?"#":"./signin.html";
     homeAuthButton.classList.toggle('is-signed-in',signedIn);
-    homeAuthButton.setAttribute('aria-label',signedIn?'You are signed in to NOVAAI':'Sign in to NOVAAI');
-    homeAuthButton.title=signedIn?'You are signed in':'Sign in to NOVAAI';
+    homeAuthButton.setAttribute('aria-label',signedIn?'Sign out of NOVAAI':'Sign in to NOVAAI');
+    homeAuthButton.title=signedIn?'Sign out of your NOVAAI account':'Sign in to NOVAAI';
   };
+  if(!homeAuthButton.dataset.signOutAttached){
+    homeAuthButton.dataset.signOutAttached='true';
+    homeAuthButton.addEventListener('click',async event=>{
+      if(!homeCurrentSession)return;
+      event.preventDefault();
+      homeAuthButton.textContent='Signing out…';
+      homeAuthButton.setAttribute('aria-busy','true');
+      const {error}=await client.auth.signOut();
+      homeAuthButton.removeAttribute('aria-busy');
+      if(error){
+        homeAuthButton.textContent='Sign out failed';
+        homeAuthButton.title=error.message||'Please try again';
+        return;
+      }
+      showHomeAuthState(null);
+      homeAuthButton.textContent='Signed out';
+      setTimeout(()=>{homeAuthButton.textContent='Sign in';},1200);
+    });
+  }
   let homeAuthEventVersion=0;
   client.auth.onAuthStateChange((_event,session)=>{
     const eventVersion=++homeAuthEventVersion;
