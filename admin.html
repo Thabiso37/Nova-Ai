@@ -843,6 +843,15 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}body{font-family:Inter,ui-sa
       <p id="adCampaignMessage" class="muted" role="status" aria-live="polite">Loading advertisement campaigns…</p>
       <div id="adCampaignRecords"></div>
 
+
+      <section class="panel" id="externalAdvertiserEnquiriesPanel" style="margin-top:22px">
+        <h3>External Advertiser Enquiries</h3>
+        <p class="muted">Enquiries submitted through Advertise with NOVAAI appear here, including businesses with no seller account or product listing. Review the request, record your quote and update its progress. These enquiry records are not proof of payment; verified PayFast transactions remain in the payment panel below.</p>
+        <div class="ad-campaign-actions"><button type="button" id="refreshAdvertiserEnquiriesBtn">Refresh advertiser enquiries</button></div>
+        <p id="advertiserEnquiriesMessage" class="muted" role="status" aria-live="polite">Loading external advertiser enquiries…</p>
+        <div id="advertiserEnquiriesRecords"></div>
+      </section>
+
       <section class="panel" id="bannerPaymentRecordsPanel" style="margin-top:22px">
         <h3>Paid Banner Campaigns & PayFast Payments</h3>
         <p class="muted">Read-only payment records from verified PayFast notifications. This panel does not change payment status or activate campaigns.</p>
@@ -1036,6 +1045,7 @@ async function checkAdmin(user) {
       ]);
       loadAdCampaigns().catch(error=>adCampaignMessage("Campaign manager error: "+(error?.message||"Unknown error")));
       loadBannerPaymentRecords().catch(error=>bannerPaymentMessage("Could not load PayFast payments: "+(error?.message||"Unknown error")));
+      loadAdvertiserEnquiries().catch(error=>advertiserEnquiryMessage("Could not load advertiser enquiries: "+(error?.message||"Unknown error")));
       if (authVersionAtStart !== adminAuthVersion) {
         currentAdmin = null;
         verifiedAdminId = null;
@@ -1117,6 +1127,88 @@ async function loadBannerPaymentRecords(){
 }
 document.getElementById("refreshBannerPaymentsBtn")?.addEventListener("click",()=>loadBannerPaymentRecords());
  
+
+let advertiserEnquiryRows = [];
+function advertiserEnquiryMessage(text){const el=document.getElementById("advertiserEnquiriesMessage");if(el)el.textContent=text;}
+function advertiserBoardLabel(slot){
+ const labels={home_hero:"Home Hero",shop_tv:"Shop TV",cart_banner:"Cart Banner",wishlist_banner:"Wishlist Banner",motors_banner:"Motors Banner",property_banner:"Property Banner",shop_footer:"Shop Footer",motors_footer:"Motors Footer",property_footer:"Property Footer",wishlist_footer:"Wishlist Footer",recommend:"Recommend a board"};
+ return labels[slot]||slot||"—";
+}
+async function loadAdvertiserEnquiries(){
+ if(!currentAdmin)return;
+ advertiserEnquiryMessage("Loading external advertiser enquiries…");
+ const box=document.getElementById("advertiserEnquiriesRecords");
+ try{
+  const {data,error}=await sb.rpc("admin_list_novaai_advertiser_enquiries");
+  if(error)throw error;
+  advertiserEnquiryRows=Array.isArray(data)?data:[];
+  advertiserEnquiryMessage(advertiserEnquiryRows.length+" advertiser enquiry/enquiries loaded. Enquiries are separate from confirmed payments.");
+  if(!advertiserEnquiryRows.length){box.innerHTML="<p class='muted'>No external advertiser enquiries have been submitted yet.</p>";return;}
+  const statuses=["submitted","reviewing","quote_sent","awaiting_payment","approved","rejected"];
+  box.innerHTML=advertiserEnquiryRows.map(e=>{
+   const files=Array.isArray(e.artwork_file_names)&&e.artwork_file_names.length?e.artwork_file_names.map(escapeHTML).join(", "):"No files selected";
+   const statusOptions=statuses.map(s=>'<option value="'+s+'" '+(e.review_status===s?"selected":"")+'>'+s.replaceAll("_"," ")+'</option>').join("");
+   return `<article class="ad-campaign-record" style="align-items:flex-start;flex-wrap:wrap">
+    <div class="ad-campaign-record-main" style="min-width:260px">
+     <strong>${escapeHTML(e.business_name)} · ${escapeHTML(advertiserBoardLabel(e.preferred_board))}</strong>
+     <small>Ref: ${escapeHTML(String(e.id||"").slice(0,8).toUpperCase())} · ${escapeHTML(formatBannerPaymentDate(e.created_at))}</small>
+     <small>Contact: ${escapeHTML(e.contact_person)} · ${escapeHTML(e.email)} · ${escapeHTML(e.phone)}</small>
+     <small>Type: ${escapeHTML(e.business_type)} · Requested: ${Number(e.duration_days)||0} days</small>
+     <small>Website: ${escapeHTML(e.website_url||"Not provided")}</small>
+     <small>Promotion: ${escapeHTML(e.promotion_details)}</small>
+     <small>Artwork filenames: ${files}. Files are not stored by this form; check the advertiser's separate email if artwork was shared.</small>
+    </div>
+    <div style="display:grid;gap:7px;min-width:min(100%,230px);flex:0 1 260px">
+     <label style="font-size:11px;font-weight:700">Enquiry progress
+      <select id="advertiserStatus_${escapeHTML(e.id)}" style="width:100%;padding:9px;border:1px solid #dce3ee;border-radius:8px">${statusOptions}</select>
+     </label>
+     <label style="font-size:11px;font-weight:700">Quoted amount (R)
+      <input id="advertiserQuote_${escapeHTML(e.id)}" type="number" min="0" max="1000000" step="0.01" value="${e.quoted_amount_zar==null?"":Number(e.quoted_amount_zar)}" placeholder="Optional" style="width:100%;padding:9px;border:1px solid #dce3ee;border-radius:8px">
+     </label>
+     <label style="font-size:11px;font-weight:700">Admin note
+      <textarea id="advertiserNote_${escapeHTML(e.id)}" maxlength="2000" rows="2" style="width:100%;padding:9px;border:1px solid #dce3ee;border-radius:8px">${escapeHTML(e.admin_note||"")}</textarea>
+     </label>
+     <div class="ad-campaign-record-actions">
+      <button type="button" onclick="saveAdvertiserEnquiry('${escapeHTML(e.id)}')">Save review</button>
+      <button type="button" onclick="prepareAdvertiserCampaign('${escapeHTML(e.id)}')">Prepare campaign</button>
+     </div>
+    </div>
+   </article>`;
+  }).join("");
+ }catch(error){
+  advertiserEnquiryMessage("Could not load advertiser enquiries: "+(error?.message||"Unknown error"));
+  box.innerHTML="";
+  throw error;
+ }
+}
+async function saveAdvertiserEnquiry(id){
+ const status=document.getElementById("advertiserStatus_"+id)?.value||"submitted";
+ const quoteValue=document.getElementById("advertiserQuote_"+id)?.value||"";
+ const note=document.getElementById("advertiserNote_"+id)?.value||"";
+ const quote=quoteValue===""?null:Number(quoteValue);
+ if(quote!==null&&(!Number.isFinite(quote)||quote<0||quote>1000000)){advertiserEnquiryMessage("Enter a valid quoted amount.");return;}
+ advertiserEnquiryMessage("Saving enquiry review…");
+ const {error}=await sb.rpc("admin_update_novaai_advertiser_enquiry",{p_id:id,p_status:status,p_admin_note:note||null,p_quoted_amount:quote});
+ if(error){advertiserEnquiryMessage("Could not save enquiry review: "+error.message);return;}
+ advertiserEnquiryMessage("Enquiry review saved. Payment is not confirmed by changing this status.");
+ await loadAdvertiserEnquiries();
+}
+function prepareAdvertiserCampaign(id){
+ const e=advertiserEnquiryRows.find(x=>String(x.id)===String(id));if(!e)return;
+ const slot=e.preferred_board==="recommend"?"":e.preferred_board;
+ resetAdCampaignForm();
+ Array.from(document.getElementById("adCampaignSlots").options).forEach(o=>o.selected=o.value===slot);
+ document.getElementById("adCampaignTitle").value=String(e.business_name||"").slice(0,100);
+ document.getElementById("adCampaignDescription").value=String(e.promotion_details||"").slice(0,180);
+ const destination={home_hero:"home",shop_tv:"retail",cart_banner:"cart",wishlist_banner:"wishlist",motors_banner:"motors",property_banner:"property",shop_footer:"retail",motors_footer:"motors",property_footer:"property",wishlist_footer:"wishlist"};
+ document.getElementById("adCampaignDestination").value=destination[slot]||"retail";
+ document.getElementById("adCampaignStatus").value="draft";
+ document.getElementById("adCampaignMessage").textContent="Enquiry details copied into a draft. Add the approved artwork, confirm destination and dates, then save. This does not publish or mark payment as received.";
+ document.getElementById("advertisementManagement").scrollIntoView({behavior:"smooth"});
+ document.getElementById("adCampaignTitle").focus({preventScroll:true});
+}
+document.getElementById("refreshAdvertiserEnquiriesBtn")?.addEventListener("click",()=>loadAdvertiserEnquiries());
+
 let adCampaignRows = [];
 function adCampaignMessage(text){const el=document.getElementById("adCampaignMessage");if(el)el.textContent=text;}
 const AD_CAMPAIGN_DESTINATIONS={home:{label:"NOVAAI Home",path:"./index.html"},retail:{label:"Retail Shop",path:"./retail.html"},motors:{label:"Motors",path:"./seller-motors-houses.html?market=motors"},property:{label:"Property",path:"./seller-motors-houses.html?market=property"},cart:{label:"Shopping Cart",path:"./retail.html?view=cart"},wishlist:{label:"Wishlist",path:"./retail.html?view=wishlist"}};
