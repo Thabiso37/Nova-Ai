@@ -14,7 +14,9 @@ function createBrandingPanel(){
  mount.prepend(panel);
  const file=$("novaStoreBannerFile"),preview=$("novaStoreBannerPreview");
  file.addEventListener("change",()=>{const selected=file.files?.[0];if(!selected){preview.hidden=true;return;}if(!/^image\/(png|jpeg|webp)$/.test(selected.type)||selected.size>5*1024*1024){$("novaBrandingStatus").textContent="Choose a PNG, JPEG or WebP image no larger than 5 MB." ;file.value="";return;}preview.src=URL.createObjectURL(selected);preview.hidden=false;});
- $("novaStoreBackgroundSave").addEventListener("click",()=>saveBackgroundColor());\n $("novaStoreBackgroundReset").addEventListener("click",()=>{const input=$("novaStoreBackgroundColor");input.value="#ffffff";saveBackgroundColor();});\n $("novaStoreBannerUpload").addEventListener("click",()=>upload());
+ $("novaStoreBackgroundSave").addEventListener("click",()=>saveBackgroundColor());
+ $("novaStoreBackgroundReset").addEventListener("click",()=>{const input=$("novaStoreBackgroundColor");input.value="#ffffff";saveBackgroundColor();});
+ $("novaStoreBannerUpload").addEventListener("click",()=>upload());
  $("novaStoreBannerRemove").addEventListener("click",()=>remove());
  loadExisting();
 }
@@ -24,7 +26,8 @@ async function loadExisting(){
  const status=$("novaBrandingStatus");status.textContent="Loading store banner…";
  const result=await sb.from("seller_stores").select("store_name,phone,status,store_banner_url,store_background_color").eq("user_id",u.id).maybeSingle();
  if(result.error){status.textContent="Store banner details could not be loaded.";return;}
- const d=result.data||{};\n const backgroundInput=$("novaStoreBackgroundColor");if(backgroundInput)backgroundInput.value=/^#[0-9a-f]{6}$/i.test(d.store_background_color||"")?d.store_background_color:"#ffffff";
+ const d=result.data||{};
+ const backgroundInput=$("novaStoreBackgroundColor");if(backgroundInput)backgroundInput.value=/^#[0-9a-f]{6}$/i.test(d.store_background_color||"")?d.store_background_color:"#ffffff";
  $("novaStorePublicDetails").textContent="Approved store: "+(d.store_name||"Unavailable")+" · Public contact: "+(d.phone||"Not supplied")+" · Approval: "+(d.status||"Unavailable");
  const img=$("novaStoreBannerPreview");if(d.store_banner_url){img.src=d.store_banner_url;img.hidden=false;}
  const reputation=await sb.rpc("get_seller_store_engagement",{p_store_user_id:u.id});
