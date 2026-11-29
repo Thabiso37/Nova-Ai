@@ -195,7 +195,7 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
     const file=files[i],mime=extType(file);
     status.textContent='Preparing secure artwork upload '+(i+1)+' of '+files.length+'…';
     const signed=await post(ENQUIRY_FN,{action:'create_upload',enquiry_id:saved.id,email:payload.email,content_type:mime,size:file.size});
-    const uploadResponse=await fetch(signed.upload_url,{method:'PUT',headers:{'apikey':SUPABASE_PUBLIC_KEY,'Content-Type':mime,'x-signature':signed.token},body:file});
+    const uploadResponse=await fetch(signed.upload_url,{method:'POST',headers:{'apikey':SUPABASE_PUBLIC_KEY,'Content-Type':mime},body:file});
     if(!uploadResponse.ok)throw new Error('Artwork upload failed for '+file.name+'. Please retry the enquiry.');
     uploaded.push(signed.public_url);
    }
