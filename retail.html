@@ -1456,16 +1456,22 @@ function renderWishlist(){
       </article>`;
     }).join(""):`<div class="wishlist-empty">Your wishlist is empty. Tap a heart on a product to save it.</div>`}
   `;
-  const wishlistAd=document.createElement("div");
-  wishlistAd.id="wishlistAdSlot";
-  wishlistAd.className="nova-footer-ad wishlist-ad-slot";
-  wishlistAd.dataset.novaAdSlot="wishlist_banner";
-  wishlistAd.dataset.novaAdFormat="carousel";
-  wishlistAd.dataset.novaAdVersion="1";
-  wishlistAd.setAttribute("role","region");
-  wishlistAd.setAttribute("aria-label","NOVAAI Wishlist advertising board");
-  wishlistAd.innerHTML='<div class="nova-footer-ad-image" aria-hidden="true"></div><div class="nova-footer-ad-copy"><span class="nova-footer-ad-kicker">SPONSORED</span><strong>Advertising space</strong><small>Promote your products to NOVAAI shoppers.</small><a href="./retail.html">Explore offers</a></div>';
-  section.appendChild(wishlistAd);
+  const createWishlistAdBoard=(id,slotId,label)=>{
+    const board=document.createElement("div");
+    board.id=id;
+    board.className="nova-footer-ad wishlist-ad-slot";
+    board.dataset.novaAdSlot=slotId;
+    board.dataset.novaAdFormat="carousel";
+    board.dataset.novaAdVersion="1";
+    board.setAttribute("role","region");
+    board.setAttribute("aria-label",label);
+    board.innerHTML='<div class="nova-footer-ad-image" aria-hidden="true"></div><div class="nova-footer-ad-copy"><span class="nova-footer-ad-kicker">SPONSORED</span><strong>Advertising space</strong><small>Promote your products to NOVAAI shoppers.</small><a href="./retail.html">Explore offers</a></div>';
+    return board;
+  };
+  const wishlistBanner=createWishlistAdBoard("wishlistAdSlot","wishlist_banner","NOVAAI Wishlist top advertising board");
+  const wishlistFooter=createWishlistAdBoard("wishlistFooterAd","wishlist_footer","NOVAAI Wishlist bottom advertising board");
+  section.insertBefore(wishlistBanner,section.children[1]||null);
+  section.appendChild(wishlistFooter);
   section.querySelectorAll("[data-wishlist-open]").forEach(button=>{
     button.addEventListener("click",()=>{
       const product=products.find(item=>wishlistProductKey(item.dbId||item.id)===wishlistProductKey(button.dataset.wishlistOpen));
@@ -1849,7 +1855,7 @@ renderWishlist();
 </script>
 
 <script src="./nearby-search.js"></script>
-<script src="./novaai-ad-slots.js?v=20261129-expiry-boundary-1" onerror="window.__novaAdsRevealBoards&&window.__novaAdsRevealBoards()"></script>
+<script src="./novaai-ad-slots.js?v=20261129-wishlist-two-boards-1" onerror="window.__novaAdsRevealBoards&&window.__novaAdsRevealBoards()"></script>
 <script src="./novaai-share-visits.js?v=20261113-share-visits-1" defer></script>
 <style>
 /* Wishlist advertisement slot only — reserved for future admin-managed campaigns. */
