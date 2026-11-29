@@ -1060,6 +1060,77 @@ body:not(.property-mode):not(.motors-mode) .retail-product-photo img{object-fit:
 <p style="margin:7px 0;">Telephone: 067 177 7961 · General enquiries: <a style="color:#ffd21f;" href="mailto:novaaimarket@gmail.com">novaaimarket@gmail.com</a></p>
 <p style="margin:7px 0;"><a style="color:#ffd21f;" href="./legal-compliance.html">Legal &amp; Compliance Centre</a> · <a style="color:#ffd21f;" href="./terms-and-conditions.html">Terms &amp; Conditions</a> · <a style="color:#ffd21f;" href="./paia-manual.html">PAIA Manual</a></p>
 </section>
+
+<style id="nova-motors-footer-match-retail">
+/* Motors footer campaign board: match the Retail footer board's exact outer size
+   and single-board image/copy treatment. The motors_footer campaign slot is unchanged. */
+#motorsFooterAd{
+  position:relative!important;
+  left:auto!important;
+  transform:none!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  height:clamp(190px,34vw,320px)!important;
+  min-height:190px!important;
+  max-height:320px!important;
+  margin:14px 0 0!important;
+  border-radius:0!important;
+  background:#10284b!important;
+  overflow:hidden!important;
+}
+#motorsFooterAd:after{display:none!important}
+#motorsFooterAd .nova-footer-ad-image{
+  position:absolute!important;
+  inset:0!important;
+  left:0!important;
+  right:0!important;
+  top:0!important;
+  bottom:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  opacity:1!important;
+  z-index:0!important;
+  background-size:cover!important;
+  background-position:center!important;
+}
+#motorsFooterAd .nova-footer-ad-copy{
+  position:absolute!important;
+  inset:0!important;
+  left:0!important;
+  right:0!important;
+  top:0!important;
+  bottom:0!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:100%!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-end!important;
+  align-items:flex-start!important;
+  padding:18px 20px!important;
+  gap:6px!important;
+  background:linear-gradient(90deg,rgba(9,27,53,.82),rgba(9,27,53,.12))!important;
+  z-index:2!important;
+}
+#motorsFooterAd .nova-footer-ad-copy strong,
+#motorsFooterAd .nova-footer-ad-copy small{max-width:90%!important}
+@media(max-width:480px){
+  #motorsFooterAd{
+    width:100%!important;
+    height:190px!important;
+    min-height:190px!important;
+    margin:10px 0 16px!important;
+    border-radius:0!important;
+  }
+  #motorsFooterAd .nova-footer-ad-copy{padding:18px 12px!important;gap:5px!important}
+}
+</style>
+
 </body>
 </html>
 
