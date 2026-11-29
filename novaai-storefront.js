@@ -80,8 +80,11 @@ async function loadStorePage(){
   if(result.error)throw result.error;
   const store=result.data;if(!store){root.textContent="This approved store is unavailable.";return;}
   const storeBackground=/^#[0-9a-f]{6}$/i.test(store.store_background_color||"")?store.store_background_color:"#ffffff";
-  document.body.style.backgroundColor=storeBackground;
-  const storeMain=document.querySelector("main");if(storeMain)storeMain.style.backgroundColor=storeBackground;
+  document.documentElement.style.backgroundColor=storeBackground;
+  document.body.style.setProperty("background-color",storeBackground,"important");
+  document.body.style.setProperty("background-image","none","important");
+  const storeMain=document.querySelector("main");if(storeMain){storeMain.style.setProperty("background-color",storeBackground,"important");storeMain.style.minHeight="calc(100vh - 58px)";}
+  root.style.setProperty("background-color",storeBackground,"important");
   const authPromise=sb.auth.getUser().catch(error=>({data:{user:null},error}));
   const nextView=document.createDocumentFragment();
   const banner=document.createElement("div");banner.className="nova-store-banner";
