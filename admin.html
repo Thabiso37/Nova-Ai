@@ -803,7 +803,7 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}body{font-family:Inter,ui-sa
         <select id="adCampaignSlots" multiple size="6" required>
           <option value="home_hero">Board 1 · Home – Main advertising board</option>
           <option value="shop_tv">Board 2 · Shop – Main carousel</option>
-          <option value="cart_banner">Board 3 · Cart advertising board</option>
+          <option value="cart_banner">Board 3 · Enquiry List – paid store-name board (text only)</option>
           <option value="wishlist_banner">Board 4 · Wishlist advertising board</option>
           <option value="motors_banner">Board 5 · Motors – Main advertising board</option>
           <option value="property_banner">Board 6 · Property – Main advertising board</option>
@@ -1096,7 +1096,7 @@ async function loadBannerPaymentRecords(){
             <small style="display:block;color:#718096;margin-top:4px">PayFast ID: ${escapeHTML(p.payfast_payment_id||"Not received")}</small>
           </td>
           <td style="padding:10px;border-bottom:1px solid #e5eaf2;min-width:145px">
-            ${escapeHTML(p.placement_slot||"—")}
+            ${escapeHTML(p.placement_slot==="cart_banner"?"Enquiry List – paid store-name board (text only)":p.placement_slot||"—")}
             <small style="display:block;color:#718096;margin-top:4px">${Number(p.duration_days)||0} days</small>
           </td>
           <td style="padding:10px;border-bottom:1px solid #e5eaf2">
@@ -1149,7 +1149,7 @@ async function loadAdCampaigns(){
     adCampaignRows=Array.isArray(data)?data:[];
     updateAdminOverview();
     adCampaignMessage(adCampaignRows.length+" campaign(s) saved. Changes publish to the live boards when active and within schedule.");
-    const boardLabels={"home_hero":"Home – Main advertising board","shop_tv":"Shop – Main carousel","cart_banner":"Cart advertising board","wishlist_banner":"Wishlist (heart) advertising board","motors_banner":"Motors – Main advertising board","property_banner":"Property – Main advertising board","shop_footer":"Shop – Bottom advertising board","motors_footer":"Motors – Bottom advertising board","property_footer":"Property – Bottom advertising board"};
+    const boardLabels={"home_hero":"Home – Main advertising board","shop_tv":"Shop – Main carousel","cart_banner":"Enquiry List – paid store-name board (text only)","wishlist_banner":"Wishlist (heart) advertising board","motors_banner":"Motors – Main advertising board","property_banner":"Property – Main advertising board","shop_footer":"Shop – Bottom advertising board","motors_footer":"Motors – Bottom advertising board","property_footer":"Property – Bottom advertising board"};
     const boardOrder=["home_hero","shop_tv","cart_banner","wishlist_banner","motors_banner","property_banner","shop_footer","motors_footer","property_footer"];
     box.innerHTML=boardOrder.map((slot,index)=>{
       const rows=adCampaignRows.filter(c=>(Array.isArray(c.slot_ids)&&c.slot_ids.includes(slot))||c.slot_id===slot);
