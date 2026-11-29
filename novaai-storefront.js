@@ -73,12 +73,12 @@ async function loadStorePage(){
  root.setAttribute("aria-busy","true");
  if(!hadContent)root.innerHTML='<div class="nova-store-loading" role="status">Loading approved store…</div>';
  try{
-  let result=await sb.from("seller_stores").select("user_id,store_name,store_slug,status,store_banner_url,store_logo_url").eq("store_slug",slug).eq("status","approved").maybeSingle();
+  let result=await sb.from("seller_stores").select("user_id,store_name,store_slug,status,store_banner_url,store_logo_url,store_background_color").eq("store_slug",slug).eq("status","approved").maybeSingle();
   if(result.error&&/column .* does not exist|schema cache/i.test(result.error.message||"")){
    result=await sb.from("seller_stores").select("user_id,store_name,store_slug,status,store_banner_url").eq("store_slug",slug).eq("status","approved").maybeSingle();
   }
   if(result.error)throw result.error;
-  const store=result.data;if(!store){root.textContent="This approved store is unavailable.";return;}
+  const store=result.data;if(!store){root.textContent="This approved store is unavailable.";return;}\n  const storeBackground=/^#[0-9a-f]{6}$/i.test(store.store_background_color||"")?store.store_background_color:"#ffffff";\n  document.body.style.backgroundColor=storeBackground;\n  const storeMain=document.querySelector("main");if(storeMain)storeMain.style.backgroundColor=storeBackground;
   const authPromise=sb.auth.getUser().catch(error=>({data:{user:null},error}));
   const nextView=document.createDocumentFragment();
   const banner=document.createElement("div");banner.className="nova-store-banner";
