@@ -1096,7 +1096,7 @@ async function loadBannerPaymentRecords(){
         <th style="text-align:left;padding:9px;border-bottom:1px solid #dce3ee">Verified / activated</th>
       </tr></thead><tbody>`+rows.map(p=>{
         const status=String(p.status||"unknown").toLowerCase();
-        const badge=status==="activated"?"#dcfce7":status==="pending"?"#fef3c7":"#fee2e2";
+        const badge=["activated","paid"].includes(status)?"#dcfce7":status==="pending"?"#fef3c7":"#fee2e2";
         return `<tr>
           <td style="padding:10px;border-bottom:1px solid #e5eaf2;min-width:170px">
             <strong>${escapeHTML(p.title||"Banner campaign")}</strong>
@@ -1146,7 +1146,7 @@ async function loadAdvertiserEnquiries(){
   if(!advertiserEnquiryRows.length){box.innerHTML="<p class='muted'>No external advertiser enquiries have been submitted yet.</p>";return;}
   const statuses=["submitted","reviewing","quote_sent","awaiting_payment","approved","rejected"];
   box.innerHTML=advertiserEnquiryRows.map(e=>{
-   const files=Array.isArray(e.artwork_file_names)&&e.artwork_file_names.length?e.artwork_file_names.map(escapeHTML).join(", "):"No files selected";
+   const files=Array.isArray(e.artwork_file_names)&&e.artwork_file_names.length?e.artwork_file_names.map((raw,i)=>{const url=String(raw||"");const safe=url.startsWith("https://nxplffvklkopwfjaqexo.supabase.co/storage/v1/object/public/Nova%20AI/advertiser-artwork/")?escapeHTML(url):"";if(!safe)return escapeHTML(url);const video=/\.(mp4|webm)(?:\?|$)/i.test(url);return video?'<video controls playsinline preload="metadata" style="display:block;width:min(100%,260px);max-height:150px;border-radius:8px;margin:6px 0" src="'+safe+'"></video>':'<a href="'+safe+'" target="_blank" rel="noopener"><img src="'+safe+'" alt="Advertiser artwork '+(i+1)+'" style="display:block;width:min(100%,260px);max-height:150px;object-fit:contain;border-radius:8px;margin:6px 0"></a>';}).join(""):"No artwork uploaded";
    const statusOptions=statuses.map(s=>'<option value="'+s+'" '+(e.review_status===s?"selected":"")+'>'+s.replaceAll("_"," ")+'</option>').join("");
    return `<article class="ad-campaign-record" style="align-items:flex-start;flex-wrap:wrap">
     <div class="ad-campaign-record-main" style="min-width:260px">
@@ -1156,7 +1156,7 @@ async function loadAdvertiserEnquiries(){
      <small>Type: ${escapeHTML(e.business_type)} · Requested: ${Number(e.duration_days)||0} days</small>
      <small>Website: ${escapeHTML(e.website_url||"Not provided")}</small>
      <small>Promotion: ${escapeHTML(e.promotion_details)}</small>
-     <small>Artwork filenames: ${files}. Files are not stored by this form; check the advertiser's separate email if artwork was shared.</small>
+     <div style="margin-top:8px"><strong style="font-size:11px">Submitted advert artwork</strong>${files}</div>
     </div>
     <div style="display:grid;gap:7px;min-width:min(100%,230px);flex:0 1 260px">
      <label style="font-size:11px;font-weight:700">Enquiry progress
