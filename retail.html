@@ -2053,7 +2053,16 @@ renderWishlist();
   const track=document.getElementById('cartStoreTickerTrack');
   if(!board||!track||!window.NOVAAI_SUPABASE_CLIENT)return;
   const client=window.NOVAAI_SUPABASE_CLIENT;
-  let refreshInFlight=false,campaigns=[],currentIndex=0,slideTimer=null;
+  let refreshInFlight=false,campaigns=[],currentIndex=0,slideTimer=null,boundaryTimer=null;
+  function scheduleCampaignBoundary(rows){
+    if(boundaryTimer)window.clearTimeout(boundaryTimer);
+    const now=Date.now();
+    const boundaries=(Array.isArray(rows)?rows:[]).flatMap(c=>[c&&c.starts_at,c&&c.ends_at])
+      .map(value=>Date.parse(value)).filter(value=>Number.isFinite(value)&&value>now);
+    if(!boundaries.length)return;
+    const nextBoundary=Math.min(...boundaries);
+    boundaryTimer=window.setTimeout(()=>{boundaryTimer=null;refreshCampaigns();},Math.min(2147483000,Math.max(0,nextBoundary-now+25)));
+  }
   const seenImpressions=new Set();
   function safeStoreDestination(value){
     try{const url=new URL(String(value||''),location.href);return url.origin===location.origin&&url.pathname.endsWith('/store-page.html')?url.href:null;}catch(_){return null;}
@@ -2075,7 +2084,9 @@ renderWishlist();
   function showCurrentCampaign(){
     track.replaceChildren();
     if(!campaigns.length)return;
-    const campaign=campaigns[currentIndex%campaigns.length],item=document.createElement('a');
+    const campaign=campaigns[currentIndex%campaigns.length];
+    if(!activePaidCampaign(campaign)){refreshCampaigns();return;}
+    const item=document.createElement('a');
     item.className='cart-store-ticker-item';
     item.style.setProperty('font-size','clamp(48px,19vw,88px)','important');
     item.style.setProperty('font-weight','1000','important');
@@ -2103,13 +2114,19 @@ renderWishlist();
     if(!seenImpressions.has(campaign.campaign_id)&&!document.hidden){seenImpressions.add(campaign.campaign_id);recordEvent(campaign,'impression');}
   }
   function renderCampaigns(rows){
+    scheduleCampaignBoundary(rows);
     const next=(Array.isArray(rows)?rows:[]).filter(activePaidCampaign);
     const signature=next.map(c=>[c.campaign_id,c.title,c.destination_url,c.starts_at,c.ends_at].join(':')).join('|');
     const previous=campaigns.map(c=>[c.campaign_id,c.title,c.destination_url,c.starts_at,c.ends_at].join(':')).join('|');
     if(signature===previous)return;
     campaigns=next;currentIndex=0;showCurrentCampaign();
     if(slideTimer)window.clearInterval(slideTimer);
-    slideTimer=campaigns.length>1?window.setInterval(()=>{if(document.hidden)return;currentIndex=(currentIndex+1)%campaigns.length;showCurrentCampaign();},3500):null;
+    const currentDuration=Math.max(2,Math.min(60,Number(campaigns[0]?.duration_seconds)||5))*1000;
+    slideTimer=campaigns.length>1?window.setInterval(()=>{
+      if(document.hidden)return;
+      currentIndex=(currentIndex+1)%campaigns.length;
+      showCurrentCampaign();
+    },currentDuration):null;
   }
   async function refreshCampaigns(){
     if(refreshInFlight||document.hidden)return;
