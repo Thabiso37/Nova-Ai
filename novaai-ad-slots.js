@@ -193,7 +193,7 @@
     if(id==='motors_banner'){
       media.style.left='0';
       media.style.right='auto';
-      media.style.width='75%';
+      media.style.width='100%';
     }else if(id==='cart_banner'){
       media.style.left='0';
       media.style.width='75%';
