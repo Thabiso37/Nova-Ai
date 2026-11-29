@@ -16,7 +16,8 @@ h1{color:#10284b;font-size:25px}p{line-height:1.6;color:#526176}.btn{display:inl
 <a class="btn" id="returnLink" href="./seller.html">Return to Seller Portal</a>
 </main>
 <script>
-const params=new URLSearchParams(location.search);\nconst result=params.get("result");\nif(params.get("source")==="advertiser"){document.getElementById("heading").textContent="Thank you for advertising with NOVAAI";document.getElementById("message").textContent="Your browser has returned from PayFast. This is not payment confirmation. NOVAAI will verify the PayFast notification and then place your campaign in the Admin review queue.";document.getElementById("returnLink").href="./advertise.html";document.getElementById("returnLink").textContent="Return to Advertise with Us";}
+const params=new URLSearchParams(location.search);
+const result=params.get("result");\nif(params.get("source")==="advertiser"){document.getElementById("heading").textContent="Thank you for advertising with NOVAAI";document.getElementById("message").textContent="Your browser has returned from PayFast. This is not payment confirmation. NOVAAI will verify the PayFast notification and then place your campaign in the Admin review queue.";document.getElementById("returnLink").href="./advertise.html";document.getElementById("returnLink").textContent="Return to Advertise with Us";}
 if(result==="cancel"){document.getElementById("heading").textContent="Payment cancelled";document.getElementById("message").textContent="You cancelled or left the PayFast checkout. No advert has been published. You can return to the relevant advertising page.";}
 </script>
 </body></html>
