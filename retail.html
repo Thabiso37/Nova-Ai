@@ -2018,6 +2018,15 @@ renderWishlist();
 @media(prefers-reduced-motion:reduce){#cartModal #cartAdBoard.cart-store-showcase:after{animation:none!important}}
 </style>
 
+
+<style id="nova-cart-falling-hearts">
+/* Small falling heart accents, behind the store name, on the Enquiry List board only. */
+#cartModal #cartAdBoard .nova-cart-falling-hearts{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+#cartModal #cartAdBoard .nova-cart-falling-hearts span{position:absolute;top:-24px;left:var(--heart-x);font-size:var(--heart-size);line-height:1;opacity:.42;filter:drop-shadow(0 0 5px rgba(0,210,255,.55));animation:novaCartHeartFall var(--heart-speed) linear var(--heart-delay) infinite}
+@keyframes novaCartHeartFall{0%{transform:translate3d(0,-24px,0) rotate(-12deg);opacity:0}12%{opacity:.42}88%{opacity:.32}100%{transform:translate3d(12px,210px,0) rotate(18deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#cartModal #cartAdBoard .nova-cart-falling-hearts span{animation:none!important;display:none!important}}
+</style>
+
 <script>
 /* Cart/Enquiry List only: show exactly one approved store name per slide. */
 (function(){
@@ -2025,6 +2034,20 @@ renderWishlist();
   const board=document.getElementById('cartAdBoard');
   const track=document.getElementById('cartStoreTickerTrack');
   if(!board||!track||!window.NOVAAI_SUPABASE_CLIENT)return;
+  /* Decorative hearts stay behind the text and never intercept store-page taps. */
+  const heartLayer=document.createElement('div');
+  heartLayer.className='nova-cart-falling-hearts';
+  heartLayer.setAttribute('aria-hidden','true');
+  ['💗','💖','💕','💗','💞','💖','💕','💗','💞','💖'].forEach((heart,index)=>{
+    const particle=document.createElement('span');
+    particle.textContent=heart;
+    particle.style.setProperty('--heart-x',(5+index*10)+'%');
+    particle.style.setProperty('--heart-size',(11+(index%3)*3)+'px');
+    particle.style.setProperty('--heart-speed',(5.5+(index%4)*1.1)+'s');
+    particle.style.setProperty('--heart-delay',(-index*.83)+'s');
+    heartLayer.append(particle);
+  });
+  board.append(heartLayer);
   const client=window.NOVAAI_SUPABASE_CLIENT;
   let refreshInFlight=false;
   let stores=[];
