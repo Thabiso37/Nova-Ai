@@ -2112,6 +2112,15 @@ renderWishlist();
     name.textContent=campaign.title;
     item.append(name);track.append(item);
     if(!seenImpressions.has(campaign.campaign_id)&&!document.hidden){seenImpressions.add(campaign.campaign_id);recordEvent(campaign,'impression');}
+    if(slideTimer)window.clearTimeout(slideTimer);
+    if(campaigns.length>1){
+      const delay=Math.max(2,Math.min(60,Number(campaign.duration_seconds)||5))*1000;
+      slideTimer=window.setTimeout(function advance(){
+        if(document.hidden){slideTimer=window.setTimeout(advance,1000);return;}
+        currentIndex=(currentIndex+1)%campaigns.length;
+        showCurrentCampaign();
+      },delay);
+    }
   }
   function renderCampaigns(rows){
     scheduleCampaignBoundary(rows);
@@ -2121,12 +2130,6 @@ renderWishlist();
     if(signature===previous)return;
     campaigns=next;currentIndex=0;showCurrentCampaign();
     if(slideTimer)window.clearInterval(slideTimer);
-    const currentDuration=Math.max(2,Math.min(60,Number(campaigns[0]?.duration_seconds)||5))*1000;
-    slideTimer=campaigns.length>1?window.setInterval(()=>{
-      if(document.hidden)return;
-      currentIndex=(currentIndex+1)%campaigns.length;
-      showCurrentCampaign();
-    },currentDuration):null;
   }
   async function refreshCampaigns(){
     if(refreshInFlight||document.hidden)return;
