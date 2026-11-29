@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>NOVAAI Seller Store</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#142544;font-family:Arial,sans-serif}.top{background:#071b3e;color:#fff;padding:20px 16px;border-bottom:4px solid #f5c51b}.wrap{max-width:1050px;margin:auto;padding:18px 14px}.brand{font-size:24px;font-weight:900}.brand span{color:#f5c51b}.store{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px #10284b12}.banner{width:100%;max-height:270px;object-fit:cover;display:block;background:#e8eef7}.storeinfo{padding:18px}.storeinfo h1{margin:0 0 8px}.muted{color:#66758b;line-height:1.55}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin-top:16px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:13px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column}.card img,.placeholder{width:100%;height:150px;object-fit:cover;background:#e8eef7}.placeholder{display:grid;place-items:center;color:#66758b;font-size:12px}.cardbody{padding:11px;display:flex;flex-direction:column;gap:6px}.card h3{font-size:14px;margin:0;line-height:1.35}.price{font-weight:900;color:#174ea6}.status{padding:14px;background:#fff;border-radius:12px;color:#66758b}.back{display:inline-block;margin:0 0 12px;color:#174ea6;text-decoration:none;font-weight:700}
+</style></head><body>
+<header class="top"><div class="wrap" style="padding:0"><div class="brand">NOVA<span>AI</span> MARKET</div><div>Independent seller store</div></div></header>
+<main class="wrap"><a class="back" href="./index.html">← NOVAAI MARKET</a><section class="store"><div id="storeBanner"></div><div class="storeinfo"><h1 id="storeName">Loading store…</h1><p id="storeDescription" class="muted"></p><p id="storeStatus" class="muted" role="status">Loading approved store and products…</p></div></section><h2>Available products</h2><div id="products" class="grid"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+(function(){
+"use strict";
+const sb=window.supabase.createClient("https://nxplffvklkopwfjaqexo.supabase.co","sb_publishable_dsWU7vWNRN2Nzi5D8JzH3g_W9vNsafQ");
+const sellerId=(new URLSearchParams(location.search).get("seller")||"").trim();
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(v){return new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR",maximumFractionDigits:0}).format(Number(v)||0);}
+function destination(p){const cat=String(p.category||"").toLowerCase(),id=encodeURIComponent(String(p.id));if(cat.includes("property"))return "./property-details.html?id="+id;if(cat==="auto"||cat.includes("motor"))return "./seller-motors-houses.html?market=motors&product="+id;return "./retail.html?product="+id;}
+async function load(){
+ if(!/^[0-9a-f-]{36}$/i.test(sellerId)){$("storeStatus").textContent="This store link is not valid.";return;}
+ try{
+  const storeResult=await sb.from("seller_stores").select("user_id,store_name,description,status,store_banner_url").eq("user_id",sellerId).eq("status","approved").maybeSingle();
+  if(storeResult.error)throw storeResult.error;
+  const store=storeResult.data;if(!store){$("storeStatus").textContent="This store is not currently available.";return;}
+  $("storeName").textContent=store.store_name||"NOVAAI Seller Store";
+  $("storeDescription").textContent=store.description||"Browse approved products from this independent seller.";
+  if(store.store_banner_url){const img=document.createElement("img");img.className="banner";img.src=store.store_banner_url;img.alt="Store banner";$("storeBanner").append(img);}
+  const result=await sb.from("Products").select("id,name,description,price,category,image_url,images,status").eq("seller_id",sellerId).eq("status","approved").order("created_at",{ascending:false});
+  if(result.error)throw result.error;
+  const rows=result.data||[];const host=$("products");
+  if(!rows.length){host.innerHTML='<p class="status">There are no approved products available right now.</p>';}
+  else rows.forEach(p=>{const a=document.createElement("a");a.className="card";a.href=destination(p);const image=(Array.isArray(p.images)?p.images.map(x=>typeof x==="string"?x:x?.url||""):[]).concat([p.image_url||""]).find(x=>{try{return new URL(x,location.href).protocol==="https:"}catch(_){return false}});if(image){const img=document.createElement("img");img.loading="lazy";img.src=image;img.alt=p.name||"Product";a.append(img);}else{const ph=document.createElement("div");ph.className="placeholder";ph.textContent="Image unavailable";a.append(ph);}const b=document.createElement("div");b.className="cardbody";b.innerHTML='<h3>'+esc(p.name||"Product")+'</h3><span class="price">'+esc(money(p.price))+'</span><span class="muted">'+esc(p.category||"")+'</span>';a.append(b);host.append(a);});
+  $("storeStatus").textContent=rows.length+" approved product"+(rows.length===1?"":"s")+" available.";
+ }catch(e){console.error("[NOVAAI seller store]",e);$("storeStatus").textContent="This store could not be loaded. Please try again later.";}
+}
+load();
+})();
+</script></body></html>
