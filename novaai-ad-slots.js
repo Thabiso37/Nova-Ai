@@ -186,7 +186,7 @@
       backdrop.decoding='async';
       backdrop.loading='eager';
       backdrop.src=mediaUrl;
-      backdrop.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;filter:blur(18px);transform:scale(1.08);opacity:.58;display:block;z-index:0;pointer-events:none';
+      backdrop.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;filter:blur(14px);transform:scale(1.12);opacity:1;display:block;z-index:0;pointer-events:none';
       host.insertBefore(backdrop,host.firstChild);
     }
 
