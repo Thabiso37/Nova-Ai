@@ -7,7 +7,7 @@
   const placements = [
     {slot_id:'home_hero',board_number:1,label:"Home – Main advertising board",page:'home',element_id:"novaHeroCarousel",format:'carousel',max_creatives:5,rotation_seconds:5},
     {slot_id:'shop_tv',board_number:2,label:"Shop – Main carousel",page:'shop',element_id:"shopTvAds",format:'carousel',max_creatives:5,rotation_seconds:5},
-    {slot_id:'cart_banner',board_number:3,label:"Cart advertising board",page:'cart',element_id:"cartAdBoard",format:'carousel',max_creatives:5,rotation_seconds:5},
+    {slot_id:'cart_banner',board_number:3,label:"Enquiry List – paid store-name board (text only)",page:'cart',element_id:"cartAdBoard",format:'carousel',max_creatives:5,rotation_seconds:5},
     {slot_id:'wishlist_banner',board_number:4,label:"Wishlist (heart) advertising board",page:'wishlist',element_id:"wishlistAdSlot",format:'carousel',max_creatives:5,rotation_seconds:5},
     {slot_id:'motors_banner',board_number:5,label:"Motors – Main advertising board",page:'motors',element_id:"motorsWelcomeAd",format:'carousel',max_creatives:5,rotation_seconds:5},
     {slot_id:'property_banner',board_number:6,label:"Property – Main advertising board",page:'property',element_id:"propertyAdSlot",format:'carousel',max_creatives:5,rotation_seconds:5},
@@ -693,7 +693,6 @@
   const novaShareSlots={
     home_hero:{title:'.nova-hero-slide.active .nova-hero-copy h1',description:'.nova-hero-slide.active .nova-hero-copy p',link:'.nova-hero-slide.active .nova-hero-copy a'},
     shop_tv:{title:'.shop-tv-slide.is-active .shop-tv-copy h2',description:'.shop-tv-slide.is-active .shop-tv-copy p',link:'.shop-tv-slide.is-active .shop-tv-copy a'},
-    cart_banner:{title:'strong',description:'span',link:'[data-nova-ad-slot="cart_banner"]'},
     motors_banner:{title:'.motors-hero-copy h1',description:'.motors-hero-copy p',link:'.motors-explore'},
     property_banner:{title:'.property-promo-copy h2',description:'.property-promo-copy p',link:'.property-promo-link'},
     shop_footer:{title:'.nova-footer-ad-copy strong',description:'.nova-footer-ad-copy small',link:'.nova-footer-ad-copy a'},
