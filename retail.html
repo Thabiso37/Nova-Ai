@@ -1128,7 +1128,7 @@ html.nova-ads-pending [data-nova-ad-slot] * {
 
   <div class="cart-page-header">
     <button type="button" onclick="closeCart()">←</button>
-    <div id="cartAdBoard" class="cart-header-ad cart-store-showcase" role="region" aria-label="Approved NOVAAI stores"><div class="cart-store-ticker-viewport"><div id="cartStoreTickerTrack" class="cart-store-ticker-track"><span class="cart-store-ticker-loading">Loading approved stores…</span></div></div></div>
+    <div id="cartAdBoard" class="cart-header-ad cart-store-showcase" role="region" aria-label="NOVAAI store advertising board"><div class="nova-cart-falling-hearts" aria-hidden="true"></div><div class="cart-store-ticker-viewport"><div id="cartStoreTickerTrack" class="cart-store-ticker-track"><span class="cart-store-ticker-loading">Loading approved stores…</span></div></div></div>
 
   </div>
 
@@ -2028,6 +2028,24 @@ renderWishlist();
 </style>
 
 <script>
+/* Enquiry List board decoration: hearts run independently of paid campaigns. */
+(function(){
+  const board=document.getElementById('cartAdBoard');
+  if(!board)return;
+  const layer=board.querySelector('.nova-cart-falling-hearts');
+  if(!layer||layer.childElementCount)return;
+  const hearts=['❤','💕','💗','💖','💞'];
+  for(let i=0;i<18;i++){
+    const heart=document.createElement('span');
+    heart.textContent=hearts[i%hearts.length];
+    heart.style.setProperty('--heart-x',(3+(i*5.37)%94)+'%');
+    heart.style.setProperty('--heart-size',(12+(i%4)*4)+'px');
+    heart.style.setProperty('--heart-speed',(5+(i%6)*1.35)+'s');
+    heart.style.setProperty('--heart-delay',(-((i*1.7)%12))+'s');
+    layer.append(heart);
+  }
+})();
+
 /* Cart/Enquiry List only: display paid, approved, in-date store-name campaigns. */
 (function(){
   'use strict';
