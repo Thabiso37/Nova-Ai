@@ -196,7 +196,7 @@ textarea{min-height:85px}
 .cart-summary-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#596579;margin:12px 0}
 .cart-summary-row strong{color:#172033}
 .cart-summary-total{border-top:1px solid var(--line);padding-top:15px;margin-top:15px;font-size:18px;font-weight:900;color:#172033}
-.cart-checkout-btn{width:100%;margin-top:14px;padding:14px!important;font-size:15px!important}
+.enquiry-prepare-btn{width:100%;margin-top:14px;padding:14px!important;font-size:15px!important}
 .cart-clear-btn{width:100%;margin-top:9px}
 @media(max-width:760px){.cart-layout{grid-template-columns:1fr}.cart-summary{position:static}.cartitem{align-items:flex-start;flex-direction:column}.cart-item-main{width:100%}.cart-item-controls{width:100%;justify-content:flex-end}.cart-item-photo{width:78px;height:78px;flex-basis:78px}}
 .cart-seller-modal{position:fixed;inset:0;z-index:10030;background:rgba(7,18,38,.72);display:none;align-items:center;justify-content:center;padding:16px}
@@ -350,7 +350,7 @@ header { background: #ffffff; position: sticky; top: 0; z-index: 50; border-bott
 }
 #cartModal .cart-summary-row{border-color:#ffffff30!important}
 #cartModal .cart-summary-total{border-top:1px solid #ffffff45!important}
-#cartModal .cart-summary .cart-checkout-btn{
+#cartModal .cart-summary .enquiry-prepare-btn{
   background:#f5b900!important;
   color:#10284b!important;
 }
@@ -1145,11 +1145,11 @@ html.nova-ads-pending [data-nova-ad-slot] * {
         <div class="cart-summary-row"><span>Delivery / collection</span><strong>Arrange directly with seller</strong></div>
         <div class="cart-summary-row cart-summary-total"><span>Combined listed prices (not an order total)</span><strong id="total">R0.00</strong></div>
         <p class="muted" style="font-size:11px;line-height:1.5">This list only prepares seller enquiries. No order is placed, no payment is collected and no message is sent automatically. Confirm availability, price and arrangements directly with each seller.</p>
-        <button class="btn primary cart-checkout-btn" type="button" onclick="checkout()">Send to All Sellers</button>
+        <button class="btn primary enquiry-prepare-btn" type="button" onclick="prepareSellerEnquiries()">Send to All Sellers</button>
         <button class="btn outline cart-clear-btn" type="button" onclick="clearCart()">Clear Enquiry List</button>
       </aside>
     </div>
-    <div id="checkoutMsg" class="msg" aria-live="polite"></div>
+    <div id="enquiryMsg" class="msg" aria-live="polite"></div>
     <div id="cartSellerEnquiries"></div>
 
 
@@ -1571,11 +1571,11 @@ function openCartSeller(sellerId){
 }
 function qty(id,n){let i=cart.find(x=>x.id===id);if(!i)return;i.qty+=n;if(i.qty<1)cart=cart.filter(x=>x.id!==id);saveCart();renderCart()}
 function clearCart(){cart=[];saveCart();renderCart();}
-async function checkout(){
+async function prepareSellerEnquiries(){
   const results = document.getElementById("cartSellerEnquiries");
 
   if (!cart.length) {
-    message("checkoutMsg", "Your Enquiry List is empty.", true);
+    message("enquiryMsg", "Your Enquiry List is empty.", true);
     return;
   }
 
@@ -1657,7 +1657,7 @@ async function checkout(){
   });
 
   results.scrollIntoView({behavior: "smooth"});
-  message("checkoutMsg", "Your WhatsApp enquiry links are ready. Your Enquiry List has been kept.");
+  message("enquiryMsg", "Your WhatsApp enquiry links are ready. Your Enquiry List has been kept.");
 }
 
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.classList.remove("hidden");setTimeout(()=>t.classList.add("hidden"),2400)}
