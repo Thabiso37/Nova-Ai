@@ -1165,6 +1165,10 @@ html.nova-ads-pending [data-nova-ad-slot] * {
 
 </main>
 
+<div id="pageFooterAdBoards" aria-label="Page advertising boards">
+<div id="shopFooterAd" class="nova-footer-ad" data-nova-ad-slot="shop_footer" role="region" aria-label="NOVAAI Retail footer advertising board"><div class="nova-footer-ad-image" aria-hidden="true"></div><div class="nova-footer-ad-copy"><span class="nova-footer-ad-kicker"></span><strong></strong><small></small><a href="#products"></a></div></div>
+</div>
+
 <footer>
 <div class="foot">
 <div><div class="logo">NOVA<span>AI</span> MARKETPLACE</div></div>
@@ -1180,7 +1184,6 @@ html.nova-ads-pending [data-nova-ad-slot] * {
   <a href="./terms-and-conditions.html" style="color:#ffd21f;">Terms</a> ·
   <a href="./paia-manual.html" style="color:#ffd21f;">PAIA Manual</a>
 </div>
-<div id="shopFooterAd" class="nova-footer-ad" data-nova-ad-slot="shop_footer" role="region" aria-label="NOVAAI Shop advertising board"><div class="nova-footer-ad-image" aria-hidden="true"></div><div class="nova-footer-ad-copy"><span class="nova-footer-ad-kicker"></span><strong></strong><small></small><a href="#products"></a></div></div>
 </footer>
 
 <div id="toast" class="toast hidden"></div>
@@ -1471,7 +1474,7 @@ function renderWishlist(){
   const wishlistBanner=createWishlistAdBoard("wishlistAdSlot","wishlist_banner","NOVAAI Wishlist top advertising board");
   const wishlistFooter=createWishlistAdBoard("wishlistFooterAd","wishlist_footer","NOVAAI Wishlist bottom advertising board");
   section.insertBefore(wishlistBanner,section.children[1]||null);
-  section.appendChild(wishlistFooter);
+  document.getElementById("pageFooterAdBoards")?.appendChild(wishlistFooter);
   section.querySelectorAll("[data-wishlist-open]").forEach(button=>{
     button.addEventListener("click",()=>{
       const product=products.find(item=>wishlistProductKey(item.dbId||item.id)===wishlistProductKey(button.dataset.wishlistOpen));
@@ -1868,6 +1871,8 @@ renderWishlist();
 
 <style>
 /* Bottom promotional boards: Shop, Motors and Property only. */
+#pageFooterAdBoards{display:flex;flex-direction:column;gap:14px;width:min(1100px,calc(100% - 28px));margin:0 auto 18px}
+#pageFooterAdBoards .nova-footer-ad{width:100%;margin:0}
 .nova-footer-ad{position:relative;display:flex;align-items:stretch;min-height:142px;margin:18px 0 12px;overflow:hidden;border:1px solid #234f88;border-radius:16px;background:linear-gradient(115deg,#10284b 0%,#174ea6 58%,#2869b8 100%);color:#fff;isolation:isolate;box-shadow:0 8px 22px rgba(16,40,75,.16)}
 .nova-footer-ad[hidden]{display:none!important}
 .nova-footer-ad-image{position:absolute;inset:0;z-index:-1;background-position:center;background-size:cover;opacity:.38;transition:opacity .3s ease}
