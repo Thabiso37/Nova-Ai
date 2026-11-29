@@ -1969,6 +1969,22 @@ renderWishlist();
 </style>
 
 
+
+<style id="nova-cart-stadium-80-percent">
+/* Make each single store name dominate roughly 80% of the Enquiry List display. */
+#cartModal .cart-page-header{height:180px!important;min-height:180px!important}
+#cartModal .cart-page-header>#cartAdBoard.cart-store-showcase{height:180px!important;min-height:180px!important;padding:0 12px!important}
+#cartModal #cartAdBoard .cart-store-ticker-viewport,
+#cartModal #cartAdBoard .cart-store-ticker-track{height:100%!important}
+#cartModal #cartAdBoard .cart-store-ticker-item{font-size:clamp(54px,20vw,96px)!important;line-height:.94!important;font-weight:1000!important;letter-spacing:-1.5px!important}
+#cartModal #cartAdBoard .cart-store-ticker-name{font-size:inherit!important;line-height:inherit!important}
+@media(max-width:420px){
+ #cartModal .cart-page-header{height:170px!important;min-height:170px!important}
+ #cartModal .cart-page-header>#cartAdBoard.cart-store-showcase{height:170px!important;min-height:170px!important;padding:0 8px!important}
+ #cartModal #cartAdBoard .cart-store-ticker-item{font-size:clamp(48px,19vw,78px)!important;line-height:.92!important;letter-spacing:-1.2px!important}
+}
+</style>
+
 <script>
 /* Cart/Enquiry List only: show exactly one approved store name per slide. */
 (function(){
