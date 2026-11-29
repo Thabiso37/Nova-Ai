@@ -30,6 +30,7 @@ label{display:block;margin:15px 0 7px;font-size:12px;font-weight:800}input{width
 </div>
 </form>
 <p id="message" class="message" role="status" aria-live="polite"></p>
+<button id="signOutButton" type="button" hidden>Sign out</button>
 <div class="links" id="authLinks"><a href="#" id="forgotPassword">Forgot password?</a><a href="./seller.html">Seller Portal</a></div>
 <a href="./index.html" class="back">← Back to NOVAAI MARKET</a>
 </main>
@@ -64,7 +65,19 @@ label{display:block;margin:15px 0 7px;font-size:12px;font-weight:800}input{width
    catch(error){say(error.message||"Could not update the password. Open the reset link again.","error");}
    finally{button.disabled=false;}
  });
- client.auth.getSession().then(({data})=>{if(data.session&&!params.get("password_recovery"))say("You are already signed in. Return to the marketplace.","success");});
+ const signOutButton=document.getElementById("signOutButton");
+ signOutButton.addEventListener("click",async()=>{
+   signOutButton.disabled=true;say("Signing out…");
+   try{const {error}=await client.auth.signOut();if(error)throw error;signOutButton.hidden=true;say("You have signed out successfully.","success");}
+   catch(error){say(error.message||"Could not sign out. Please try again.","error");}
+   finally{signOutButton.disabled=false;}
+ });
+ client.auth.getSession().then(({data})=>{
+   if(data.session&&!params.get("password_recovery")){
+     say("You are already signed in. You can sign out here or return to the marketplace.","success");
+     signOutButton.hidden=false;
+   }
+ });
 })();
 </script>
 </body>
