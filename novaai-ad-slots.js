@@ -35,6 +35,19 @@
   emptyBoardStyle.textContent='.nova-ad-empty{visibility:visible!important;position:relative!important;isolation:isolate}.nova-ad-empty::after{content:"Advertising space";position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:12px;background:linear-gradient(120deg,rgba(16,40,75,.94),rgba(23,78,166,.88));color:#fff;font-size:13px;font-weight:850;letter-spacing:.2px;text-align:center;pointer-events:none}';
   document.head.appendChild(emptyBoardStyle);
   const managedTimers=Object.create(null);
+  let campaignBoundaryTimer=null;
+  function scheduleCampaignBoundary(rows){
+    if(campaignBoundaryTimer)clearTimeout(campaignBoundaryTimer);
+    const now=Date.now();
+    const boundaries=(Array.isArray(rows)?rows:[]).flatMap(c=>[c&&c.starts_at,c&&c.ends_at])
+      .map(value=>Date.parse(value)).filter(value=>Number.isFinite(value)&&value>now);
+    if(!boundaries.length)return;
+    const nextBoundary=Math.min(...boundaries);
+    campaignBoundaryTimer=window.setTimeout(()=>{
+      campaignBoundaryTimer=null;
+      loadManagedCampaigns();
+    },Math.min(2147483000,Math.max(0,nextBoundary-now+25)));
+  }
   function safeHttpsUrl(value){
     try{const u=new URL(String(value||''),location.href);return u.protocol==='https:'?u.href:null;}catch(e){return null;}
   }
@@ -344,6 +357,7 @@
   }
 
   function applyManagedCampaigns(rows,onlySlot){
+    if(!onlySlot)scheduleCampaignBoundary(rows);
     const managedSlots=["home_hero","shop_tv","wishlist_banner","motors_banner","property_banner","shop_footer","motors_footer","property_footer"].filter(id=>!onlySlot||id===onlySlot);
     managedSlots.forEach(id=>{
       if(id!=='property_banner'&&managedTimers[id]){clearTimeout(managedTimers[id]);delete managedTimers[id];}
@@ -406,8 +420,10 @@
           }
         }
         const c=campaigns[index];
+        if(!campaignIsActive(c)){loadManagedCampaigns();return;}
         const creativeReady=await preloadCampaignCreative(c);
         if(slot.__novaAdRenderToken!==renderToken)return;
+        if(!campaignIsActive(c)){loadManagedCampaigns();return;}
         if(!creativeReady){
           if(id==='property_banner')document.documentElement.classList.remove('nova-property-ad-pending');
           slot.classList.add('nova-ad-empty');
