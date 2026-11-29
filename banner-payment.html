@@ -11,12 +11,12 @@ h1{color:#10284b;font-size:25px}p{line-height:1.6;color:#526176}.btn{display:inl
 <body><main>
 <h1 id="heading">PayFast return received</h1>
 <p id="message">Thank you. This page only confirms that your browser returned from PayFast. It does not confirm payment or activate an advertisement.</p>
-<p>PayFast sends a separate secure payment notification to NOVAAI MARKET. Your banner is activated only after the server verifies that notification, confirms the amount and merchant, and creates the campaign.</p>
-<p>If the campaign does not appear after a short while, contact NOVAAI Support and include the payment reference from PayFast.</p>
-<a class="btn" href="./seller.html">Return to Seller Portal</a>
+<p>PayFast sends a separate secure payment notification to NOVAAI MARKET. After verification, your campaign is saved as a draft for NOVAAI Admin review. It is published only after approval.</p>
+<p>If your payment or enquiry needs attention, contact NOVAAI Support and include the payment reference from PayFast.</p>
+<a class="btn" id="returnLink" href="./seller.html">Return to Seller Portal</a>
 </main>
 <script>
-const result=new URLSearchParams(location.search).get("result");
-if(result==="cancel"){document.getElementById("heading").textContent="Payment cancelled";document.getElementById("message").textContent="You cancelled or left the PayFast checkout. No banner has been activated. You can return to the Seller Portal and try again.";}
+const params=new URLSearchParams(location.search);\nconst result=params.get("result");\nif(params.get("source")==="advertiser"){document.getElementById("heading").textContent="Thank you for advertising with NOVAAI";document.getElementById("message").textContent="Your browser has returned from PayFast. This is not payment confirmation. NOVAAI will verify the PayFast notification and then place your campaign in the Admin review queue.";document.getElementById("returnLink").href="./advertise.html";document.getElementById("returnLink").textContent="Return to Advertise with Us";}
+if(result==="cancel"){document.getElementById("heading").textContent="Payment cancelled";document.getElementById("message").textContent="You cancelled or left the PayFast checkout. No advert has been published. You can return to the relevant advertising page.";}
 </script>
 </body></html>
