@@ -175,7 +175,7 @@
       media.loading='eager';
     }
 
-    media.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center center;display:block;z-index:1;opacity:0;transition:opacity 450ms ease;pointer-events:none';
+    media.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center center;display:block;z-index:1;opacity:0;transition:opacity 450ms ease;pointer-events:none';
 
     if(id==='motors_banner'){
       media.style.left='0';
