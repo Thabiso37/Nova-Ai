@@ -33,22 +33,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid #c9dcfb;border-color:v
 .btn{display:inline-flex;justify-content:center;align-items:center;width:100%;border:0;border-radius:8px;padding:13px 16px;background:var(--blue);color:#fff;font-weight:900;font-size:13px;cursor:pointer}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:12px}
-.board-list{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
-.board{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:11px}
-.board strong{display:block;color:var(--navy);font-size:12px}
-.board small{display:block;color:var(--muted);font-size:10px;line-height:1.4;margin:3px 0 6px}
-.board a{display:inline-block;color:var(--blue);font-size:10px;font-weight:900;text-decoration:underline}
-.preview{height:66px;border-radius:8px;overflow:hidden;position:relative;background:linear-gradient(120deg,#10284b,#2464b5);display:flex;align-items:center;padding:8px;color:#fff}
+.board-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.board{display:flex;flex-direction:column;align-items:stretch;gap:0;overflow:hidden;border:1px solid #dce4ef;border-radius:15px;background:#fff;box-shadow:0 5px 18px #10284b0b;font-size:13px;transition:transform .18s ease,box-shadow .18s ease}
+.board:hover{transform:translateY(-2px);box-shadow:0 10px 25px #10284b14}
+.board-copy{padding:15px 16px 16px}
+.board strong{display:block;color:var(--navy);font-size:15px;line-height:1.35;margin-bottom:7px}
+.board small{display:block;color:#5d6b7d;font-size:12px;line-height:1.6;margin:0 0 14px}
+.board a{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;background:#edf4ff;color:#1456a5;font-size:12px;font-weight:850;text-decoration:none}
+.board a:hover{background:#dceaff}
+.preview{height:105px;border-radius:0;overflow:hidden;position:relative;background:linear-gradient(120deg,#10284b,#2464b5);display:flex;align-items:center;padding:18px;color:#fff}
 .preview:before{content:"";position:absolute;left:0;top:0;bottom:0;width:65%;background:linear-gradient(135deg,#f5b90055,#ffffff10)}
-.preview span{position:relative;z-index:1;font-size:9px;font-weight:950;letter-spacing:.4px}
-.preview i{position:absolute;right:7px;bottom:7px;width:25px;height:25px;border-radius:6px;background:#f5b900}
-.preview.footer{background:linear-gradient(100deg,#174ea6,#10284b);height:54px}
+.preview span{position:relative;z-index:1;font-size:12px;font-weight:950;letter-spacing:1px}
+.preview i{position:absolute;right:16px;bottom:15px;width:34px;height:34px;border-radius:9px;background:#f5b900}
+.preview.footer{background:linear-gradient(100deg,#174ea6,#10284b);height:82px}
 .preview.footer:before{width:25%;background:#f5b900}
 .preview.tv:before{width:75%}
 .preview.text{background:linear-gradient(100deg,#10284b,#174ea6);justify-content:center;text-align:center}
 .preview.text:before{display:none}
 .preview.property:before{width:75%;background:linear-gradient(135deg,#c7d9ee,#fff)}
-@media(max-width:420px){.board{grid-template-columns:96px minmax(0,1fr)}}
+@media(max-width:640px){.board-list{grid-template-columns:1fr;gap:13px}.preview{height:92px}.preview.footer{height:70px}}
 .price{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf1f6;font-size:12px}
 .price strong{color:var(--navy)}
 .steps{padding-left:18px;margin:12px 0;color:#526176;font-size:12px;line-height:1.9}
@@ -104,11 +107,11 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
 <h2>Where can my advert appear?</h2>
 <p class="intro">These are the real advertising positions connected to NOVAAI MARKET. Select “View on marketplace” to open the page where each board is placed.</p>
 <div class="board-list">
-<div class="board"><div class="preview"><span>HOME FEATURE</span><i></i></div><div><strong>1. Home Hero</strong><small>Large featured carousel on the Home page, directly below the NOVA AI introduction and above the marketplace categories.</small><a href="./index.html#novaHeroCarousel" target="_blank" rel="noopener">View on marketplace ↗</a></div></div>
+<div class="board"><div class="preview"><span>HOME FEATURE</span><i></i></div><div class="board-copy"><strong>1. Home Hero</strong><small>Large featured carousel on the Home page, directly below the NOVA AI introduction and above the marketplace categories.</small><a href="./index.html#novaHeroCarousel" target="_blank" rel="noopener">View on marketplace ↗</a></div></div>
 <div class="board"><div class="preview tv"><span>SHOP TV</span><i></i></div><div><strong>2. Shop TV</strong><small>Wide rotating advertising panel at the top of the Retail page, below the shop header and search area.</small><a href="./retail.html#shopTvAds" target="_blank" rel="noopener">View on marketplace ↗</a></div></div>
 <div class="board"><div class="preview text"><span>YOUR STORE NAME</span></div><div><strong>3. Cart Banner · Enquiry List</strong><small>Store-name showcase inside the Enquiry List / cart header. Open Retail, then open your Enquiry List to see its position.</small><a href="./retail.html" target="_blank" rel="noopener">Open Retail page ↗</a></div></div>
-<div class="board"><div class="preview"><span>WISHLIST</span><i></i></div><div><strong>4. Wishlist Banner</strong><small>Advertising panel near the top of the My Wishlist section on the Retail page, below the wishlist heading.</small><a href="./retail.html#wishlist" target="_blank" rel="noopener">View Wishlist position ↗</a></div></div>
-<div class="board"><div class="preview"><span>MOTORS</span><i></i></div><div><strong>5. Motors Banner</strong><small>Main promotional carousel at the top of the Motors marketplace, above the vehicle filters and listings.</small><a href="./seller-motors-houses.html?market=motors#motorsHub" target="_blank" rel="noopener">View Motors position ↗</a></div></div>
+<div class="board"><div class="preview"><span>WISHLIST</span><i></i></div><div class="board-copy"><strong>4. Wishlist Banner</strong><small>Advertising panel near the top of the My Wishlist section on the Retail page, below the wishlist heading.</small><a href="./retail.html#wishlist" target="_blank" rel="noopener">View Wishlist position ↗</a></div></div>
+<div class="board"><div class="preview"><span>MOTORS</span><i></i></div><div class="board-copy"><strong>5. Motors Banner</strong><small>Main promotional carousel at the top of the Motors marketplace, above the vehicle filters and listings.</small><a href="./seller-motors-houses.html?market=motors#motorsHub" target="_blank" rel="noopener">View Motors position ↗</a></div></div>
 <div class="board"><div class="preview property"><span>PROPERTY</span><i></i></div><div><strong>6. Property Banner</strong><small>Main property promotion panel above the Property search, category filters and listings.</small><a href="./seller-motors-houses.html?market=property#propertyHub" target="_blank" rel="noopener">View Property position ↗</a></div></div>
 <div class="board"><div class="preview footer"><span>SHOP FOOTER</span></div><div><strong>7. Shop Footer</strong><small>Wide advertising board near the bottom of the Retail page, immediately above its footer.</small><a href="./retail.html#pageFooterAdBoards" target="_blank" rel="noopener">View Shop footer position ↗</a></div></div>
 <div class="board"><div class="preview footer"><span>MOTORS FOOTER</span></div><div><strong>8. Motors Footer</strong><small>Advertising board near the bottom of the Motors marketplace, below the vehicle listings.</small><a href="./seller-motors-houses.html?market=motors#motorsFooterAd" target="_blank" rel="noopener">View Motors footer position ↗</a></div></div>
