@@ -217,6 +217,32 @@ body.motors-mode #productGrid .motors-part-card{min-width:0;padding:0!important;
 
 <style>
 
+
+/* Motors main advert: clean image-only board with a full-screen invisible click target. */
+body.motors-mode .motors-welcome[data-nova-ad-slot="motors_banner"]{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  padding:0!important;border-radius:18px!important;
+}
+body.motors-mode .motors-welcome[data-nova-ad-slot="motors_banner"] .motors-welcome-top,
+body.motors-mode .motors-welcome[data-nova-ad-slot="motors_banner"] .motors-hero-copy .motors-eyebrow,
+body.motors-mode .motors-welcome[data-nova-ad-slot="motors_banner"] .motors-hero-copy h1,
+body.motors-mode .motors-welcome[data-nova-ad-slot="motors_banner"] .motors-hero-copy p{
+  display:none!important;
+}
+body.motors-mode .motors-welcome[data-nova-ad-slot="motors_banner"] .motors-hero-copy{
+  position:static!important;max-width:none!important;margin:0!important;padding:0!important;
+}
+body.motors-mode .motors-welcome[data-nova-ad-slot="motors_banner"] .motors-explore{
+  position:absolute!important;inset:0!important;z-index:20!important;
+  display:block!important;width:100%!important;height:100%!important;min-height:100%!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  opacity:0!important;background:transparent!important;box-shadow:none!important;
+  color:transparent!important;font-size:0!important;line-height:0!important;cursor:pointer!important;
+}
+body.motors-mode .motors-welcome[data-nova-ad-slot="motors_banner"] [data-nova-ad-share]{
+  display:none!important;
+}
+
 /* Motors vehicle marketplace cards */
 body.motors-mode #productGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 body.motors-mode #productGrid .vehicle-card{min-width:0;padding:0!important;overflow:hidden;border:1px solid #e5eaf2;border-radius:14px;background:#fff;box-shadow:0 4px 16px rgba(16,40,75,.07)}
