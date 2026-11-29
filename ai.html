@@ -125,7 +125,22 @@ body{min-height:100dvh;display:flex;flex-direction:column}button,input,textarea{
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         parent.appendChild(link);
-      } else if (match[10] !== undefined) {\n        const rawUrl = match[10];\n        const href = rawUrl.replace(/[.,!?;:]+$/, '');\n        const trailing = rawUrl.slice(href.length);\n        if (/^https?:\\/\\//i.test(href)) {\n          const link = document.createElement('a');\n          link.href = href;\n          link.textContent = href;\n          link.target = '_blank';\n          link.rel = 'noopener noreferrer';\n          parent.appendChild(link);\n          if (trailing) parent.appendChild(document.createTextNode(trailing));\n        } else {\n          parent.appendChild(document.createTextNode(rawUrl));\n        }\n      } else if (match[5] !== undefined || match[6] !== undefined) {
+      } else if (match[10] !== undefined) {
+        const rawUrl = match[10];
+        const href = rawUrl.replace(/[.,!?;:]+$/, '');
+        const trailing = rawUrl.slice(href.length);
+        if (/^https?:\/\//i.test(href)) {
+          const link = document.createElement('a');
+          link.href = href;
+          link.textContent = href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          parent.appendChild(link);
+          if (trailing) parent.appendChild(document.createTextNode(trailing));
+        } else {
+          parent.appendChild(document.createTextNode(rawUrl));
+        }
+      } else if (match[5] !== undefined || match[6] !== undefined) {
         const strong = document.createElement('strong');
         strong.textContent = match[5] !== undefined ? match[5] : match[6];
         parent.appendChild(strong);
