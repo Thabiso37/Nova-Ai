@@ -595,6 +595,7 @@
         if(typeof window.__novaAdsRevealBoards==='function')window.__novaAdsRevealBoards();
       });
       if(!window.__novaAdRefreshTimer)window.__novaAdRefreshTimer=window.setInterval(loadManagedCampaigns,60000);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadManagedCampaigns();});
     }catch(error){
       console.error('NOVAAI advertising initialisation failed; boards remain empty until approved campaigns load.',error);
       if(typeof window.__novaAdsRevealBoards==='function')window.__novaAdsRevealBoards();
