@@ -1468,7 +1468,7 @@ function renderWishlist(){
     board.dataset.novaAdVersion="1";
     board.setAttribute("role","region");
     board.setAttribute("aria-label",label);
-    board.innerHTML='<div class="nova-footer-ad-image" aria-hidden="true"></div><div class="nova-footer-ad-copy"><span class="nova-footer-ad-kicker">SPONSORED</span><strong>Advertising space</strong><small>Promote your products to NOVAAI shoppers.</small><a href="./retail.html">Explore offers</a></div>';
+    board.innerHTML='<div class="nova-footer-ad-image" aria-hidden="true"></div><div class="nova-footer-ad-copy"><span class="nova-footer-ad-kicker"></span><strong></strong><small></small><a hidden aria-hidden="true" tabindex="-1"></a></div>';
     return board;
   };
   const wishlistBanner=createWishlistAdBoard("wishlistAdSlot","wishlist_banner","NOVAAI Wishlist top advertising board");
