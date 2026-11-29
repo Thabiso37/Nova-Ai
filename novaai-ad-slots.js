@@ -550,6 +550,7 @@
   api.clearManagedCampaigns=()=>api.announceCampaigns([]);
 
   let managedCampaignLoadSequence=0;
+  let hasSuccessfulCampaignFeed=false;
   async function loadManagedCampaigns(){
     const apiUrl='https://nxplffvklkopwfjaqexo.supabase.co/rest/v1/rpc/get_live_novaai_ad_campaigns';
     const publishableKey='sb_publishable_dsWU7vWNRN2Nzi5D8JzH3g_W9vNsafQ';
@@ -578,6 +579,7 @@
             const responseBody=await response.text();
             if(Date.now()>=requestDeadline)throw new Error('Campaign feed timed out after 12 seconds');
             const payload=JSON.parse(responseBody);
+            if(!Array.isArray(payload))throw new Error('Campaign feed returned an invalid response');
             if(Date.now()>=requestDeadline)throw new Error('Campaign feed timed out after 12 seconds');
             return payload;
           })(),
@@ -600,11 +602,22 @@
           if(fontTimeoutId)window.clearTimeout(fontTimeoutId);
         }
       }
-      if(requestId===managedCampaignLoadSequence)api.announceCampaigns(Array.isArray(campaigns)?campaigns:[]);
+      if(requestId===managedCampaignLoadSequence){
+        hasSuccessfulCampaignFeed=true;
+        api.announceCampaigns(campaigns);
+      }
     }catch(error){
       if(requestId===managedCampaignLoadSequence){
-        console.warn('NOVAAI managed advertisement feed unavailable; managed campaigns cleared.',error);
-        api.announceCampaigns([]);
+        console.warn('NOVAAI managed advertisement feed unavailable; retaining previously loaded active campaigns.',error);
+        if(hasSuccessfulCampaignFeed){
+          // A temporary network/API failure must not erase already loaded paid ads.
+          // Still remove campaigns whose scheduled end time has passed.
+          api.announceCampaigns(lastManagedCampaignRows.filter(c=>campaignIsActive(c)));
+        }else{
+          // No successful feed has been received on this page yet: hide empty
+          // placeholders, then let the next successful refresh reveal campaigns.
+          api.announceCampaigns([]);
+        }
       }
     }
   }
@@ -614,8 +627,8 @@
     observeDynamicWishlistBoards();
     try{
       loadManagedCampaigns().catch(error=>{
-        console.warn('NOVAAI managed advertisement refresh failed; boards remain empty until approved campaigns load.',error);
-        api.announceCampaigns([]);
+        console.warn('NOVAAI managed advertisement refresh failed; preserving the current campaign display.',error);
+        if(!hasSuccessfulCampaignFeed)api.announceCampaigns([]);
       }).finally(()=>{
         if(typeof window.__novaAdsRevealBoards==='function')window.__novaAdsRevealBoards();
       });
