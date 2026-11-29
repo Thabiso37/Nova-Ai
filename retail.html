@@ -1472,12 +1472,7 @@ function renderWishlist(){
     return board;
   };
   const wishlistBanner=createWishlistAdBoard("wishlistAdSlot","wishlist_banner","NOVAAI Wishlist top advertising board");
-  const wishlistFooter=createWishlistAdBoard("wishlistFooterAd","wishlist_footer","NOVAAI Wishlist bottom advertising board");
   section.insertBefore(wishlistBanner,section.children[1]||null);
-  const footerBoards=document.getElementById("pageFooterAdBoards");
-  /* renderWishlist() runs repeatedly; keep exactly one Wishlist footer board. */
-  footerBoards?.querySelectorAll('[data-nova-ad-slot="wishlist_footer"]').forEach(board=>board.remove());
-  footerBoards?.appendChild(wishlistFooter);
   section.querySelectorAll("[data-wishlist-open]").forEach(button=>{
     button.addEventListener("click",()=>{
       const product=products.find(item=>wishlistProductKey(item.dbId||item.id)===wishlistProductKey(button.dataset.wishlistOpen));
@@ -2162,17 +2157,15 @@ renderWishlist();
 
 
 <style id="nova-footer-single-board-layout">
-/* Retail and Wishlist each render as one uninterrupted advertising board.
+/* The single Retail footer board remains one uninterrupted advertising board.
    The image and copy remain functional campaign layers, not separate panels. */
-#shopFooterAd .nova-footer-ad-image,
-#wishlistFooterAd .nova-footer-ad-image{
+#shopFooterAd .nova-footer-ad-image{
   position:absolute!important;inset:0!important;left:0!important;right:0!important;
   top:0!important;bottom:0!important;width:100%!important;height:100%!important;
   max-width:none!important;opacity:1!important;z-index:0!important;
   background-size:cover!important;background-position:center!important;
 }
-#shopFooterAd .nova-footer-ad-copy,
-#wishlistFooterAd .nova-footer-ad-copy{
+#shopFooterAd .nova-footer-ad-copy{
   position:absolute!important;inset:0!important;left:0!important;right:0!important;
   top:0!important;bottom:0!important;width:100%!important;max-width:none!important;
   min-width:0!important;height:100%!important;box-sizing:border-box!important;
@@ -2182,9 +2175,7 @@ renderWishlist();
   z-index:2!important;
 }
 #shopFooterAd .nova-footer-ad-copy strong,
-#wishlistFooterAd .nova-footer-ad-copy strong,
-#shopFooterAd .nova-footer-ad-copy small,
-#wishlistFooterAd .nova-footer-ad-copy small{max-width:90%!important}
+#shopFooterAd .nova-footer-ad-copy small{max-width:90%!important}
 </style>
 
 <style id="nova-footer-legal-no-box">
