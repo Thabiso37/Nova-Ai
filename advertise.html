@@ -74,8 +74,14 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
 <div class="field"><label for="destination">Website or social page (optional)</label><input id="destination" name="destination" type="url" maxlength="250" placeholder="https://"></div>
 </div>
 <div class="field"><label for="message">What would you like to promote? *</label><textarea id="message" name="message" required maxlength="1200" placeholder="Describe your business, offer and the message you want customers to see."></textarea></div>
+<div class="field">
+<label for="artwork">Advert photo or video (optional)</label>
+<input id="artwork" name="artwork" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple>
+<p class="note">Select up to 3 images or videos. Maximum 25 MB per file. On supported phones, you can share the selected files with your email app together with this enquiry.</p>
+<div id="fileStatus" class="note" role="status" aria-live="polite">No advert files selected.</div>
+</div>
 <button class="btn" type="submit">Prepare my advertising enquiry</button>
-<p class="note">After you submit, your email app will open with your enquiry addressed to NOVAAI MARKET Advertising Support. Attach your advert image or banner to that email before sending it. Do not include passwords, bank details or identity documents.</p>
+<p class="note">Choose your advert photo or video above. On supported devices, submit opens the share panel so you can send the enquiry and selected files to NOVAAI MARKET Advertising Support. If file sharing is unavailable, your email app opens and you can attach the files manually. Do not include passwords, bank details or identity documents.</p>
 <div id="formStatus" class="note" role="status" aria-live="polite"></div>
 </form>
 </section>
@@ -107,7 +113,19 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
 (function(){
  const form=document.getElementById('advertiserForm');
  const status=document.getElementById('formStatus');
- form.addEventListener('submit',function(event){
+ const artwork=document.getElementById('artwork');
+ const fileStatus=document.getElementById('fileStatus');
+ const MAX_FILES=3, MAX_BYTES=25*1024*1024;
+ artwork.addEventListener('change',function(){
+  const files=Array.from(artwork.files||[]);
+  if(files.length>MAX_FILES || files.some(file=>file.size>MAX_BYTES)){
+   artwork.value='';
+   fileStatus.textContent='Please choose no more than 3 files, with each file 25 MB or smaller.';
+   return;
+  }
+  fileStatus.textContent=files.length ? files.map(file=>file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)').join(' · ') : 'No advert files selected.';
+ });
+ form.addEventListener('submit',async function(event){
   event.preventDefault();
   if(!form.reportValidity())return;
   const values=new FormData(form);
@@ -128,8 +146,20 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
    'I understand this is an enquiry only and that the advert requires review, payment verification and approval.'
   ];
   const subject='NOVAAI MARKET advertising enquiry — '+values.get('business');
-  const href='mailto:novaaimarket.support@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\n'));
-  status.textContent='Opening your email app. Please attach your advert image or banner, then send the email.';
+  const body=lines.join('\\n');
+  const files=Array.from(artwork.files||[]);
+  if(files.length && navigator.canShare && navigator.share && navigator.canShare({files:files})){
+   try{
+    status.textContent='Opening the share panel. Choose your email app to send the enquiry with the selected advert files.';
+    await navigator.share({title:subject,text:body,files:files});
+    status.textContent='Share panel completed. Check your email app and send the enquiry.';
+    return;
+   }catch(error){
+    if(error && error.name==='AbortError'){status.textContent='Sharing cancelled. Your selected files are still on this form.';return;}
+   }
+  }
+  const href='mailto:novaaimarket.support@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  status.textContent=files.length ? 'Opening your email app. Please attach the selected advert photo/video files before sending.' : 'Opening your email app with your enquiry.';
   window.location.href=href;
  });
 })();
