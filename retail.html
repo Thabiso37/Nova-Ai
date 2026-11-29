@@ -1128,7 +1128,7 @@ html.nova-ads-pending [data-nova-ad-slot] * {
 
   <div class="cart-page-header">
     <button type="button" onclick="closeCart()">←</button>
-    <a id="cartAdBoard" class="cart-header-ad" data-nova-ad-slot="cart_banner" href="#products" aria-label="Enquiry List advertising board"><strong></strong><span></span></a>
+    <div id="cartAdBoard" class="cart-header-ad" data-nova-ad-slot="cart_banner" role="region" aria-label="Approved NOVAAI stores showcase"><strong class="cart-store-ticker-heading">NOVAAI STORES</strong><span class="cart-store-ticker-caption">Discover approved stores</span><div class="cart-store-ticker-viewport"><div id="cartStoreTickerTrack" class="cart-store-ticker-track"><span class="cart-store-ticker-loading">Loading approved stores…</span></div></div></div>
 
   </div>
 
@@ -1944,6 +1944,103 @@ renderWishlist();
 </style>
 <script src="./novaai-product-sharing.js?v=3" defer></script>
 <script src="./novaai-storefront.js?v=2"></script>
+<style id="nova-cart-store-ticker-style">
+/* Enquiry List board only: continuous stadium-style approved-store ticker. */
+#cartModal .cart-page-header>#cartAdBoard.cart-header-ad{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:62px!important;margin:0!important;padding:5px 54px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;overflow:hidden!important;z-index:4!important;text-align:center!important;color:#ffd34f!important;background:transparent!important}
+#cartModal #cartAdBoard .cart-store-ticker-heading{display:block!important;margin:0!important;font-size:8px!important;line-height:1!important;font-weight:950!important;letter-spacing:1.5px!important;color:#ffd34f!important}
+#cartModal #cartAdBoard .cart-store-ticker-caption{display:block!important;margin:0!important;font-size:8px!important;line-height:1!important;color:#e7efff!important}
+#cartModal #cartAdBoard .cart-store-ticker-viewport{width:100%!important;max-width:100%!important;overflow:hidden!important;white-space:nowrap!important;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+#cartModal #cartAdBoard .cart-store-ticker-track{display:flex!important;align-items:center!important;width:max-content!important;gap:12px!important;will-change:transform;animation:novaCartStoreTicker 32s linear infinite}
+#cartModal #cartAdBoard .cart-store-ticker-group{display:flex!important;align-items:center!important;gap:12px!important;flex:0 0 auto!important}
+#cartModal #cartAdBoard .cart-store-ticker-item{display:inline-flex!important;align-items:center!important;gap:5px!important;flex:0 0 auto!important;max-width:180px!important;color:#fff!important;text-decoration:none!important;font-size:9px!important;line-height:1!important;font-weight:850!important;letter-spacing:.1px!important;white-space:nowrap!important;cursor:pointer!important}
+#cartModal #cartAdBoard .cart-store-ticker-logo{display:inline-grid!important;place-items:center!important;width:22px!important;height:22px!important;flex:0 0 22px!important;border:1px solid #f5b900!important;border-radius:50%!important;background:#fff!important;color:#10284b!important;font-size:8px!important;font-weight:950!important;overflow:hidden!important}
+#cartModal #cartAdBoard .cart-store-ticker-logo img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+#cartModal #cartAdBoard .cart-store-ticker-name{display:block!important;max-width:145px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#cartModal #cartAdBoard .cart-store-ticker-loading{font-size:9px!important;color:#fff!important}
+#cartModal #cartAdBoard .cart-store-ticker-track:hover{animation-play-state:paused}
+@keyframes novaCartStoreTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#cartModal #cartAdBoard .cart-store-ticker-track{animation:none!important;overflow-x:auto!important}}
+@media(max-width:420px){#cartModal .cart-page-header>#cartAdBoard.cart-header-ad{padding-left:45px!important;padding-right:45px!important}#cartModal #cartAdBoard .cart-store-ticker-track,#cartModal #cartAdBoard .cart-store-ticker-group{gap:9px!important}}
+</style>
+<script>
+/* Cart/Enquiry List only. Uses the already-public approved seller_stores fields;
+   initials are shown because the current live Retail query has no approved logo field. */
+(function(){
+  'use strict';
+  const board=document.getElementById('cartAdBoard');
+  const track=document.getElementById('cartStoreTickerTrack');
+  if(!board||!track||!window.NOVAAI_SUPABASE_CLIENT)return;
+  const client=window.NOVAAI_SUPABASE_CLIENT;
+  let refreshInFlight=false;
+  let lastSignature='';
+  function initials(name){
+    return String(name||'NOVAAI').trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>Array.from(part)[0]||'').join('').toUpperCase()||'N';
+  }
+  function makeStoreItem(store){
+    const item=document.createElement('a');
+    item.className='cart-store-ticker-item';
+    item.href='./store-page.html?store='+encodeURIComponent(store.store_slug);
+    item.setAttribute('aria-label','Visit '+store.store_name);
+    const logo=document.createElement('span');
+    logo.className='cart-store-ticker-logo';
+    logo.setAttribute('aria-hidden','true');
+    logo.textContent=initials(store.store_name);
+    const name=document.createElement('span');
+    name.className='cart-store-ticker-name';
+    name.textContent=store.store_name;
+    item.append(logo,name);
+    return item;
+  }
+  function renderStores(rows){
+    const stores=(Array.isArray(rows)?rows:[]).filter(store=>
+      store&&store.status==='approved'&&store.store_name&&store.store_slug
+    );
+    const signature=stores.map(store=>store.user_id+':'+store.store_slug+':'+store.store_name).join('|');
+    if(signature===lastSignature)return;
+    lastSignature=signature;
+    track.replaceChildren();
+    if(!stores.length){
+      const empty=document.createElement('span');
+      empty.className='cart-store-ticker-loading';
+      empty.textContent='Approved stores will appear here';
+      track.append(empty);
+      track.style.animation='none';
+      return;
+    }
+    const group=document.createElement('div');
+    group.className='cart-store-ticker-group';
+    stores.forEach(store=>group.append(makeStoreItem(store)));
+    const duplicate=group.cloneNode(true);
+    duplicate.setAttribute('aria-hidden','true');
+    duplicate.querySelectorAll('a').forEach(link=>link.setAttribute('tabindex','-1'));
+    track.append(group,duplicate);
+    track.style.animationDuration=Math.max(22,stores.length*5)+'s';
+  }
+  async function refreshStores(){
+    if(refreshInFlight||document.hidden)return;
+    refreshInFlight=true;
+    try{
+      const {data,error}=await client.from('seller_stores')
+        .select('user_id,store_name,store_slug,status')
+        .eq('status','approved')
+        .order('store_name',{ascending:true});
+      if(error)throw error;
+      renderStores(data||[]);
+    }catch(error){
+      console.warn('NOVAAI approved-store ticker refresh failed:',error);
+      if(!lastSignature){
+        track.textContent='Approved stores are temporarily unavailable';
+      }
+    }finally{
+      refreshInFlight=false;
+    }
+  }
+  refreshStores();
+  window.setInterval(refreshStores,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStores();});
+})();
+</script>
+
 </body>
 </html>
 
