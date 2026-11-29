@@ -13,7 +13,8 @@
     {slot_id:'property_banner',board_number:6,label:"Property – Main advertising board",page:'property',element_id:"propertyAdSlot",format:'carousel',max_creatives:5,rotation_seconds:5},
     {slot_id:'shop_footer',board_number:7,label:"Shop – Bottom advertising board",page:'shop',element_id:"shopFooterAd",format:'carousel',max_creatives:5,rotation_seconds:5},
     {slot_id:'motors_footer',board_number:8,label:"Motors – Bottom advertising board",page:'motors',element_id:"motorsFooterAd",format:'carousel',max_creatives:5,rotation_seconds:5},
-    {slot_id:'property_footer',board_number:9,label:"Property – Bottom advertising board",page:'property',element_id:"propertyFooterAd",format:'carousel',max_creatives:5,rotation_seconds:5}
+    {slot_id:'property_footer',board_number:9,label:"Property – Bottom advertising board",page:'property',element_id:"propertyFooterAd",format:'carousel',max_creatives:5,rotation_seconds:5},
+    {slot_id:'wishlist_footer',board_number:10,label:"Wishlist – Bottom advertising board",page:'wishlist',element_id:"wishlistFooterAd",format:'carousel',max_creatives:5,rotation_seconds:5}
   ].map(item=>Object.freeze({...item,status:'ready_for_admin_management'}));
   const requiredCampaignFields=['campaign_id','slot_id','title','description','creative_type','creative_url','destination_url','status','starts_at','ends_at','priority','duration_seconds'];
   const api={
@@ -210,7 +211,7 @@
     }else if(id==='cart_banner'){
       media.style.left='0';
       media.style.width='75%';
-    }else if(['shop_footer','motors_footer','property_footer','wishlist_banner'].includes(id)&&host.classList.contains('nova-footer-ad-image')){
+    }else if(['shop_footer','motors_footer','property_footer','wishlist_banner','wishlist_footer'].includes(id)&&host.classList.contains('nova-footer-ad-image')){
       host.style.position='absolute';
       host.style.left='25%';
       host.style.right='0';
@@ -356,12 +357,16 @@
     });
   }
 
+  let lastManagedCampaignRows=[];
   function applyManagedCampaigns(rows,onlySlot){
-    if(!onlySlot)scheduleCampaignBoundary(rows);
-    const managedSlots=["home_hero","shop_tv","wishlist_banner","motors_banner","property_banner","shop_footer","motors_footer","property_footer"].filter(id=>!onlySlot||id===onlySlot);
+    if(!onlySlot){
+      lastManagedCampaignRows=Array.isArray(rows)?rows:[];
+      scheduleCampaignBoundary(lastManagedCampaignRows);
+    }
+    const managedSlots=["home_hero","shop_tv","wishlist_banner","wishlist_footer","motors_banner","property_banner","shop_footer","motors_footer","property_footer"].filter(id=>!onlySlot||id===onlySlot);
     managedSlots.forEach(id=>{
       if(id!=='property_banner'&&managedTimers[id]){clearTimeout(managedTimers[id]);delete managedTimers[id];}
-      const slot=document.querySelector('[data-nova-ad-slot="'+id+'"]')||document.getElementById(({home_hero:"novaHeroCarousel",shop_tv:"shopTvAds",cart_banner:"cartAdBoard",wishlist_banner:"wishlistAdSlot",motors_banner:"motorsWelcomeAd",property_banner:"propertyAdSlot",shop_footer:"shopFooterAd",motors_footer:"motorsFooterAd",property_footer:"propertyFooterAd"})[id]);
+      const slot=document.querySelector('[data-nova-ad-slot="'+id+'"]')||document.getElementById(({home_hero:"novaHeroCarousel",shop_tv:"shopTvAds",cart_banner:"cartAdBoard",wishlist_banner:"wishlistAdSlot",wishlist_footer:"wishlistFooterAd",motors_banner:"motorsWelcomeAd",property_banner:"propertyAdSlot",shop_footer:"shopFooterAd",motors_footer:"motorsFooterAd",property_footer:"propertyFooterAd"})[id]);
       if(!slot)return;
       const campaigns=(Array.isArray(rows)?rows:[])
         .filter(c=>c&&c.slot_id===id&&!isDemoCampaign(c)&&campaignIsActive(c)&&safeHttpsUrl(c.creative_url)&&safeHttpsUrl(c.destination_url))
@@ -410,7 +415,7 @@
       const show=async()=>{
         // Wishlist's original node is removed by main's renderer before managed
         // campaigns can replace its copy. Preserve that static board baseline.
-        if(id==='wishlist_banner'&&!originalBoardSize){
+        if((id==='wishlist_banner'||id==='wishlist_footer')&&!originalBoardSize){
           const baselineRect=slot.getBoundingClientRect();
           if(baselineRect.width>0&&baselineRect.height>0){
             originalBoardSize={width:baselineRect.width,height:baselineRect.height};
@@ -485,7 +490,7 @@
         // Preserve the original media -> managed state -> measurement order for
         // normally rendered boards. Wishlist is measured from its static node
         // before media because main removes that node before campaign rendering.
-        if(id==='wishlist_banner'){
+        if(id==='wishlist_banner'||id==='wishlist_footer'){
           slot.dataset.novaManagedCampaign=c.campaign_id||'managed-campaign';
           captureOriginalSize();
           if(imageNode)setCampaignMedia(imageNode,slot,c,id,imageUrl);
@@ -518,6 +523,25 @@
       show();
     });
   }
+  function observeDynamicWishlistBoards(){
+    if(!document.body||window.__novaWishlistAdObserver)return;
+    const observer=new MutationObserver(mutations=>{
+      const addedSlots=new Set();
+      mutations.forEach(mutation=>mutation.addedNodes.forEach(node=>{
+        if(node.nodeType!==1)return;
+        if(node.matches&&node.matches('[data-nova-ad-slot="wishlist_banner"],[data-nova-ad-slot="wishlist_footer"]')){
+          addedSlots.add(node.getAttribute('data-nova-ad-slot'));
+        }
+        if(node.querySelectorAll){
+          node.querySelectorAll('[data-nova-ad-slot="wishlist_banner"],[data-nova-ad-slot="wishlist_footer"]').forEach(slot=>addedSlots.add(slot.getAttribute('data-nova-ad-slot')));
+        }
+      }));
+      addedSlots.forEach(id=>applyManagedCampaigns(lastManagedCampaignRows,id));
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+    window.__novaWishlistAdObserver=observer;
+  }
+
   window.addEventListener('novaai:ads:campaigns-ready',event=>{
     const detail=event&&event.detail;
     if(detail&&detail.version===1)applyManagedCampaigns(detail.campaigns);
@@ -587,6 +611,7 @@
   function bootLiveAds(){
     if(window.__novaAdsBooted)return;
     window.__novaAdsBooted=true;
+    observeDynamicWishlistBoards();
     try{
       loadManagedCampaigns().catch(error=>{
         console.warn('NOVAAI managed advertisement refresh failed; boards remain empty until approved campaigns load.',error);
@@ -607,7 +632,7 @@
   const style=document.createElement('style');
   style.textContent='.nova-hero-art[data-nova-managed-image="1"] .hero-art-circle,.nova-hero-art[data-nova-managed-image="1"] .hero-art-card{display:none!important}.nova-hero-art{background-size:cover!important;background-position:center!important}.nova-hero-art .hero-art-circle{opacity:.16}.nova-hero-art .hero-art-card{background:rgba(16,40,75,.88);backdrop-filter:blur(3px)}';
   style.textContent += '.nova-ad-media-host{position:relative;overflow:hidden}.nova-ad-media-host>:not([data-nova-ad-image]):not([data-nova-ad-video]){position:relative;z-index:1}';
-  style.textContent += '[data-nova-ad-slot="motors_banner"][data-nova-managed-campaign] .motors-hero-copy{position:relative;z-index:1;max-width:54%}[data-nova-ad-slot="motors_banner"][data-nova-managed-campaign] .motors-avatar{display:none}[data-nova-ad-slot="cart_banner"][data-nova-managed-campaign]{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:58px;padding-left:70px;text-align:left}[data-nova-ad-slot="cart_banner"][data-nova-managed-campaign]>strong,[data-nova-ad-slot="cart_banner"][data-nova-managed-campaign]>span{position:relative;z-index:1}[data-nova-ad-slot="shop_tv"][data-nova-managed-campaign] .shop-tv-art[data-nova-managed-image="1"]::before,[data-nova-ad-slot="shop_tv"][data-nova-managed-campaign] .shop-tv-art[data-nova-managed-image="1"]::after{display:none!important}[data-nova-ad-slot="shop_footer"][data-nova-managed-campaign] .nova-footer-ad-copy,[data-nova-ad-slot="motors_footer"][data-nova-managed-campaign] .nova-footer-ad-copy,[data-nova-ad-slot="property_footer"][data-nova-managed-campaign] .nova-footer-ad-copy,[data-nova-ad-slot="wishlist_banner"][data-nova-managed-campaign] .nova-footer-ad-copy{position:relative;z-index:1;width:52%}';
+  style.textContent += '[data-nova-ad-slot="motors_banner"][data-nova-managed-campaign] .motors-hero-copy{position:relative;z-index:1;max-width:54%}[data-nova-ad-slot="motors_banner"][data-nova-managed-campaign] .motors-avatar{display:none}[data-nova-ad-slot="cart_banner"][data-nova-managed-campaign]{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:58px;padding-left:70px;text-align:left}[data-nova-ad-slot="cart_banner"][data-nova-managed-campaign]>strong,[data-nova-ad-slot="cart_banner"][data-nova-managed-campaign]>span{position:relative;z-index:1}[data-nova-ad-slot="shop_tv"][data-nova-managed-campaign] .shop-tv-art[data-nova-managed-image="1"]::before,[data-nova-ad-slot="shop_tv"][data-nova-managed-campaign] .shop-tv-art[data-nova-managed-image="1"]::after{display:none!important}[data-nova-ad-slot="shop_footer"][data-nova-managed-campaign] .nova-footer-ad-copy,[data-nova-ad-slot="motors_footer"][data-nova-managed-campaign] .nova-footer-ad-copy,[data-nova-ad-slot="property_footer"][data-nova-managed-campaign] .nova-footer-ad-copy,[data-nova-ad-slot="wishlist_banner"][data-nova-managed-campaign] .nova-footer-ad-copy,[data-nova-ad-slot="wishlist_footer"][data-nova-managed-campaign] .nova-footer-ad-copy{position:relative;z-index:1;width:52%}';
   // Managed campaigns retain the board's pre-layout outer dimensions and use
   // a strict 75% media / 25% copy split. Copy wraps at word boundaries; no text
   // is clipped with line clamps or hidden overflow.
@@ -715,7 +740,8 @@
     shop_footer:{title:'.nova-footer-ad-copy strong',description:'.nova-footer-ad-copy small',link:'.nova-footer-ad-copy a'},
     motors_footer:{title:'.nova-footer-ad-copy strong',description:'.nova-footer-ad-copy small',link:'.nova-footer-ad-copy a'},
     property_footer:{title:'.nova-footer-ad-copy strong',description:'.nova-footer-ad-copy small',link:'.nova-footer-ad-copy a'},
-    wishlist_banner:{title:'.nova-footer-ad-copy strong',description:'.nova-footer-ad-copy small',link:'.nova-footer-ad-copy a'}
+    wishlist_banner:{title:'.nova-footer-ad-copy strong',description:'.nova-footer-ad-copy small',link:'.nova-footer-ad-copy a'},
+    wishlist_footer:{title:'.nova-footer-ad-copy strong',description:'.nova-footer-ad-copy small',link:'.nova-footer-ad-copy a'}
   };
 
   function updateAdShareButton(slot,campaign,id){
@@ -910,7 +936,7 @@
       const slot=document.querySelector('[data-nova-ad-slot="'+id+'"]')||
         document.getElementById(({
           home_hero:'novaHeroCarousel',shop_tv:'shopTvAds',cart_banner:'cartAdBoard',
-          wishlist_banner:'wishlistAdSlot',motors_banner:'motorsWelcomeAd',
+          wishlist_banner:'wishlistAdSlot',wishlist_footer:'wishlistFooterAd',motors_banner:'motorsWelcomeAd',
           property_banner:'propertyAdSlot',shop_footer:'shopFooterAd',
           motors_footer:'motorsFooterAd',property_footer:'propertyFooterAd'
         })[id]);
