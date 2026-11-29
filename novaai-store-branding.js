@@ -10,11 +10,11 @@ function createBrandingPanel(){
  const style=node("style");style.textContent=".nova-branding-panel{margin:14px 0;padding:16px;border:1px solid #087fe0;border-radius:14px;background:#081a3d}.nova-branding-panel h3{margin:0 0 6px;color:#edf6ff}.nova-branding-help,.nova-branding-panel label,.nova-store-public-details{color:#9eb8dc;font-size:12px}.nova-branding-field{min-width:0;padding:12px;border:1px solid #174a83;border-radius:10px}.nova-branding-field img{display:block;width:100%;max-height:160px;object-fit:cover;margin:8px 0;border-radius:8px;background:#fff}.nova-branding-field input{display:block;width:100%;margin:8px 0;color:#edf6ff;font-size:12px}.nova-branding-actions{display:flex;flex-wrap:wrap;gap:7px}.nova-branding-actions button{border:0;border-radius:7px;padding:8px 10px;background:#087fe0;color:white;font-weight:800;font-size:11px}.nova-branding-actions button.secondary{background:#17335c;border:1px solid #42648e}";
  document.head.append(style);
  const panel=node("section",{id:"novaStoreBrandingPanel",class:"nova-branding-panel"});
- panel.innerHTML='<h3>Store Banner</h3><p class="nova-branding-help">Upload a public banner image for your approved store. PNG, JPEG or WebP, maximum 5 MB.</p><div class="nova-branding-field"><label for="novaStoreBannerFile">Store banner</label><img id="novaStoreBannerPreview" alt="Store banner preview" hidden><input id="novaStoreBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="nova-branding-actions"><button type="button" id="novaStoreBannerUpload">Upload / Replace banner</button><button type="button" class="secondary" id="novaStoreBannerRemove">Remove</button></div></div><p id="novaBrandingStatus" role="status"></p><div id="novaStorePublicDetails" class="nova-store-public-details"></div><p class="nova-branding-help">Store reputation: <strong id="novaSellerLikeCount">—</strong> likes · <strong id="novaSellerFollowerCount">—</strong> followers</p>';
+ panel.innerHTML='<h3>Store Appearance</h3><p class="nova-branding-help">Choose the background colour customers see on your Storefront. This changes only your Store Page.</p><div class="nova-branding-field"><label for="novaStoreBackgroundColor">Storefront background colour</label><div class="nova-branding-actions" style="align-items:center"><input id="novaStoreBackgroundColor" type="color" value="#ffffff" aria-label="Choose storefront background colour" style="width:64px;height:42px;padding:3px;background:#fff;border:1px solid #42648e;border-radius:8px"><button type="button" id="novaStoreBackgroundSave">Save background colour</button><button type="button" class="secondary" id="novaStoreBackgroundReset">Reset to white</button></div></div><h3 style="margin-top:18px">Store Banner</h3><p class="nova-branding-help">Upload a public banner image for your approved store. PNG, JPEG or WebP, maximum 5 MB.</p><div class="nova-branding-field"><label for="novaStoreBannerFile">Store banner</label><img id="novaStoreBannerPreview" alt="Store banner preview" hidden><input id="novaStoreBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="nova-branding-actions"><button type="button" id="novaStoreBannerUpload">Upload / Replace banner</button><button type="button" class="secondary" id="novaStoreBannerRemove">Remove</button></div></div><p id="novaBrandingStatus" role="status"></p><div id="novaStorePublicDetails" class="nova-store-public-details"></div><p class="nova-branding-help">Store reputation: <strong id="novaSellerLikeCount">—</strong> likes · <strong id="novaSellerFollowerCount">—</strong> followers</p>';
  mount.prepend(panel);
  const file=$("novaStoreBannerFile"),preview=$("novaStoreBannerPreview");
  file.addEventListener("change",()=>{const selected=file.files?.[0];if(!selected){preview.hidden=true;return;}if(!/^image\/(png|jpeg|webp)$/.test(selected.type)||selected.size>5*1024*1024){$("novaBrandingStatus").textContent="Choose a PNG, JPEG or WebP image no larger than 5 MB." ;file.value="";return;}preview.src=URL.createObjectURL(selected);preview.hidden=false;});
- $("novaStoreBannerUpload").addEventListener("click",()=>upload());
+ $("novaStoreBackgroundSave").addEventListener("click",()=>saveBackgroundColor());\n $("novaStoreBackgroundReset").addEventListener("click",()=>{const input=$("novaStoreBackgroundColor");input.value="#ffffff";saveBackgroundColor();});\n $("novaStoreBannerUpload").addEventListener("click",()=>upload());
  $("novaStoreBannerRemove").addEventListener("click",()=>remove());
  loadExisting();
 }
@@ -22,9 +22,9 @@ function oldAssetPath(url){const marker="/storage/v1/object/public/"+bucket+"/";
 async function loadExisting(){
  const sb=client(),u=state().user;if(!sb||!u)return;
  const status=$("novaBrandingStatus");status.textContent="Loading store banner…";
- const result=await sb.from("seller_stores").select("store_name,phone,status,store_banner_url").eq("user_id",u.id).maybeSingle();
+ const result=await sb.from("seller_stores").select("store_name,phone,status,store_banner_url,store_background_color").eq("user_id",u.id).maybeSingle();
  if(result.error){status.textContent="Store banner details could not be loaded.";return;}
- const d=result.data||{};
+ const d=result.data||{};\n const backgroundInput=$("novaStoreBackgroundColor");if(backgroundInput)backgroundInput.value=/^#[0-9a-f]{6}$/i.test(d.store_background_color||"")?d.store_background_color:"#ffffff";
  $("novaStorePublicDetails").textContent="Approved store: "+(d.store_name||"Unavailable")+" · Public contact: "+(d.phone||"Not supplied")+" · Approval: "+(d.status||"Unavailable");
  const img=$("novaStoreBannerPreview");if(d.store_banner_url){img.src=d.store_banner_url;img.hidden=false;}
  const reputation=await sb.rpc("get_seller_store_engagement",{p_store_user_id:u.id});
@@ -32,6 +32,16 @@ async function loadExisting(){
  $("novaSellerLikeCount").textContent=reputation.error?"—":String(row?.likes_count??0);
  $("novaSellerFollowerCount").textContent=reputation.error?"—":String(row?.followers_count??0);
  status.textContent="";
+}
+async function saveBackgroundColor(){
+ const sb=client(),s=state(),u=s.user,input=$("novaStoreBackgroundColor"),status=$("novaBrandingStatus");
+ if(!sb||!u||!s.storeData){status.textContent="Sign in and open your Storefront settings to save a colour.";return;}
+ const color=String(input?.value||"").trim();
+ if(!/^#[0-9a-f]{6}$/i.test(color)){status.textContent="Choose a valid background colour.";return;}
+ status.textContent="Saving Storefront background colour…";
+ const {data,error}=await sb.from("seller_stores").update({store_background_color:color}).eq("user_id",u.id).select("store_background_color").maybeSingle();
+ if(error||!data){status.textContent="The background colour could not be saved. Please try again.";return;}
+ status.textContent="Storefront background colour saved.";
 }
 async function upload(){
  const sb=client(),s=state(),u=s.user,store=s.storeData,file=$("novaStoreBannerFile").files?.[0],status=$("novaBrandingStatus");
