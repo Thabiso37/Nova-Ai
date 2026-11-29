@@ -793,7 +793,7 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}body{font-family:Inter,ui-sa
 
     <section class="panel" id="advertisementManagement">
       <h2>Advertisement Management</h2>
-      <p class="muted">Manage all nine NOVAAI advertising boards separately. Each board has its own campaigns, schedule and activation controls.</p>
+      <p class="muted">Manage all ten NOVAAI advertising boards separately. Each board has its own campaigns, schedule and activation controls.</p>
       <div class="notice">Create advertising campaigns directly from your phone. Upload an image or MP4/WebM video using the file picker; NOVAAI securely stores the file and creates its media link automatically. There is no manual media-URL field. When editing a campaign, its saved media is reused unless you upload a replacement. Select one or more advertising boards and save the campaign. Advertising campaigns are separate from orders, payments, seller balances and product records.</div>
       <form id="adCampaignForm" class="ad-campaign-form">
         <input type="hidden" id="adCampaignId">
@@ -810,6 +810,7 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}body{font-family:Inter,ui-sa
           <option value="shop_footer">Board 7 · Shop – Bottom advertising board</option>
           <option value="motors_footer">Board 8 · Motors – Bottom advertising board</option>
           <option value="property_footer">Board 9 · Property – Bottom advertising board</option>
+          <option value="wishlist_footer">Board 10 · Wishlist – Bottom advertising board</option>
         </select>
         <small class="muted">On Android, tap each board you want this campaign to appear on. You can select multiple boards.</small>
         <label for="adCampaignTitle">Advertisement title</label>
@@ -1149,8 +1150,8 @@ async function loadAdCampaigns(){
     adCampaignRows=Array.isArray(data)?data:[];
     updateAdminOverview();
     adCampaignMessage(adCampaignRows.length+" campaign(s) saved. Changes publish to the live boards when active and within schedule.");
-    const boardLabels={"home_hero":"Home – Main advertising board","shop_tv":"Shop – Main carousel","cart_banner":"Enquiry List – paid store-name board (text only)","wishlist_banner":"Wishlist (heart) advertising board","motors_banner":"Motors – Main advertising board","property_banner":"Property – Main advertising board","shop_footer":"Shop – Bottom advertising board","motors_footer":"Motors – Bottom advertising board","property_footer":"Property – Bottom advertising board"};
-    const boardOrder=["home_hero","shop_tv","cart_banner","wishlist_banner","motors_banner","property_banner","shop_footer","motors_footer","property_footer"];
+    const boardLabels={"home_hero":"Home – Main advertising board","shop_tv":"Shop – Main carousel","cart_banner":"Enquiry List – paid store-name board (text only)","wishlist_banner":"Wishlist (heart) advertising board","motors_banner":"Motors – Main advertising board","property_banner":"Property – Main advertising board","shop_footer":"Shop – Bottom advertising board","motors_footer":"Motors – Bottom advertising board","property_footer":"Property – Bottom advertising board","wishlist_footer":"Wishlist – Bottom advertising board"};
+    const boardOrder=["home_hero","shop_tv","cart_banner","wishlist_banner","motors_banner","property_banner","shop_footer","motors_footer","property_footer","wishlist_footer"];
     box.innerHTML=boardOrder.map((slot,index)=>{
       const rows=adCampaignRows.filter(c=>(Array.isArray(c.slot_ids)&&c.slot_ids.includes(slot))||c.slot_id===slot);
       return `<section class="ad-board-group">
