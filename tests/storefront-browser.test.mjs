@@ -311,18 +311,18 @@ test("Advertising boards hide stale fallback creative until the campaign feed re
 });
 
 
-test("All nine advertising boards keep one stable fallback without legacy carousel timers",async()=>{
+test("All ten advertising boards keep one stable fallback without legacy carousel timers",async()=>{
  const browser=await chromium.launch({headless:true});
  try{
   const page=await browser.newPage({viewport:{width:393,height:852}});
   const errors=[];page.on("pageerror",error=>errors.push(error.message));
-  const ids=["home_hero","shop_tv","cart_banner","wishlist_banner","motors_banner","property_banner","shop_footer","motors_footer","property_footer"];
+  const ids=["home_hero","shop_tv","cart_banner","wishlist_banner","motors_banner","property_banner","shop_footer","motors_footer","property_footer","wishlist_footer"];
   const markup=ids.map(id=>'<section data-nova-ad-slot="'+id+'"><strong>Fallback '+id+'</strong></section>').join("");
   await page.setContent('<!doctype html><html><head></head><body>'+markup+'</body></html>');
   await page.evaluate(()=>{window.fetch=async()=>({ok:true,text:async()=>"[]"});});
   const adSource=fs.readFileSync(path.resolve("novaai-ad-slots.js"),"utf8");
   await page.addScriptTag({content:adSource});
-  await page.waitForFunction(()=>window.NOVAAI_ADS&&document.querySelectorAll("[data-nova-ad-slot]").length===9);
+  await page.waitForFunction(()=>window.NOVAAI_ADS&&document.querySelectorAll("[data-nova-ad-slot]").length===10);
   await page.waitForTimeout(100);
   const before=await page.locator("[data-nova-ad-slot]").evaluateAll(nodes=>nodes.map(node=>node.textContent.trim()));
   await page.waitForTimeout(5300);
