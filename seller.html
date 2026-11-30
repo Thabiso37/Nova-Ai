@@ -511,11 +511,25 @@ function chooseMarketplace(market) {
   const appMarket=document.getElementById("applicationMarketplace");if(appMarket)appMarket.value=market;
   document.getElementById("marketplacePicker").classList.add("hidden");
   document.getElementById("sellerWorkspace").classList.remove("hidden");
+  document.getElementById("portalStd").classList.remove("hidden");
   document.getElementById("portalStd").classList.toggle("is-authenticated", !!user);
   const params = new URLSearchParams(window.location.search);
   params.set("market", market);
   history.replaceState(null, "", window.location.pathname + "?" + params.toString());
-  openSellerPage(user ? "sellerPublicLocationPanel" : "sellerAccountPanel");
+  if (user) {
+    openSellerPage("sellerPublicLocationPanel");
+  } else {
+    // Open the seller sign-in panel directly after a marketplace is chosen.
+    // Do not rely on the general portal-page switcher for this first step.
+    document.getElementById("sellerWorkspace").classList.remove("hidden");
+    document.getElementById("marketplacePicker").classList.add("hidden");
+    document.getElementById("sellerPublicLocationPanel").classList.add("hidden");
+    document.getElementById("marketplaceAccessStatus").classList.add("hidden");
+    document.getElementById("sellerAccountPanel").classList.remove("hidden");
+    document.getElementById("portalStd").classList.remove("hidden");
+    document.getElementById("authPanelTitle").textContent = "Seller Sign-In · " + marketplaceLabels[market];
+    document.getElementById("sellerAccountPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }
 }
 function returnToMarketplaceSelection() {
   if(user && storeData){msg("sellerMsg","Your primary marketplace is fixed for this seller application. Administrator approval is required to change it.",true);return;}
