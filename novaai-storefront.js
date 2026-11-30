@@ -66,19 +66,19 @@ async function refreshEngagement(sb,storeId,userId){
 }
 async function loadStorePage(){
  const root=document.getElementById("novaStorePage");if(!root)return;
- const sb=client();if(!sb){if(!root.querySelector(".nova-store-identity"))root.textContent="Store service is unavailable.";return;}
+ const sb=client();if(!sb){if(!root.querySelector(".nova-store-identity"))root.textContent="Store service is unavailable.";root.classList.remove("nova-store-page-pending");return;}
  const slug=new URLSearchParams(location.search).get("store");
- if(!slug){root.textContent="This store link is invalid.";return;}
+ if(!slug){root.textContent="This store link is invalid.";root.classList.remove("nova-store-page-pending");return;}
  const hadContent=!!root.querySelector(".nova-store-identity");
  root.setAttribute("aria-busy","true");
- if(!hadContent)root.innerHTML='<div class="nova-store-loading" role="status">Loading approved store…</div>';
+ if(!hadContent)root.classList.add("nova-store-page-pending");
  try{
   let result=await sb.from("seller_stores").select("user_id,store_name,store_slug,status,store_banner_url,store_logo_url,store_background_color").eq("store_slug",slug).eq("status","approved").maybeSingle();
   if(result.error&&/column .* does not exist|schema cache/i.test(result.error.message||"")){
    result=await sb.from("seller_stores").select("user_id,store_name,store_slug,status,store_banner_url,store_background_color").eq("store_slug",slug).eq("status","approved").maybeSingle();
   }
   if(result.error)throw result.error;
-  const store=result.data;if(!store){root.textContent="This approved store is unavailable.";return;}
+  const store=result.data;if(!store){root.textContent="This approved store is unavailable.";root.classList.remove("nova-store-page-pending");return;}
   const storeBackground=/^#[0-9a-f]{6}$/i.test(store.store_background_color||"")?store.store_background_color:"#ffffff";
   const rgb=storeBackground.match(/[0-9a-f]{2}/gi).map(value=>parseInt(value,16)/255);
   const luminance=rgb.map(value=>value<=0.04045?value/12.92:Math.pow((value+0.055)/1.055,2.4)).reduce((sum,value,index)=>sum+value*[0.2126,0.7152,0.0722][index],0);
@@ -115,9 +115,9 @@ async function loadStorePage(){
   const identity=document.createElement("section");identity.className="nova-store-identity";
   if(store.store_logo_url){const logo=document.createElement("img");logo.className="nova-store-logo";logo.src=store.store_logo_url;logo.alt=store.store_name+" logo";logo.loading="eager";logo.decoding="async";identity.append(logo);}
   const info=document.createElement("div");const title=document.createElement("h1");title.textContent=store.store_name;info.append(title);
-  const contact=document.createElement("p");contact.className="nova-store-contact";contact.textContent="WhatsApp contact will open through NOVAAI secure seller contact.";
+  const contact=document.createElement("p");contact.className="nova-store-contact";contact.hidden=true;
   info.append(contact);
-  const locationLine=document.createElement("p");locationLine.className="nova-store-location";locationLine.hidden=true;locationLine.setAttribute("aria-live","polite");info.append(locationLine);
+  const locationLine=document.createElement("p");locationLine.className="nova-store-location";locationLine.style.visibility="hidden";locationLine.setAttribute("aria-live","polite");info.append(locationLine);
   const counts=document.createElement("div");counts.className="nova-store-counts";counts.innerHTML='<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg><b id="storeLikeCount">—</b> likes</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v7M15.5 11.5h7"/></svg><b id="storeFollowerCount">—</b> followers</span>';info.append(counts);
   const actions=document.createElement("div");actions.className="nova-store-actions";
   const like=document.createElement("button");like.id="storeLikeButton";like.type="button";like.disabled=true;like.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg><span>Like Store</span>';
@@ -125,19 +125,19 @@ async function loadStorePage(){
   actions.append(like,follow);const engagementStatus=document.createElement("p");engagementStatus.id="storeEngagementStatus";engagementStatus.className="nova-store-engagement-status";engagementStatus.setAttribute("aria-live","polite");info.append(actions,engagementStatus);identity.append(info);nextView.append(banner,identity);
   const productHeading=document.createElement("h2");productHeading.className="nova-store-products-heading";productHeading.textContent="Products from this Store";nextView.append(productHeading);
   const productGrid=document.createElement("div");productGrid.className="nova-store-products";productGrid.id="novaStoreProducts";productGrid.setAttribute("aria-live","polite");productGrid.innerHTML='<div class="nova-store-loading" role="status">Loading this store’s products…</div>';nextView.append(productGrid);
-  if(!hadContent)root.replaceChildren(nextView);
-  const locationTask=(async()=>{const locationResult=await sb.from("seller_public_locations").select("province,city,suburb").eq("user_id",store.user_id).eq("public_location_enabled",true).eq("approval_status","approved").maybeSingle();if(locationResult.error)throw locationResult.error;if(locationResult.data){const parts=[locationResult.data.suburb,locationResult.data.city,locationResult.data.province].filter(Boolean);if(parts.length){locationLine.textContent="⌖ "+parts.join(", ");locationLine.hidden=false;}}})();
-  const productsTask=(async()=>{const {data:products,error:productsError}=await sb.from("Products").select("id,name,description,price,category,image_url,images,seller_id,status").eq("seller_id",store.user_id).eq("status","approved").order("created_at",{ascending:false});if(productsError)throw productsError;productGrid.replaceChildren();(products||[]).forEach(p=>productGrid.append(renderProduct(p)));if((products||[]).length){const contactLink=document.createElement("a");contactLink.className="nova-store-public-whatsapp";contactLink.href="https://nxplffvklkopwfjaqexo.supabase.co/functions/v1/property-contact-action?listing_id="+encodeURIComponent(String(products[0].id))+"&action=whatsapp";contactLink.target="_blank";contactLink.rel="noopener noreferrer";contactLink.setAttribute("aria-label","Contact this store on WhatsApp");contactLink.title="Contact this store on WhatsApp";contactLink.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2a8.5 8.5 0 1 1 16.3-4.1Z"/><path d="M8.4 7.8c.3-.5.6-.5.9-.5h.5l1.1 2.4-.8.9c.7 1.3 1.7 2.2 3 2.8l.8-.9 2.4 1.1v.5c0 .4-.2.8-.6 1-1 .5-2.5.1-4.2-.8-1.7-.9-3.3-2.5-4-4.1-.5-1.2-.2-2 .9-2.4Z"/></svg>';contact.replaceChildren(document.createTextNode("WhatsApp "),contactLink);}else{const empty=document.createElement("p");empty.className="nova-store-empty";empty.textContent="This store has no public products available right now.";productGrid.append(empty);contact.textContent="WhatsApp contact is unavailable because this store has no approved listings.";}})();
+  
+  const locationTask=(async()=>{const locationResult=await sb.from("seller_public_locations").select("province,city,suburb").eq("user_id",store.user_id).eq("public_location_enabled",true).eq("approval_status","approved").maybeSingle();if(locationResult.error)throw locationResult.error;if(locationResult.data){const parts=[locationResult.data.suburb,locationResult.data.city,locationResult.data.province].filter(Boolean);if(parts.length){locationLine.textContent="⌖ "+parts.join(", ");locationLine.style.visibility="visible";}}})();
+  const productsTask=(async()=>{const {data:products,error:productsError}=await sb.from("Products").select("id,name,description,price,category,image_url,images,seller_id,status").eq("seller_id",store.user_id).eq("status","approved").order("created_at",{ascending:false});if(productsError)throw productsError;productGrid.replaceChildren();(products||[]).forEach(p=>productGrid.append(renderProduct(p)));if((products||[]).length){const contactLink=document.createElement("a");contactLink.className="nova-store-public-whatsapp";contactLink.href="https://nxplffvklkopwfjaqexo.supabase.co/functions/v1/property-contact-action?listing_id="+encodeURIComponent(String(products[0].id))+"&action=whatsapp";contactLink.target="_blank";contactLink.rel="noopener noreferrer";contactLink.setAttribute("aria-label","Contact this store on WhatsApp");contactLink.title="Contact this store on WhatsApp";contactLink.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2a8.5 8.5 0 1 1 16.3-4.1Z"/><path d="M8.4 7.8c.3-.5.6-.5.9-.5h.5l1.1 2.4-.8.9c.7 1.3 1.7 2.2 3 2.8l.8-.9 2.4 1.1v.5c0 .4-.2.8-.6 1-1 .5-2.5.1-4.2-.8-1.7-.9-3.3-2.5-4-4.1-.5-1.2-.2-2 .9-2.4Z"/></svg>';contact.replaceChildren(document.createTextNode("WhatsApp "),contactLink);contact.hidden=false;}else{const empty=document.createElement("p");empty.className="nova-store-empty";empty.textContent="This store has no public products available right now.";productGrid.append(empty);contact.textContent="WhatsApp contact is unavailable because this store has no approved listings.";contact.hidden=false;}})();
   const [authResult]=await Promise.all([authPromise,locationTask.catch(error=>console.warn("[NOVAAI Store location] Location unavailable",error)),productsTask.catch(error=>{console.error("[NOVAAI Store products]",error);productGrid.innerHTML='<p class="nova-store-empty" role="status">Store information is available, but its products could not be loaded. Please try again.</p>';})]);
-  if(hadContent)root.replaceChildren(nextView);
   const user=authResult?.data?.user||null;
   const engagementReady=await refreshEngagement(sb,store.user_id,user?.id);
   const signedIn=!!user,ownStore=signedIn&&user.id===store.user_id,canEngage=signedIn&&!ownStore&&engagementReady;
   [like,follow].forEach(button=>{button.disabled=!canEngage;button.title=!signedIn?"Sign in to interact with this store.":ownStore?"You cannot like or follow your own store.":!engagementReady?"Store engagement setup is awaiting approval.":"";});
   if(!canEngage){const hint=document.createElement("p");hint.className="nova-store-signin-hint";hint.textContent=!signedIn?"Sign in to like or follow this store.":ownStore?"You cannot like or follow your own store.":"Store likes and follows will become available after the database setup is approved.";actions.after(hint);}
+  root.replaceChildren(nextView);
   if(signedIn){like.addEventListener("click",()=>toggleEngagement(sb,"seller_store_likes",store.user_id,user.id,like,"Liked","Like Store"));follow.addEventListener("click",()=>toggleEngagement(sb,"seller_store_follows",store.user_id,user.id,follow,"Following","Follow Store"));}
  }catch(error){console.error("[NOVAAI Store Page]",error);if(!root.querySelector(".nova-store-identity"))root.textContent="The Store Page could not be loaded. Please try again later.";else{const notice=document.createElement("p");notice.className="nova-store-empty";notice.setAttribute("role","status");notice.textContent="Some store information could not be refreshed. Please try again.";root.prepend(notice);}}
- finally{root.removeAttribute("aria-busy");}
+ finally{root.classList.remove("nova-store-page-pending");root.removeAttribute("aria-busy");}
 }
 document.addEventListener("DOMContentLoaded",()=>{enhanceCards();loadStorePage();});
 })();
