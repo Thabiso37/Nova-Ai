@@ -1090,8 +1090,7 @@ if(requestedId){
 document.body.classList.add('product-view-active');
 const main=document.querySelector('main');
 main.innerHTML='<section class="product-loading-shell" role="status" aria-live="polite"><span class="loading-back"></span><div class="product-loading-layout"><div class="product-loading-photo"></div><div class="product-loading-lines"><span class="product-loading-line short"></span><span class="product-loading-line"></span><span class="product-loading-line medium"></span><span class="product-loading-line price"></span><span class="product-loading-line"></span><span class="product-loading-line medium"></span><p class="product-loading-status">Loading approved product details…</p></div></div></section>';
-let detailResult=await client.from('Products').select('id,name,description,price,category,image_url,images,seller_name,seller_id,status,product_video_url').eq('id',requestedId).eq('status','approved').maybeSingle();
-if(detailResult.error&&/product_video_url|column .* does not exist|schema cache/i.test(detailResult.error.message||''))detailResult=await client.from('Products').select('id,name,description,price,category,image_url,images,seller_name,seller_id,status').eq('id',requestedId).eq('status','approved').maybeSingle();
+const detailResult=await client.from('Products').select('id,name,description,price,category,image_url,images,seller_name,seller_id,status').eq('id',requestedId).eq('status','approved').maybeSingle();
 const detail=detailResult.data;if(detailResult.error)throw detailResult.error;
 let store=null;
 if(detail&&detail.seller_id){
