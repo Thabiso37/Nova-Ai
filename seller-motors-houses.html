@@ -810,7 +810,7 @@ async function loadListings(marketType, searchQuery = '') {
 
   if (marketType === 'motors') {
     grid.dataset.listingMarket = marketType;
-    const isPartForRotation=item=>/^Listing type:\\s*(replacement part|accessory|car part|car accessory)$/im.test(String(item.description||""));
+    const isPartForRotation=item=>/^Listing type:\s*(replacement part|accessory|car part|car accessory)$/im.test(String(item.description||""));
     const rotation=window.NOVAAIProductRotation;
     const partRows=filtered.filter(isPartForRotation);
     const vehicleRows=filtered.filter(item=>!isPartForRotation(item));
