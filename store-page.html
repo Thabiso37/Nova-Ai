@@ -21,7 +21,15 @@ h1{margin:0;color:var(--navy);font-size:clamp(20px,4vw,30px)}.nova-store-contact
 @media(max-width:600px){.nova-store-actions{display:flex;flex-wrap:nowrap;gap:7px}.nova-store-actions button{flex:1 1 0;min-width:0;padding:8px 7px;font-size:12px;gap:6px;white-space:nowrap}.nova-store-counts{gap:7px}.nova-store-counts>span{flex:1 1 120px;justify-content:center}}
 .nova-store-products-heading{margin:25px 0 12px;color:var(--navy);font-size:20px}.nova-store-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .nova-store-product{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0}.nova-store-product-main{display:flex;flex-direction:column;gap:8px;padding:10px}.nova-store-product img{width:100%;height:150px;object-fit:cover;border-radius:8px;background:#edf1f7}.nova-store-product strong{font-size:13px;line-height:1.35}.nova-store-product span{color:var(--blue);font-size:16px;font-weight:900}
-.nova-store-loading,.nova-store-empty{background:#fff;border:1px solid var(--line);padding:22px;border-radius:12px;color:var(--muted)}.nova-store-signin-hint{font-size:12px;color:var(--muted)}
+.nova-store-loading,.nova-store-empty{background:#fff;border:1px solid var(--line);padding:22px;border-radius:12px;color:var(--muted)}
+/* Gentle Store Page refresh: reveal real content progressively without hiding the page. */
+@keyframes novaStoreFadeIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes novaStoreLoadingPulse{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.nova-store-banner,.nova-store-identity,.nova-store-products-heading,.nova-store-products{animation:novaStoreFadeIn .32s ease both}
+.nova-store-products>.nova-store-product,.nova-store-products>.nova-store-empty{animation:novaStoreFadeIn .28s ease both}
+.nova-store-loading{background:linear-gradient(100deg,#fff 25%,#f1f4f8 45%,#fff 65%);background-size:220% 100%;animation:novaStoreLoadingPulse 1.25s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.nova-store-banner,.nova-store-identity,.nova-store-products-heading,.nova-store-products,.nova-store-products>.nova-store-product,.nova-store-products>.nova-store-empty,.nova-store-loading{animation:none!important}}
+.nova-store-signin-hint{font-size:12px;color:var(--muted)}
 .nova-store-card-link{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 11px;margin-top:9px;border:1px solid #c9d8ef;border-radius:8px;color:var(--blue);font-size:12px;font-weight:800;background:#f5f8ff;position:relative;z-index:2}
 @media(max-width:600px){main{margin:12px auto;padding:0 12px}.nova-store-identity{align-items:flex-start;padding:13px;gap:12px}.nova-store-logo{width:64px;height:64px}.nova-store-products{gap:8px}.nova-store-product-main{padding:8px}.nova-store-product img{height:118px}}
 
@@ -33,5 +41,5 @@ h1{margin:0;color:var(--navy);font-size:clamp(20px,4vw,30px)}.nova-store-contact
 <main id="novaStorePage"><div class="nova-store-loading">Loading Store Page…</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>window.NOVAAI_SUPABASE_CLIENT=window.supabase.createClient("https://nxplffvklkopwfjaqexo.supabase.co","sb_publishable_dsWU7vWNRN2Nzi5D8JzH3g_W9vNsafQ");</script>
-<script src="./novaai-storefront.js?v=16"></script>
+<script src="./novaai-storefront.js?v=17"></script>
 </body></html>
