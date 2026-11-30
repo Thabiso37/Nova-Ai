@@ -80,6 +80,10 @@ async function loadStorePage(){
   if(result.error)throw result.error;
   const store=result.data;if(!store){root.textContent="This approved store is unavailable.";return;}
   const storeBackground=/^#[0-9a-f]{6}$/i.test(store.store_background_color||"")?store.store_background_color:"#ffffff";
+  const rgb=storeBackground.match(/[0-9a-f]{2}/gi).map(value=>parseInt(value,16)/255);
+  const luminance=rgb.map(value=>value<=0.04045?value/12.92:Math.pow((value+0.055)/1.055,2.4)).reduce((sum,value,index)=>sum+value*[0.2126,0.7152,0.0722][index],0);
+  const storeTextColor=luminance<0.42?"#ffffff":"#172033";
+  const storeMutedColor=luminance<0.42?"#e5eaf2":"#526174";
   document.documentElement.style.setProperty("background-color",storeBackground,"important");
   document.documentElement.style.setProperty("background-image","none","important");
   document.body.style.setProperty("background-color",storeBackground,"important");
@@ -92,6 +96,8 @@ async function loadStorePage(){
    storeMain.style.setProperty("min-height","calc(100vh - 58px)","important");
   }
   root.style.setProperty("--nova-store-background",storeBackground);
+  root.style.setProperty("--nova-store-text",storeTextColor);
+  root.style.setProperty("--nova-store-muted",storeMutedColor);
   root.style.setProperty("background-color",storeBackground,"important");
   root.style.setProperty("background-image","none","important");
   root.style.setProperty("min-height","calc(100vh - 58px)","important");
@@ -99,7 +105,7 @@ async function loadStorePage(){
   if(!backgroundStyle){
    backgroundStyle=document.createElement("style");
    backgroundStyle.id="novaStoreBackgroundStyles";
-   backgroundStyle.textContent="#novaStorePage{background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-identity,#novaStorePage .nova-store-products{background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-products-heading{padding:8px 10px;border-radius:8px;background-color:var(--nova-store-background)!important}";
+   backgroundStyle.textContent="#novaStorePage{background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-identity,#novaStorePage .nova-store-products{background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-products-heading{padding:8px 10px;border-radius:8px;background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-identity h1,#novaStorePage .nova-store-location,#novaStorePage .nova-store-products-heading{color:var(--nova-store-text)!important}#novaStorePage .nova-store-location{color:var(--nova-store-muted)!important}";
    document.head.append(backgroundStyle);
   }
   const authPromise=sb.auth.getUser().catch(error=>({data:{user:null},error}));
