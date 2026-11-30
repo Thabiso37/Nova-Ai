@@ -475,9 +475,9 @@
         if(descNode)descNode.textContent='';
         if(linkNode){
           if(id!=='cart_banner'){
-            linkNode.textContent='';
-            linkNode.dataset.novaAdDestinationLink='1';
-            linkNode.setAttribute('aria-label',String(c.cta_text||'Open advertisement').slice(0,80));
+            linkNode.textContent=String(c.cta_text||'Explore offer →').slice(0,36);
+            linkNode.removeAttribute('data-nova-ad-destination-link');
+            linkNode.removeAttribute('aria-label');
           }
           if(linkNode.tagName==='A'){linkNode.href=href;linkNode.target='_blank';linkNode.rel='noopener noreferrer sponsored';}
           linkNode.dataset.novaAdClickCampaign=c.campaign_id||'';
@@ -742,7 +742,6 @@
   @media(max-width:380px){#cartModal .cart-page-header{height:101px!important;min-height:101px!important}}
   @media(max-width:340px){#cartModal .cart-page-header{height:148.5px!important;min-height:148.5px!important}}
   `;
-  style.textContent += '[data-nova-ad-destination-link="1"]{opacity:0!important;pointer-events:auto!important}';
   document.head.appendChild(style);
   document.querySelectorAll('[data-nova-ad-slot]').forEach(el=>{
     const id=el.getAttribute('data-nova-ad-slot');
