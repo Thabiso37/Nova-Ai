@@ -105,7 +105,7 @@ async function loadStorePage(){
   if(!backgroundStyle){
    backgroundStyle=document.createElement("style");
    backgroundStyle.id="novaStoreBackgroundStyles";
-   backgroundStyle.textContent="#novaStorePage{background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-identity,#novaStorePage .nova-store-products{background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-products-heading{padding:8px 10px;border-radius:8px;background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-identity h1,#novaStorePage .nova-store-location,#novaStorePage .nova-store-products-heading{color:var(--nova-store-text)!important}#novaStorePage .nova-store-location{color:var(--nova-store-muted)!important}";
+   backgroundStyle.textContent="#novaStorePage{background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-identity,#novaStorePage .nova-store-products{background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-products-heading{padding:8px 10px;border-radius:8px;background-color:var(--nova-store-background)!important}#novaStorePage .nova-store-identity h1,#novaStorePage .nova-store-location,#novaStorePage .nova-store-products-heading{color:var(--nova-store-text)!important}#novaStorePage .nova-store-location{color:var(--nova-store-muted)!important}#novaStorePage .nova-store-signin-hint,#novaStorePage .nova-store-contact,#novaStorePage .nova-store-public-whatsapp{color:var(--nova-store-text)!important}#novaStorePage .nova-store-public-whatsapp svg{stroke:currentColor!important}";
    document.head.append(backgroundStyle);
   }
   const authPromise=sb.auth.getUser().catch(error=>({data:{user:null},error}));
