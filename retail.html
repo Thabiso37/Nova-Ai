@@ -954,7 +954,8 @@ html.nova-ads-pending [data-nova-ad-slot] * {
 .shop-category-loading{color:#667085;font-size:11px}
 @media(max-width:560px){.shop-categories{padding:0 12px;margin-top:2px}.shop-category-tiles{gap:9px}.shop-category-tile{min-height:clamp(73px,19.6vw,99px);border-radius:9px}.shop-category-name{padding:6px;font-size:10px}.shop-category-count{top:6px;right:6px;bottom:auto;font-size:8px;padding:2px 5px}}
 </style>
-</style></head>
+</style><script src="./novaai-product-rotation.js?v=1"></script>
+</head>
 <body>
 
 <div id="productModal" class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modalProductName">
@@ -1722,6 +1723,8 @@ try {
           ? product.images
           : (product.image_url ? [product.image_url] : [])
       }));
+
+    if(window.NOVAAIProductRotation)products=window.NOVAAIProductRotation.rotate(products,"retail",7);
 
     document.getElementById("dbStatus").textContent =
       "REAL MARKETPLACE CONNECTED";
