@@ -1,4 +1,4 @@
-name: Build NOVAAI Android APK
+name: Build NOVAAI Android Apps
 
 on:
   workflow_dispatch:
@@ -31,14 +31,22 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build installable debug APK
+      - name: Build both installable debug APKs
         working-directory: android
         run: gradle --no-daemon assembleDebug
 
-      - name: Upload APK
+      - name: Upload NOVAAI MARKET APK
         uses: actions/upload-artifact@v4
         with:
           name: novaai-market-android-debug
           path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload NOVAAI ADMIN APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: novaai-admin-android-debug
+          path: android/admin-app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
