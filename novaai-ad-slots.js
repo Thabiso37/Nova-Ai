@@ -264,7 +264,7 @@
     const outerSizing=Object.fromEntries(['width','height','min-height','max-height','box-sizing'].map(name=>[name,{value:slot.style.getPropertyValue(name),priority:slot.style.getPropertyPriority(name)}]));
     slot.__novaAdFallback={outerSizing,slotBackgroundImage:slot.style.backgroundImage,slotHref:slot.getAttribute('href'),slotTarget:slot.getAttribute('target'),slotRel:slot.getAttribute('rel'),nodes:nodes.map(node=>node?{
       element:node,text:node.textContent,href:node.getAttribute('href'),target:node.getAttribute('target'),rel:node.getAttribute('rel'),
-      backgroundImage:node.style.backgroundImage,src:node.tagName==='IMG'?node.getAttribute('src'):null,display:node.style.display,ariaLabel:node.getAttribute('aria-label')
+      backgroundImage:node.style.backgroundImage,src:node.tagName==='IMG'?node.getAttribute('src'):null,display:node.style.display,order:node.style.order,ariaLabel:node.getAttribute('aria-label')
     }:null)};
   }
   function restoreAdFallback(slot,id){
@@ -303,6 +303,7 @@
       node.style.backgroundImage=value.backgroundImage||'';
       if(node.tagName==='IMG'&&value.src)node.setAttribute('src',value.src);
       node.style.display=value.display||'';
+      node.style.order=value.order||'';
     });
     slot.querySelectorAll('img[data-nova-ad-image],video[data-nova-ad-video]').forEach(media=>{if(media.tagName==='VIDEO')media.pause();media.remove();});
     slot.querySelectorAll('.nova-ad-media-host').forEach(host=>{const savedHost=host.__novaAdMediaFallback;if(savedHost){if(savedHost.style===null)host.removeAttribute('style');else host.setAttribute('style',savedHost.style);if(savedHost.ariaHidden===null)host.removeAttribute('aria-hidden');else host.setAttribute('aria-hidden',savedHost.ariaHidden);delete host.dataset.novaManagedImage;if(!savedHost.hadClass)host.classList.remove('nova-ad-media-host');delete host.__novaAdMediaFallback;}});
@@ -471,8 +472,15 @@
         }else{
           titleNode=slot.querySelector('.nova-footer-ad-copy strong');descNode=slot.querySelector('.nova-footer-ad-copy small');linkNode=slot.querySelector('.nova-footer-ad-copy a');imageNode=slot.querySelector('.nova-footer-ad-image');
         }
-        if(titleNode)titleNode.textContent=boardDetails;
-        if(descNode)descNode.textContent='';
+        const isFooterSlot=['shop_footer','motors_footer','property_footer','wishlist_footer'].includes(id);
+        if(isFooterSlot){
+          if(titleNode){titleNode.textContent='';titleNode.style.display='none';}
+          if(descNode){descNode.textContent=boardDetails;descNode.style.display=boardDetails?'':'none';descNode.style.order='2';}
+          if(linkNode)linkNode.style.order='1';
+        }else{
+          if(titleNode)titleNode.textContent=boardDetails;
+          if(descNode)descNode.textContent='';
+        }
         if(linkNode){
           if(id!=='cart_banner'){
             linkNode.textContent=String(c.cta_text||'Explore offer →').slice(0,36);
