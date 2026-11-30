@@ -956,9 +956,24 @@ document.getElementById("signup").onclick = async () => {
       data=existing.data;u=data.user||data.session?.user;
     }else{
       u=data.user||data.session?.user;
+      if(!data.session){
+        // Supabase may return a non-error, session-less response for an existing
+        // email when email-enumeration protection is enabled. Try the supplied
+        // password against that existing identity before treating it as new.
+        const existing=await sb.auth.signInWithPassword({email,password});
+        if(!existing.error){data=existing.data;u=data.user||data.session?.user;}
+      }
     }
   }
   if(u && data.session){
+    const {error:metadataError,data:metadataData}=await sb.auth.updateUser({data:{
+      full_name,phone,seller_store_name:store_name,seller_primary_marketplace:primary_marketplace,
+      seller_safe_meeting_policy_version:"1.0",seller_safe_meeting_policy_accepted:true,
+      seller_safe_meeting_policy_accepted_at:sellerConsentAcceptedAt,
+      seller_terms_version:"29 November 2026",seller_terms_accepted:true,seller_terms_accepted_at:sellerConsentAcceptedAt
+    }});
+    if(metadataError)return msg("authMsg","Your account is signed in, but the seller application details could not be saved: "+metadataError.message,true);
+    u=metadataData.user||u;
     const {error:applicationError}=await sb.rpc("submit_seller_application",{p_store_name:store_name,p_phone:phone,p_marketplace:primary_marketplace});
     if(applicationError)return msg("authMsg","Your account is signed in, but the seller application could not be saved: "+applicationError.message,true);
     msg("authMsg","Seller application submitted for "+marketplaceLabels[primary_marketplace]+". Your existing account is retained. Await administrator approval.");
