@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="104" fill="#10284b"/><path d="M95 360V152h70l92 119V152h69v208h-68l-94-122v122z" fill="#fff"/><path d="M350 152h68v208h-68z" fill="#f5b900"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NOVAAI MARKET app icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#183d70"/><stop offset=".55" stop-color="#10284b"/><stop offset="1" stop-color="#071326"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset="1" stop-color="#e9a900"/></linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9d7ea"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M64 105Q256 8 448 105M64 407Q256 504 448 407" fill="none" stroke="#75a9e8" stroke-opacity=".18" stroke-width="3"/>
+  <path d="M116 352V160h65l150 133V160h65v192h-64L181 219v133z" fill="url(#silver)"/>
+  <path d="M110 385C198 423 315 408 397 339" fill="none" stroke="url(#gold)" stroke-width="17" stroke-linecap="round"/>
+  <path d="M351 321h51l-9 31h-53l-24-91h-24" fill="none" stroke="#f6bd35" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="354" cy="370" r="9" fill="#fff"/><circle cx="390" cy="370" r="9" fill="#fff"/>
+</svg>
