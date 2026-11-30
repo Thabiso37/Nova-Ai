@@ -15,6 +15,16 @@ function normalizePlace(value){return String(value==null?"":value).normalize("NF
 function open(){market=pageMarket();el("novaNearbyModal").classList.add("open");el("novaNearbyStatus").textContent="Choose a suburb to search. Results must match that suburb exactly; the search will not expand to nearby towns or other suburbs."}
 function which(c){c=String(c||"").toLowerCase();if(c==="auto"||c==="motors & vehicles")return "motors";if(c==="property for sale"||c==="property to rent")return "property";return "retail"}
 function photo(p){var u=p.image_url||"";if(!u&&Array.isArray(p.images)){for(var i=0;i<p.images.length;i++){if(typeof p.images[i]==="string"){u=p.images[i];break}if(p.images[i]&&p.images[i].url){u=p.images[i].url;break}}}try{var x=new URL(u);return x.protocol==="http:"||x.protocol==="https:"?x.href:""}catch(e){return ""}}
+async function fetchApprovedNearbyProducts(){
+ var pageSize=500,rows=[];
+ for(var from=0;;from+=pageSize){
+  var result=await client.from("Products").select("id,name,description,price,category,image_url,images,seller_name,seller_id,status").eq("status","approved").order("created_at",{ascending:false}).range(from,from+pageSize-1);
+  if(result.error)throw result.error;
+  var page=result.data||[];rows=rows.concat(page);
+  if(page.length<pageSize)break;
+ }
+ return {data:rows,error:null};
+}
 async function search(){
  var status=el("novaNearbyStatus"),box=el("novaNearbyResults"),q=normalizePlace(el("novaNearbyQuery").value),city=normalizePlace(el("novaNearbyCity").value),suburb=normalizePlace(el("novaNearbySuburb").value),province=normalizePlace(el("novaNearbyProvince").value),runId=++searchRunId,searchButton=el("novaNearbySearch");
  box.innerHTML="";
@@ -25,7 +35,7 @@ async function search(){
   var data;
   if(searchDataCache&&Date.now()-searchDataCacheAt<30000)data=searchDataCache;
   else{
-   if(!searchDataPromise){searchDataPromise=Promise.all([client.from("Products").select("id,name,description,price,category,image_url,images,seller_name,seller_id,status").eq("status","approved").order("created_at",{ascending:false}).limit(500),client.from("seller_public_locations").select("user_id,province,city,suburb,public_location_enabled,approval_status").eq("public_location_enabled",true).eq("approval_status","approved"),client.from("seller_stores").select("user_id,store_name,phone,whatsapp_phone,status").eq("status","approved")]).then(function(res){if(res[0].error)throw res[0].error;if(res[1].error)throw res[1].error;if(res[2].error)throw res[2].error;return res}).finally(function(){searchDataPromise=null})}
+   if(!searchDataPromise){searchDataPromise=Promise.all([fetchApprovedNearbyProducts(),client.from("seller_public_locations").select("user_id,province,city,suburb,public_location_enabled,approval_status").eq("public_location_enabled",true).eq("approval_status","approved"),client.from("seller_stores").select("user_id,store_name,whatsapp_phone,status").eq("status","approved")]).then(function(res){if(res[0].error)throw res[0].error;if(res[1].error)throw res[1].error;if(res[2].error)throw res[2].error;return res}).finally(function(){searchDataPromise=null})}
    data=await searchDataPromise;searchDataCache=data;searchDataCacheAt=Date.now();
   }
   if(runId!==searchRunId)return;
