@@ -611,20 +611,35 @@ function setListingMarket(market) {
 function marketDetailsFromForm() {
   if (listingMarket === "motors" && motorListingType === "parts") {
     const fields = [["Part category","partCategory"],["Condition","partCondition"],["Compatible make","partMake"],["Compatible model","partModel"],["Compatible year","partYear"],["Location","partLocation"]];
-    return "\n\nNOVAAI DETAILS\n" + [["Listing type","replacement part"], ...fields].filter(([label,id]) => id === "replacement part" || document.getElementById(id)?.value).map(([label,id]) => label + ": " + (id === "replacement part" ? id : document.getElementById(id).value.trim())).join("\n");
+    return "
+
+NOVAAI DETAILS
+" + [["Listing type","replacement part"], ...fields].filter(([label,id]) => id === "replacement part" || document.getElementById(id)?.value).map(([label,id]) => label + ": " + (id === "replacement part" ? id : document.getElementById(id).value.trim())).join("
+");
   }
   if (listingMarket === "motors") {
     const fields = [["Vehicle type","vehicleType"],["Year","vehicleYear"],["Mileage","vehicleMileage"],["Transmission","vehicleTransmission"],["Fuel","vehicleFuel"],["Location","vehicleLocation"]];
-    return "\n\nNOVAAI DETAILS\n" + fields.map(([label,id]) => label + ": " + (document.getElementById(id)?.value || "")).join("\n");
+    return "
+
+NOVAAI DETAILS
+" + fields.map(([label,id]) => label + ": " + (document.getElementById(id)?.value || "")).join("
+");
   }
   if (listingMarket === "property") {
     const fields = [["Property type","propertyType"],["Bedrooms","propertyBedrooms"],["Bathrooms","propertyBathrooms"],["Parking","propertyParking"],["Floor area m2","propertyFloorArea"],["Erf size m2","propertyErfSize"],["Location","propertyLocation"]];
-    return "\n\nNOVAAI DETAILS\n" + fields.filter(([label,id]) => document.getElementById(id)?.value).map(([label,id]) => label + ": " + document.getElementById(id).value).join("\n");
+    return "
+
+NOVAAI DETAILS
+" + fields.filter(([label,id]) => document.getElementById(id)?.value).map(([label,id]) => label + ": " + document.getElementById(id).value).join("
+");
   }
   return "";
 }
 function getBaseDescription(value) {
-  return String(value || "").split("\n\nNOVAAI DETAILS\n")[0];
+  return String(value || "").split("
+
+NOVAAI DETAILS
+")[0];
 }
 let user = null, storeData = null;
 let editingProductId = null;
@@ -986,7 +1001,18 @@ document.getElementById("signup").onclick = async () => {
   }
 };
 
-document.getElementById("applySellerFromBuyer").onclick = () => {\n  document.getElementById("signedIn").classList.add("hidden");\n  document.getElementById("signedOut").classList.remove("hidden");\n  document.getElementById("email").value = user?.email || "";\n  document.getElementById("email").readOnly = !!user?.email;\n  document.getElementById("password").value = "";\n  document.getElementById("password").required = false;\n  document.getElementById("password").placeholder = "Not needed while signed in";\n  document.getElementById("signup").click();\n  msg("authMsg", "Complete the seller application below. Your existing buyer account and email will be reused.");\n};\ndocument.getElementById("signout").onclick = () => sb.auth.signOut().then(()=>updateUser(null));
+document.getElementById("applySellerFromBuyer").onclick = () => {
+  document.getElementById("signedIn").classList.add("hidden");
+  document.getElementById("signedOut").classList.remove("hidden");
+  document.getElementById("email").value = user?.email || "";
+  document.getElementById("email").readOnly = !!user?.email;
+  document.getElementById("password").value = "";
+  document.getElementById("password").required = false;
+  document.getElementById("password").placeholder = "Not needed while signed in";
+  document.getElementById("signup").click();
+  msg("authMsg", "Complete the seller application below. Your existing buyer account and email will be reused.");
+};
+document.getElementById("signout").onclick = () => sb.auth.signOut().then(()=>updateUser(null));
 const initialMarket = new URLSearchParams(window.location.search).get("market");
 if (["retail","motors","property"].includes(initialMarket)) chooseMarketplace(initialMarket);
 
@@ -1256,7 +1282,8 @@ async function editProduct(id) {
   document.getElementById("productName").value = product.name || "";
   document.getElementById("description").value = getBaseDescription(product.description || "");
   const details = String(product.description || "");
-  const fillDetail = (id,label) => { const el=document.getElementById(id); if(!el)return; const line=details.split(/\r?\n/).find(row=>row.toLowerCase().startsWith(label.toLowerCase()+":")); if(line)el.value=line.slice(label.length+1).trim(); };
+  const fillDetail = (id,label) => { const el=document.getElementById(id); if(!el)return; const line=details.split(/\r?
+/).find(row=>row.toLowerCase().startsWith(label.toLowerCase()+":")); if(line)el.value=line.slice(label.length+1).trim(); };
   if (market === "motors") {
     const isParts = /^Listing type:\\s*(replacement part|accessory|car part|car accessory)$/im.test(details);
     setMotorListingType(isParts ? "parts" : "vehicle");
@@ -1535,7 +1562,11 @@ sb.auth.getSession().then(({data,error}) => {
           const subject = doc.getElementById("subject")?.value.trim() || "";
           const description = doc.getElementById("description")?.value.trim() || "";
           const mailSubject = "NOVAAI Seller Support: " + subject;
-          const body = "Support category: " + category + "\nSubject: " + subject + "\n\nProblem description:\n" + description;
+          const body = "Support category: " + category + "
+Subject: " + subject + "
+
+Problem description:
+" + description;
           window.location.href = "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent(mailSubject) + "&body=" + encodeURIComponent(body);
           const feedback = doc.createElement("p");
           feedback.className = "notice";
