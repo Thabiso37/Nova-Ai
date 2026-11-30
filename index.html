@@ -863,6 +863,7 @@ body:not(.product-view-active) .home-category-tile:hover .home-category-image{tr
   body:not(.product-view-active) .home-carousel { scroll-behavior: auto !important; }
 }
 </style>
+<script src="./novaai-product-rotation.js?v=1"></script>
 </head>
 <body>
 <div class="top">MADE FOR SOUTH AFRICA <span aria-hidden="true">·</span> SHOP SMART <span aria-hidden="true">·</span> SUPPORT INDEPENDENT SELLERS</div>
@@ -1007,7 +1008,7 @@ grid.querySelectorAll('[data-add-product]').forEach(button=>button.addEventListe
 }
 function renderHomeSections(items,storesBySeller){
  const groups=categoryGroups(items);
- grid.innerHTML=groups.map(group=>{const allApproved=group.id==='all-approved-products';const layoutClass=allApproved?'home-all-approved-grid':'home-carousel';return '<section class="home-category-section" data-home-category="'+escapeHTML(group.id)+'"><div class="section-kicker"><h2>'+escapeHTML(group.title)+'</h2><a href="'+group.href+'">View All <span aria-hidden="true">→</span></a></div>'+(group.items.length?'<div class="'+layoutClass+'" aria-label="'+escapeHTML(group.title)+' products">'+group.items.map(p=>renderCard(p,storesBySeller)).join('')+'</div>':'<div class="home-products-message">'+escapeHTML(group.empty)+'</div>')+'</section>';}).join('');
+ grid.innerHTML=groups.map(group=>{const allApproved=group.id==='all-approved-products';const layoutClass=allApproved?'home-all-approved-grid':'home-carousel';const rotation=window.NOVAAIProductRotation;const groupItems=rotation?rotation.rotate(group.items,'home:'+group.id,7):group.items;return '<section class="home-category-section" data-home-category="'+escapeHTML(group.id)+'"><div class="section-kicker"><h2>'+escapeHTML(group.title)+'</h2><a href="'+group.href+'">View All <span aria-hidden="true">→</span></a></div>'+(groupItems.length?'<div class="'+layoutClass+'" aria-label="'+escapeHTML(group.title)+' products">'+groupItems.map(p=>renderCard(p,storesBySeller)).join('')+'</div>':'<div class="home-products-message">'+escapeHTML(group.empty)+'</div>')+'</section>';}).join('');
  wireCards(items);
 }
 async function loadHomeProducts(){
