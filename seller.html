@@ -528,6 +528,9 @@ function chooseMarketplace(market) {
     document.getElementById("sellerAccountPanel").classList.remove("hidden");
     document.getElementById("portalStd").classList.remove("hidden");
     document.getElementById("authPanelTitle").textContent = "Seller Sign-In · " + marketplaceLabels[market];
+    // The 2080 portal moves the account panel into its own hidden shell.
+    // Open that shell on the Account view for signed-out marketplace entry.
+    if (window.NOVAAISeller2080?.navigate) window.NOVAAISeller2080.navigate("account");
     document.getElementById("sellerAccountPanel").scrollIntoView({behavior:"smooth",block:"start"});
   }
 }
