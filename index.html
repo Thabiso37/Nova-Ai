@@ -745,14 +745,13 @@ body:not(.product-view-active) .home-signin-link.is-signed-in:hover{
   border-color:#7ce2bd;
 }
 
-/* All Approved Products: seven listings per horizontally swipeable slide. */
+/* All Approved Products: seven cards stay in one horizontal row per swipeable slide. */
 .home-all-approved-slides{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#c7d2e2 transparent;padding:2px 2px 13px}
 .home-all-approved-slides::-webkit-scrollbar{height:5px}
 .home-all-approved-slides::-webkit-scrollbar-thumb{background:#c7d2e2;border-radius:8px}
-.home-all-approved-slide{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:stretch;scroll-snap-align:start;scroll-snap-stop:always}
-.home-all-approved-slide .home-product-card{flex:initial!important;width:100%!important;min-width:0!important}
-@media(max-width:1000px){.home-all-approved-slide{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:760px){.home-all-approved-slide{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.home-all-approved-slide{flex:0 0 max-content;min-width:0;display:flex;flex-flow:row nowrap;gap:12px;align-items:stretch;scroll-snap-align:start;scroll-snap-stop:always}
+.home-all-approved-slide .home-product-card{flex:0 0 clamp(145px,18vw,190px)!important;width:clamp(145px,18vw,190px)!important;min-width:0!important}
+@media(max-width:760px){.home-all-approved-slide{gap:10px}.home-all-approved-slide .home-product-card{flex-basis:clamp(145px,42vw,174px)!important;width:clamp(145px,42vw,174px)!important}}
 
 </style>
 <style id="nova-home-ad-first-paint">
