@@ -282,6 +282,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
     </div>
     <div id="signedIn" class="hidden">
       <p>Signed in as <strong id="userEmail"></strong></p>
+      <button class="btn" type="button" id="applySellerFromBuyer" style="width:100%;margin-top:10px;">Apply for a seller account</button>
       <div id="approvalBox" class="notice" style="background:#fffbeb;border-color:#fde68a;color:#92400e;">⏳ Status: Pending Admin Approval</div>
       <button class="btn outline" id="signout" style="margin-top:10px;">Sign Out</button>
       <div id="userMsg" class="msg"></div>
@@ -925,7 +926,9 @@ document.getElementById("signup").onclick = async () => {
   }
   let email = document.getElementById("email").value.trim().toLowerCase(), password = document.getElementById("password").value;
   let full_name = document.getElementById("sellerRealName").value.trim(), phone = document.getElementById("sellerPhone").value.trim(), store_name=document.getElementById("sellerApplicationStoreName").value.trim(), primary_marketplace=document.getElementById("applicationMarketplace").value;
-  if(!email || password.length<6 || !full_name || !store_name || !phone || !["retail","motors","property"].includes(primary_marketplace)) return msg("authMsg", "Complete all application fields and choose one primary marketplace.", true);
+  const activeUser = user;
+  const reusingSignedInAccount = !!(activeUser && activeUser.email?.toLowerCase() === email);
+  if(!email || (!reusingSignedInAccount && password.length<6) || !full_name || !store_name || !phone || !["retail","motors","property"].includes(primary_marketplace)) return msg("authMsg", "Complete all application fields, use your account password if signing in, and choose one primary marketplace.", true);
   const safePolicyAccepted = document.getElementById("sellerSafePolicyAccepted").checked;
   if(!safePolicyAccepted) return msg("authMsg", "Please read and accept the Safe Meeting, Viewing, Collection & Exchange Policy before submitting your seller application.", true);
   const termsAccepted = document.getElementById("sellerTermsAccepted").checked;
@@ -936,24 +939,39 @@ document.getElementById("signup").onclick = async () => {
   // Preserve the selected marketplace so Property applicants return to the Property portal.
   const emailRedirectTo = new URL("seller.html", "https://thabiso37.github.io/Nova-Ai/");
   emailRedirectTo.searchParams.set("market", primary_marketplace);
-  let {data, error} = await sb.auth.signUp({email, password, options:{
-    emailRedirectTo: emailRedirectTo.toString(),
-    data:{full_name, phone, seller_store_name:store_name, seller_primary_marketplace:primary_marketplace, seller_safe_meeting_policy_version:"1.0", seller_safe_meeting_policy_accepted:true, seller_safe_meeting_policy_accepted_at:sellerConsentAcceptedAt, seller_terms_version:"29 November 2026", seller_terms_accepted:true, seller_terms_accepted_at:sellerConsentAcceptedAt}
-  }});
-  if(error) return msg("authMsg", error.message, true);
-  const u = data.user || data.session?.user;
+  let data=null, error=null, u=null;
+  if(reusingSignedInAccount){
+    u=activeUser;
+    data={session:true,user:u};
+  }else{
+    ({data,error}=await sb.auth.signUp({email,password,options:{
+      emailRedirectTo: emailRedirectTo.toString(),
+      data:{full_name, phone, seller_store_name:store_name, seller_primary_marketplace:primary_marketplace, seller_safe_meeting_policy_version:"1.0", seller_safe_meeting_policy_accepted:true, seller_safe_meeting_policy_accepted_at:sellerConsentAcceptedAt, seller_terms_version:"29 November 2026", seller_terms_accepted:true, seller_terms_accepted_at:sellerConsentAcceptedAt}
+    }}));
+    if(error){
+      // A buyer may already own this email. Authenticate that same account instead of
+      // attempting to create a duplicate Supabase Auth identity.
+      const existing=await sb.auth.signInWithPassword({email,password});
+      if(existing.error)return msg("authMsg", "Could not create or sign in to this account: "+existing.error.message, true);
+      data=existing.data;u=data.user||data.session?.user;
+    }else{
+      u=data.user||data.session?.user;
+    }
+  }
   if(u && data.session){
     const {error:applicationError}=await sb.rpc("submit_seller_application",{p_store_name:store_name,p_phone:phone,p_marketplace:primary_marketplace});
-    if(applicationError)return msg("authMsg","Your Auth account was created, but the seller application could not be saved: "+applicationError.message,true);
-
-    msg("authMsg","Seller application submitted for "+marketplaceLabels[primary_marketplace]+". Await administrator approval.");
+    if(applicationError)return msg("authMsg","Your account is signed in, but the seller application could not be saved: "+applicationError.message,true);
+    msg("authMsg","Seller application submitted for "+marketplaceLabels[primary_marketplace]+". Your existing account is retained. Await administrator approval.");
+    document.getElementById("email").readOnly=false;
+    document.getElementById("password").required=true;
+    document.getElementById("password").placeholder="";
     await updateUser(u);
   } else {
-    msg("authMsg","Confirm your email, then sign in. Your selected "+marketplaceLabels[primary_marketplace]+" application details will be submitted when you sign in.");
+    msg("authMsg","Confirm your email, then sign in with this same email. Your seller application details will be submitted after confirmation and sign-in.");
   }
 };
 
-document.getElementById("signout").onclick = () => sb.auth.signOut().then(()=>updateUser(null));
+document.getElementById("applySellerFromBuyer").onclick = () => {\n  document.getElementById("signedIn").classList.add("hidden");\n  document.getElementById("signedOut").classList.remove("hidden");\n  document.getElementById("email").value = user?.email || "";\n  document.getElementById("email").readOnly = !!user?.email;\n  document.getElementById("password").value = "";\n  document.getElementById("password").required = false;\n  document.getElementById("password").placeholder = "Not needed while signed in";\n  document.getElementById("signup").click();\n  msg("authMsg", "Complete the seller application below. Your existing buyer account and email will be reused.");\n};\ndocument.getElementById("signout").onclick = () => sb.auth.signOut().then(()=>updateUser(null));
 const initialMarket = new URLSearchParams(window.location.search).get("market");
 if (["retail","motors","property"].includes(initialMarket)) chooseMarketplace(initialMarket);
 
