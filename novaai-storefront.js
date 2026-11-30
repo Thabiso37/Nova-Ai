@@ -73,10 +73,7 @@ async function loadStorePage(){
  root.setAttribute("aria-busy","true");
  if(!hadContent)root.innerHTML='<div class="nova-store-loading" role="status">Loading approved store…</div>';
  try{
-  let result=await sb.from("seller_stores").select("user_id,store_name,store_slug,status,store_banner_url,store_logo_url,store_background_color").eq("store_slug",slug).eq("status","approved").maybeSingle();
-  if(result.error&&/column .* does not exist|schema cache/i.test(result.error.message||"")){
-   result=await sb.from("seller_stores").select("user_id,store_name,store_slug,status,store_banner_url,store_background_color").eq("store_slug",slug).eq("status","approved").maybeSingle();
-  }
+  const result=await sb.from("seller_stores").select("user_id,store_name,store_slug,status,store_banner_url,store_background_color").eq("store_slug",slug).eq("status","approved").maybeSingle();
   if(result.error)throw result.error;
   const store=result.data;if(!store){root.textContent="This approved store is unavailable.";return;}
   const storeBackground=/^#[0-9a-f]{6}$/i.test(store.store_background_color||"")?store.store_background_color:"#ffffff";
@@ -113,7 +110,6 @@ async function loadStorePage(){
   const banner=document.createElement("div");banner.className="nova-store-banner";
   if(store.store_banner_url){const image=document.createElement("img");image.src=store.store_banner_url;image.alt=store.store_name+" banner";image.loading="eager";image.decoding="async";banner.append(image);}
   const identity=document.createElement("section");identity.className="nova-store-identity";
-  if(store.store_logo_url){const logo=document.createElement("img");logo.className="nova-store-logo";logo.src=store.store_logo_url;logo.alt=store.store_name+" logo";logo.loading="eager";logo.decoding="async";identity.append(logo);}
   const info=document.createElement("div");const title=document.createElement("h1");title.textContent=store.store_name;info.append(title);
   const contact=document.createElement("p");contact.className="nova-store-contact";contact.hidden=true;
   info.append(contact);

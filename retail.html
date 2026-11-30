@@ -1697,8 +1697,7 @@ function toast(s){let t=document.getElementById("toast");t.textContent=s;t.class
 async function loadShared() {
 try {
 
-    let productQuery=await sb.from("Products").select("id,name,description,price,category,image_url,images,seller_name,seller_id,status,product_video_url").eq("status","approved").order("created_at",{ascending:false});
-    if(productQuery.error&&/product_video_url|column .* does not exist|schema cache/i.test(productQuery.error.message||""))productQuery=await sb.from("Products").select("id,name,description,price,category,image_url,images,seller_name,seller_id,status").eq("status","approved").order("created_at",{ascending:false});
+    const productQuery=await sb.from("Products").select("id,name,description,price,category,image_url,images,seller_name,seller_id,status").eq("status","approved").order("created_at",{ascending:false});
     const [productResult, storeResult] = await Promise.all([
       Promise.resolve(productQuery),
       sb.from("seller_stores")

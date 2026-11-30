@@ -11,6 +11,7 @@ const allowedBoards = new Set([
   "shop_footer",
   "motors_footer",
   "property_footer",
+  "wishlist_footer",
 ]);
 
 const corsHeaders = {
