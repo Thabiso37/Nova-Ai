@@ -1,8 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="theme-color" content="#f3f6fb">
-<style>html{background:#f3f6fb;color-scheme:light}body{min-height:100vh;background:#f3f6fb;color:#17263d;margin:0}html,body{overscroll-behavior-y:none}</style>
+<meta name="theme-color" content="#0b192c">
+<style>
+html,body{background-color:#f5f7fb;margin:0;min-height:100%;color-scheme:light}
+body{min-height:100vh;color:#17263d}
+html,body{overscroll-behavior-y:none}
+#novaaiSellerEntrySplash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:linear-gradient(145deg,#071a38,#0b3970);color:#fff;font-family:Arial,sans-serif;opacity:1;visibility:visible;transition:opacity .15s ease,visibility .15s ease}
+#novaaiSellerEntrySplash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#novaaiSellerEntrySplash .seller-entry-card{text-align:center;padding:24px}
+#novaaiSellerEntrySplash .seller-entry-brand{font-size:27px;font-weight:900;letter-spacing:.5px}
+#novaaiSellerEntrySplash .seller-entry-brand span{color:#ffd21f}
+#novaaiSellerEntrySplash p{margin:12px 0 0;color:#d5eaff;font-size:13px}
+#novaaiSellerEntrySplash .seller-entry-spinner{width:25px;height:25px;margin:20px auto 0;border:3px solid #ffffff55;border-top-color:#ffd21f;border-radius:50%;animation:novaaiSellerEntrySpin .75s linear infinite}
+@keyframes novaaiSellerEntrySpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#novaaiSellerEntrySplash{transition:none}#novaaiSellerEntrySplash .seller-entry-spinner{animation:none}}
+</style>
 <script src="./novaai-store-branding.js?v=7" defer></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOVAAI | Seller Portals</title>
@@ -178,6 +191,27 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 <link rel="stylesheet" href="seller-portal-2080.css?v=4">
 <style>#retailVideoField[hidden]{display:none!important}.seller-video-help{display:block;margin-top:6px;color:#667085;font-size:11px;line-height:1.5}.seller-video-preview{display:block;width:min(100%,280px);aspect-ratio:1/1;object-fit:contain;margin-top:10px;border-radius:12px;background:#10284b}.seller-video-preview[hidden]{display:none!important}.seller-video-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}#retailVideoProgress{width:min(100%,220px);height:9px;accent-color:#174ea6}#retailVideoStatus{font-size:12px;color:#475467}</style></head>
 <body>
+<div id="novaaiSellerEntrySplash" role="status" aria-live="polite">
+  <div class="seller-entry-card">
+    <div class="seller-entry-brand">NOVA<span>AI</span></div>
+    <div class="seller-entry-spinner" aria-hidden="true"></div>
+    <p>Opening Seller Portal…</p>
+  </div>
+</div>
+<script>
+(function(){
+  var finished=false;
+  window.hideNOVAAISellerEntrySplash=function(){
+    if(finished)return;
+    finished=true;
+    var splash=document.getElementById("novaaiSellerEntrySplash");
+    if(!splash)return;
+    splash.classList.add("is-leaving");
+    window.setTimeout(function(){splash.remove();},180);
+  };
+  window.setTimeout(window.hideNOVAAISellerEntrySplash,8000);
+})();
+</script>
 <div class="top">🛡️ NOVA AI TRUST SHIELD · SECURE MARKETPLACE PORTAL</div>
 <header><div class="head"><a class="logo" href="index.html">NOVA<span>AI</span></a><a class="btn outline" href="index.html">← Marketplace</a></div></header>
 
@@ -699,6 +733,7 @@ function updateUser(u) {
       updateUserPromise = null;
       updateUserPromiseKey = undefined;
     }
+    window.hideNOVAAISellerEntrySplash?.();
   });
   updateUserPromise = trackedPromise;
   updateUserPromiseKey = key;
@@ -1393,6 +1428,7 @@ sb.auth.getSession().then(({data,error}) => {
   if (error) {
     console.error("NOVAAI seller session restore failed:", error);
     msg("authMsg", "Your saved sign-in could not be checked just now. Your seller data has not been changed; please retry.", true);
+    window.hideNOVAAISellerEntrySplash?.();
     return;
   }
   const observedAuthVersion = sellerAuthEventVersion;
@@ -1402,6 +1438,7 @@ sb.auth.getSession().then(({data,error}) => {
 }).catch(error => {
   console.error("NOVAAI seller session check failed:", error);
   msg("authMsg", "Your saved sign-in could not be checked just now. Your seller data has not been changed; please retry.", true);
+  window.hideNOVAAISellerEntrySplash?.();
 });
 
 
