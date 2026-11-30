@@ -970,7 +970,13 @@ function categoryGroups(items){
  const properties=items.filter(isPropertyProduct);
  const retail=items.filter(p=>!isPropertyProduct(p)&&!['Auto','Motors & Vehicles'].includes(String(p.category||'')));
  const motors=items.filter(p=>['Auto','Motors & Vehicles'].includes(String(p.category||'')));
- const isPartListing=p=>['replacement part','accessory','car part','car accessory'].includes(listingType(p));
+ const partWords=/phone mount|seat cover|floor mat|wiper|headlight|tail light|brake pad|spark plug|air filter|oil filter|accessor(y|ies)|spare part|replacement part|engine part|car part|tyre|tire|battery|mirror|radio|stereo|roof rack|bumper|exhaust|alternator|radiator|clutch/i;
+ const isPartListing=p=>{
+  const type=listingType(p);
+  if(['replacement part','accessory','car part','car accessory'].includes(type))return true;
+  if(type)return false;
+  return partWords.test(String(p.name||'')+' '+String(p.description||''));
+ };
  const parts=motors.filter(isPartListing);
  const cars=motors.filter(p=>!isPartListing(p));
  return [
