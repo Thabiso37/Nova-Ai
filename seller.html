@@ -455,8 +455,10 @@ window.requestMarketplaceAccess=requestMarketplaceAccess;
 function renderMarketplaceChoices(){
   document.querySelectorAll(".market-choice[data-marketplace]").forEach(card=>{
     const market=card.dataset.marketplace;
-    card.classList.toggle("hidden",!!user && (!storeData || storeData.primary_marketplace!==market));
-    card.classList.toggle("selected",!user && selectedMarket===market);
+    // Buyers and signed-in users without a seller store must be able to choose
+    // their first seller marketplace. Restrict choices only after a store exists.
+    card.classList.toggle("hidden",!!user && !!storeData && storeData.primary_marketplace!==market);
+    card.classList.toggle("selected",selectedMarket===market);
   });
 }
 const marketplaceLabels = {retail:"Retail Seller",motors:"Motors Seller",property:"Property Seller"};
