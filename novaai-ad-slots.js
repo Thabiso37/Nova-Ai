@@ -448,7 +448,8 @@
         const priceText=Number.isFinite(numericPrice)?new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(numericPrice):'';
         const boardDetails=[locationText,priceText].filter(Boolean).join(' · ');
         const isOutsideAdvertiser=String(c.campaign_id||'').trim().toUpperCase().startsWith('NOVA-PF-');
-        const outsideFooterText=priceText||String(c.description||'').trim().slice(0,180);
+        const outsideAdvertiserText=priceText||String(c.description||'').trim().slice(0,180);
+        const displayDetails=isOutsideAdvertiser?outsideAdvertiserText:boardDetails;
         const href=safeHttpsUrl(c.destination_url);
         const imageUrl=safeHttpsUrl(c.creative_url);
         let titleNode=null,descNode=null,linkNode=null,imageNode=null;
@@ -476,12 +477,11 @@
         }
         const isFooterSlot=['shop_footer','motors_footer','property_footer','wishlist_footer'].includes(id);
         if(isFooterSlot){
-          const footerDetails=isOutsideAdvertiser?outsideFooterText:boardDetails;
           if(titleNode){titleNode.textContent='';titleNode.style.display='none';}
-          if(descNode){descNode.textContent=footerDetails;descNode.style.display=footerDetails?'':'none';descNode.style.order='2';}
+          if(descNode){descNode.textContent=displayDetails;descNode.style.display=displayDetails?'':'none';descNode.style.order='2';}
           if(linkNode)linkNode.style.order='1';
         }else{
-          if(titleNode)titleNode.textContent=boardDetails;
+          if(titleNode)titleNode.textContent=displayDetails;
           if(descNode)descNode.textContent='';
         }
         if(linkNode){
