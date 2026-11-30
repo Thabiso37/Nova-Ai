@@ -627,35 +627,20 @@ function setListingMarket(market) {
 function marketDetailsFromForm() {
   if (listingMarket === "motors" && motorListingType === "parts") {
     const fields = [["Part category","partCategory"],["Condition","partCondition"],["Compatible make","partMake"],["Compatible model","partModel"],["Compatible year","partYear"],["Location","partLocation"]];
-    return "
-
-NOVAAI DETAILS
-" + [["Listing type","replacement part"], ...fields].filter(([label,id]) => id === "replacement part" || document.getElementById(id)?.value).map(([label,id]) => label + ": " + (id === "replacement part" ? id : document.getElementById(id).value.trim())).join("
-");
+    return "\n\nNOVAAI DETAILS\n" + [["Listing type","replacement part"], ...fields].filter(([label,id]) => id === "replacement part" || document.getElementById(id)?.value).map(([label,id]) => label + ": " + (id === "replacement part" ? id : document.getElementById(id).value.trim())).join("\n");
   }
   if (listingMarket === "motors") {
     const fields = [["Vehicle type","vehicleType"],["Year","vehicleYear"],["Mileage","vehicleMileage"],["Transmission","vehicleTransmission"],["Fuel","vehicleFuel"],["Location","vehicleLocation"]];
-    return "
-
-NOVAAI DETAILS
-" + fields.map(([label,id]) => label + ": " + (document.getElementById(id)?.value || "")).join("
-");
+    return "\n\nNOVAAI DETAILS\n" + fields.map(([label,id]) => label + ": " + (document.getElementById(id)?.value || "")).join("\n");
   }
   if (listingMarket === "property") {
     const fields = [["Property type","propertyType"],["Bedrooms","propertyBedrooms"],["Bathrooms","propertyBathrooms"],["Parking","propertyParking"],["Floor area m2","propertyFloorArea"],["Erf size m2","propertyErfSize"],["Location","propertyLocation"]];
-    return "
-
-NOVAAI DETAILS
-" + fields.filter(([label,id]) => document.getElementById(id)?.value).map(([label,id]) => label + ": " + document.getElementById(id).value).join("
-");
+    return "\n\nNOVAAI DETAILS\n" + fields.filter(([label,id]) => document.getElementById(id)?.value).map(([label,id]) => label + ": " + document.getElementById(id).value).join("\n");
   }
   return "";
 }
 function getBaseDescription(value) {
-  return String(value || "").split("
-
-NOVAAI DETAILS
-")[0];
+  return String(value || "").split("\n\nNOVAAI DETAILS\n")[0];
 }
 let user = null, storeData = null;
 let editingProductId = null;
@@ -1299,8 +1284,7 @@ async function editProduct(id) {
   document.getElementById("productName").value = product.name || "";
   document.getElementById("description").value = getBaseDescription(product.description || "");
   const details = String(product.description || "");
-  const fillDetail = (id,label) => { const el=document.getElementById(id); if(!el)return; const line=details.split(/\r?
-/).find(row=>row.toLowerCase().startsWith(label.toLowerCase()+":")); if(line)el.value=line.slice(label.length+1).trim(); };
+  const fillDetail = (id,label) => { const el=document.getElementById(id); if(!el)return; const line=details.split(/\r?\n/).find(row=>row.toLowerCase().startsWith(label.toLowerCase()+":")); if(line)el.value=line.slice(label.length+1).trim(); };
   if (market === "motors") {
     const isParts = /^Listing type:\\s*(replacement part|accessory|car part|car accessory)$/im.test(details);
     setMotorListingType(isParts ? "parts" : "vehicle");
@@ -1579,11 +1563,7 @@ sb.auth.getSession().then(({data,error}) => {
           const subject = doc.getElementById("subject")?.value.trim() || "";
           const description = doc.getElementById("description")?.value.trim() || "";
           const mailSubject = "NOVAAI Seller Support: " + subject;
-          const body = "Support category: " + category + "
-Subject: " + subject + "
-
-Problem description:
-" + description;
+          const body = "Support category: " + category + "\nSubject: " + subject + "\n\nProblem description:\n" + description;
           window.location.href = "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent(mailSubject) + "&body=" + encodeURIComponent(body);
           const feedback = doc.createElement("p");
           feedback.className = "notice";
