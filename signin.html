@@ -17,12 +17,13 @@ label{display:block;margin:15px 0 7px;font-size:12px;font-weight:800}input{width
 <main class="card">
 <a href="./index.html" class="brand" aria-label="NOVAAI MARKET home">NOVA<span>AI</span> MARKET</a>
 <h1 id="title">Sign in to NOVAAI</h1>
-<p class="intro" id="intro">Use your existing NOVAAI account. This is the public account sign-in page; it does not open the Retail or Seller Portal.</p>
+<p class="intro" id="intro">Sign in or create your free buyer account to browse NOVAAI MARKET. Seller applications are handled separately in the Seller Portal using this same email and account.</p>
 <form id="authForm">
 <div id="normalFields">
 <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
 <button id="submitButton" type="submit">Sign in</button>
+<button id="createAccount" type="button" style="margin-top:8px;background:#24466f">Create buyer account</button>
 </div>
 <div id="recoveryFields" hidden>
 <label for="newPassword">New password</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password">
@@ -40,11 +41,11 @@ label{display:block;margin:15px 0 7px;font-size:12px;font-weight:800}input{width
  const client=window.supabase.createClient("https://nxplffvklkopwfjaqexo.supabase.co","sb_publishable_dsWU7vWNRN2Nzi5D8JzH3g_W9vNsafQ");
  const form=document.getElementById("authForm"),email=document.getElementById("email"),password=document.getElementById("password"),message=document.getElementById("message");
  const normalFields=document.getElementById("normalFields"),recoveryFields=document.getElementById("recoveryFields"),links=document.getElementById("authLinks");
- const params=new URLSearchParams(location.search);
+ const params=new URLSearchParams(location.search);let registrationMode=false;
  function say(text,type=""){message.textContent=text;message.className="message "+type;}
  function showRecovery(){normalFields.hidden=true;links.hidden=true;recoveryFields.hidden=false;document.getElementById("title").textContent="Set a new password";document.getElementById("intro").textContent="Choose a new password for your NOVAAI account.";document.getElementById("newPassword").required=true;}
  if(params.get("password_recovery")==="1"||location.hash.includes("type=recovery"))showRecovery();
- form.addEventListener("submit",async e=>{
+ document.getElementById("createAccount").addEventListener("click",async()=>{\n   if(!registrationMode){registrationMode=true;document.getElementById("title").textContent="Create your buyer account";document.getElementById("intro").textContent="Create one NOVAAI account for buying and browsing. You can later apply for a seller account in the separate Seller Portal using this same email.";document.getElementById("submitButton").textContent="Create buyer account";document.getElementById("createAccount").textContent="Back to sign in";password.autocomplete="new-password";say("");return;}\n   registrationMode=false;document.getElementById("title").textContent="Sign in to NOVAAI";document.getElementById("intro").textContent="Sign in to your public buyer account. Seller applications are separate and use this same account.";document.getElementById("submitButton").textContent="Sign in";document.getElementById("createAccount").textContent="Create buyer account";password.autocomplete="current-password";say("");\n });\n form.addEventListener("submit",async e=>{
    e.preventDefault();say("");const button=document.getElementById("submitButton");button.disabled=true;
    try{const {data,error}=await client.auth.signInWithPassword({email:email.value.trim().toLowerCase(),password:password.value});if(error)throw error;
      say("Signed in successfully. Returning you to the public marketplace…","success");setTimeout(()=>location.assign("./index.html"),700);
