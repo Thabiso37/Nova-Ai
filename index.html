@@ -970,9 +970,9 @@ function categoryGroups(items){
  const properties=items.filter(isPropertyProduct);
  const retail=items.filter(p=>!isPropertyProduct(p)&&!['Auto','Motors & Vehicles'].includes(String(p.category||'')));
  const motors=items.filter(p=>['Auto','Motors & Vehicles'].includes(String(p.category||'')));
- const partWords=/phone mount|seat cover|floor mat|wiper|headlight|tail light|brake pad|spark plug|air filter|oil filter|accessor(y|ies)|spare part|replacement part|engine part|car part|tyre|tire|battery|mirror|radio|stereo|roof rack|bumper|exhaust|alternator|radiator|clutch/i;
- const parts=motors.filter(p=>partWords.test(String(p.name||'')+' '+String(p.description||'')));
- const cars=motors.filter(p=>!partWords.test(String(p.name||'')+' '+String(p.description||'')));
+ const isPartListing=p=>['replacement part','accessory','car part','car accessory'].includes(listingType(p));
+ const parts=motors.filter(isPartListing);
+ const cars=motors.filter(p=>!isPartListing(p));
  return [
   {id:'premium-properties',title:'Premium Properties',items:properties,href:'./seller-motors-houses.html?market=property',empty:'No approved properties are available right now.'},
   {id:'featured-products',title:'Featured Products',items:retail,href:'./retail.html',empty:'No approved Retail products are available right now.'},
