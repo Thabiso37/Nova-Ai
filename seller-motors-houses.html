@@ -606,6 +606,7 @@ html.nova-property-ad-pending #propertyAdSlot * {
   visibility:hidden !important;
 }
 </style>
+<script src="./novaai-product-rotation.js?v=1"></script>
 </head>
 <body>
 
@@ -799,7 +800,7 @@ async function loadListings(marketType, searchQuery = '') {
   }
 
   document.getElementById('statCount').textContent = filtered.length;
-  if(marketType==='property'){grid.dataset.listingMarket = marketType;propertyListings=filtered;applyPropertyFilters();return;}
+  if(marketType==='property'){grid.dataset.listingMarket = marketType;propertyListings=window.NOVAAIProductRotation?window.NOVAAIProductRotation.rotate(filtered,'property',7):filtered;applyPropertyFilters();return;}
 
   if (filtered.length === 0) {
     grid.dataset.listingMarket = marketType;
@@ -809,7 +810,12 @@ async function loadListings(marketType, searchQuery = '') {
 
   if (marketType === 'motors') {
     grid.dataset.listingMarket = marketType;
-    renderMotorsParts(filtered);
+    const isPartForRotation=item=>/^Listing type:\\s*(replacement part|accessory|car part|car accessory)$/im.test(String(item.description||""));
+    const rotation=window.NOVAAIProductRotation;
+    const partRows=filtered.filter(isPartForRotation);
+    const vehicleRows=filtered.filter(item=>!isPartForRotation(item));
+    const rotatedRows=rotation?[...rotation.rotate(partRows,"motors:parts",7),...rotation.rotate(vehicleRows,"motors:vehicles",7)]:filtered;
+    renderMotorsParts(rotatedRows);
     const requestedId=new URLSearchParams(window.location.search).get('product');
     if(requestedId){const card=Array.from(grid.querySelectorAll('[data-product-id]')).find(node=>node.dataset.productId===requestedId);if(card){const details=card.querySelector('details');if(details)details.open=true;card.scrollIntoView({behavior:'smooth',block:'center'});}}
     return;
