@@ -1,4 +1,4 @@
-const CACHE_NAME = "novaai-market-app-v3";
+const CACHE_NAME = "novaai-market-app-v4";
 const SHELL = [
   "./",
   "./index.html",
@@ -9,7 +9,8 @@ const SHELL = [
   "./manifest-admin.webmanifest",
   "./admin.html",
   "./icon-admin.svg",
-  "./novaai-icon.svg"
+  "./novaai-icon.svg",
+  "./novaai-icon-192.png"
 ];
 
 self.addEventListener("install", event => {
