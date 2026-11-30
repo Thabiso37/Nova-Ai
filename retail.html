@@ -955,6 +955,18 @@ html.nova-ads-pending [data-nova-ad-slot] * {
 @media(max-width:560px){.shop-categories{padding:0 12px;margin-top:2px}.shop-category-tiles{gap:9px}.shop-category-tile{min-height:clamp(73px,19.6vw,99px);border-radius:9px}.shop-category-name{padding:6px;font-size:10px}.shop-category-count{top:6px;right:6px;bottom:auto;font-size:8px;padding:2px 5px}}
 </style>
 </style><script src="./novaai-product-rotation.js?v=1"></script>
+
+<style id="nova-retail-eleven-slide-layout">
+/* Retail mirrors Home's horizontal slide interaction, with eleven approved cards per slide. */
+#products{display:block!important;min-width:0!important}
+#products .retail-approved-slides{display:flex;gap:14px;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#c7d2e2 transparent;-webkit-overflow-scrolling:touch;padding:2px 2px 13px}
+#products .retail-approved-slides::-webkit-scrollbar{height:5px}
+#products .retail-approved-slides::-webkit-scrollbar-thumb{background:#c7d2e2;border-radius:8px}
+#products .retail-approved-slide{flex:0 0 max-content;min-width:0;display:flex;flex-flow:row nowrap;gap:12px;align-items:stretch;scroll-snap-align:start;scroll-snap-stop:always}
+#products .retail-approved-slide>.product{flex:0 0 clamp(145px,18vw,190px)!important;width:clamp(145px,18vw,190px)!important;min-width:0!important}
+@media(max-width:760px){#products .retail-approved-slide{gap:10px}#products .retail-approved-slide>.product{flex-basis:clamp(145px,42vw,174px)!important;width:clamp(145px,42vw,174px)!important}}
+@media(prefers-reduced-motion:reduce){#products .retail-approved-slides{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 
@@ -1329,18 +1341,17 @@ function render(){
   });
 
   initCategories();
-  document.getElementById("products").innerHTML=list.length?list.map(p=>{
-    const imgList = Array.isArray(p.images) && p.images.length ? p.images : (p.image_url ? [p.image_url] : []);
-    const firstImg = safeImg(imgList[0]);
+  const cardMarkup=p=>{
+    const imgList=Array.isArray(p.images)&&p.images.length?p.images:(p.image_url?[p.image_url]:[]);
+    const firstImg=safeImg(imgList[0]);
     return `<article class="product product-open-card" data-store-owner-id="${esc(p.sellerId)}" data-open-product="${esc(p.id)}" tabindex="0" aria-label="Open ${esc(p.name)} details">
 <div class="prodimg" style="position:relative">
   <button type="button" class="wishlist-btn" data-wishlist="${esc(p.id)}" aria-label="Add to wishlist" style="position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border:1px solid #e1e6ee;border-radius:50%;background:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.1)">♡</button>
-  ${firstImg?`<img loading="lazy" src="${esc(firstImg)}" alt="${esc(p.name)}" onerror="this.style.display='none'">`:""}
+  ${firstImg?`<img loading="lazy" decoding="async" src="${esc(firstImg)}" alt="${esc(p.name)}" onerror="this.style.display='none'">`:""}
 </div>
 <div class="prodbody">
   <small style="color:#6654f5;font-weight:800">${esc(p.category)}</small>
   <div class="nova-product-title-row"><h3>${esc(p.name)}</h3></div>
-  
   <div class="price">${cash(p.price)}</div>
   <div class="actions">
     ${retailShareButton(p)}
@@ -1348,7 +1359,17 @@ function render(){
   </div>
 </div>
 </article>`;
-  }).join(""):'<div class="panel">No products found. Try another search or category.</div>';
+  };
+  if(!list.length){
+    document.getElementById("products").innerHTML='<div class="panel">No products found. Try another search or category.</div>';
+  }else{
+    const slides=[];
+    for(let i=0;i<list.length;i+=11){
+      const slideItems=list.slice(i,i+11);
+      slides.push('<div class="retail-approved-slide" role="group" aria-label="Slide '+(slides.length+1)+' of '+Math.ceil(list.length/11)+'">'+slideItems.map(cardMarkup).join("")+'</div>');
+    }
+    document.getElementById("products").innerHTML='<div class="retail-approved-slides" aria-label="Retail approved product slides">'+slides.join("")+'</div>';
+  }
   bindProductEvents();
 }
 
