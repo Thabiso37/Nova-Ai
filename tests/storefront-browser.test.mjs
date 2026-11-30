@@ -26,7 +26,7 @@ const server=createServer((req,res)=>{
  }
  if(requestUrl.pathname!=="/store-page.html"){res.writeHead(404);res.end("Not found");return;}
  const userId=requestUrl.searchParams.get("test_user")||"customer-1";
- const options={delayProducts:Number(requestUrl.searchParams.get("delay_products")||0),delayLocation:Number(requestUrl.searchParams.get("delay_location")||0),missingLogo:requestUrl.searchParams.get("missing_logo")==="1",failProducts:requestUrl.searchParams.get("fail_products")==="1"};
+ const options={delayProducts:Number(requestUrl.searchParams.get("delay_products")||0),delayLocation:Number(requestUrl.searchParams.get("delay_location")||0),missingLogo:requestUrl.searchParams.get("missing_logo")==="1",failProducts:requestUrl.searchParams.get("fail_products")==="1",backgroundColor:requestUrl.searchParams.get("background")||"#ffffff"};
  let html=fs.readFileSync(path.resolve("store-page.html"),"utf8");
  const storefrontSource=fs.readFileSync(path.resolve("novaai-storefront.js"),"utf8");
  html=html.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>','<script>'+mockScript(userId,options)+'</script>');
@@ -45,7 +45,7 @@ function mockScript(userId="customer-1",options={}){
  return "(() => {" +
   "const userId="+JSON.stringify(userId)+";" +
   "window.__testControl="+JSON.stringify(options)+";const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));" +
-  "const store={id:'store-1',user_id:'seller-1',store_name:'Raider Retail',store_slug:'raider-retail',phone:'012 555 0101',status:'approved',store_logo_url:null,store_banner_url:'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='};" +
+  "const store={id:'store-1',user_id:'seller-1',store_name:'Raider Retail',store_slug:'raider-retail',phone:'012 555 0101',status:'approved',store_logo_url:null,store_banner_url:'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',store_background_color:options.backgroundColor};" +
   "const likes=new Set(['customer-existing']),follows=new Set(['customer-existing','customer-two']);" +
   "const data="+JSON.stringify(products)+";" +
   "const result=(table,filters)=>table==='seller_stores'?[store]:table==='Products'?data.filter(p=>Object.entries(filters).every(([k,v])=>p[k]===v)):[];" +
@@ -59,13 +59,13 @@ function mockScript(userId="customer-1",options={}){
   "then(resolve,reject){if(this.action==='delete')(table==='seller_store_likes'?likes:follows).delete(userId);return Promise.resolve({data:null,error:null}).then(resolve,reject)}};return q;}};" +
   "window.supabase={createClient:()=>window.__client};})();";
 }
-async function openPage(browser,userId,viewport){
+async function openPage(browser,userId,viewport,background){
  const page=await browser.newPage({viewport});
  const pageErrors=[];
  page.on("pageerror",error=>pageErrors.push(error.message));
  page.on("console",message=>{if(message.type()==="error")pageErrors.push(message.text());});
  page.setDefaultTimeout(10000);
- await page.goto(baseFile+"&test_user="+encodeURIComponent(userId),{waitUntil:"domcontentloaded"});
+ await page.goto(baseFile+"&test_user="+encodeURIComponent(userId)+(background?"&background="+encodeURIComponent(background):""),{waitUntil:"domcontentloaded"});
  try{
   await page.waitForSelector(".nova-store-identity h1",{timeout:8000});
   await page.waitForSelector("#novaStoreProducts .nova-store-product",{timeout:8000});
@@ -94,6 +94,21 @@ test("Store Page renders approved identity, public phone, product details and ac
   await page.close();
  }finally{await browser.close();}
 });
+test("Store notice and WhatsApp label/icon adapt to dark and bright store backgrounds",async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+  for(const [background,expected] of [["#10284b","rgb(255, 255, 255)"],["#fff4a3","rgb(23, 32, 51)"]]){
+   const page=await openPage(browser,"seller-1",{width:393,height:852},background);
+   assert.equal(await page.locator(".nova-store-signin-hint").evaluate(el=>getComputedStyle(el).color),expected);
+   assert.match(await page.locator(".nova-store-contact").textContent(),/WhatsApp/);
+   assert.equal(await page.locator(".nova-store-contact").evaluate(el=>getComputedStyle(el).color),expected);
+   assert.equal(await page.locator(".nova-store-public-whatsapp").evaluate(el=>getComputedStyle(el).color),expected);
+   assert.equal(await page.locator(".nova-store-public-whatsapp svg").evaluate(el=>getComputedStyle(el).stroke),expected);
+   await page.close();
+  }
+ }finally{await browser.close();}
+});
+
 test("Customers can like/unlike and follow/unfollow without duplicate relationships",async()=>{
  const browser=await chromium.launch({headless:true});
  try{
