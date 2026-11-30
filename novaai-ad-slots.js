@@ -447,7 +447,11 @@
         const numericPrice=c.price===null||c.price===undefined||c.price===''?NaN:Number(c.price);
         const priceText=Number.isFinite(numericPrice)?new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(numericPrice):'';
         const boardDetails=[locationText,priceText].filter(Boolean).join(' · ');
-        const isOutsideAdvertiser=String(c.campaign_id||'').trim().toUpperCase().startsWith('NOVA-PF-');
+        const campaignCode=String(c.campaign_id||c.campaign_code||'').trim().toUpperCase();
+        let destinationHost='';
+        try{destinationHost=new URL(String(c.destination_url||'')).hostname.toLowerCase();}catch(e){}
+        const isNovaAiDestination=destinationHost==='thabiso37.github.io'||destinationHost==='novaaimarket.com'||destinationHost.endsWith('.novaaimarket.com');
+        const isOutsideAdvertiser=campaignCode.startsWith('NOVA-PF-')&&!isNovaAiDestination;
         const outsideAdvertiserText=priceText||String(c.description||'').trim().slice(0,180);
         const displayDetails=isOutsideAdvertiser?outsideAdvertiserText:boardDetails;
         const href=safeHttpsUrl(c.destination_url);
