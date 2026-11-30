@@ -87,7 +87,7 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
 </div>
 <div class="field"><label for="board">Preferred advertising board *</label><select id="board" name="board" required><option value="">Choose a placement</option><option>Home Hero</option><option>Shop TV</option><option>Cart Banner</option><option>Wishlist Banner</option><option>Motors Banner</option><option>Property Banner</option><option>Shop Footer</option><option>Motors Footer</option><option>Property Footer</option><option>Wishlist Footer</option><option>Please recommend a suitable board</option></select></div>
 <div class="grid">
-<div class="field"><label for="duration">Preferred duration *</label><select id="duration" name="duration" required><option value="">Choose duration</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></div>
+<div class="field"><label for="duration">Preferred duration *</label><select id="duration" name="duration" required><option value="">Choose duration</option><option value="7">7 days</option><option value="30">30 days</option></select></div>
 <div class="field"><label for="destination">Website or social page (optional)</label><input id="destination" name="destination" type="url" maxlength="250" placeholder="https://"></div>
 </div>
 <div class="field"><label for="message">What would you like to promote? *</label><textarea id="message" name="message" required maxlength="1200" placeholder="Describe your business, offer and the message you want customers to see."></textarea></div>
@@ -124,13 +124,10 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
 <h2>Introductory advertising prices</h2>
 <p class="intro">Prices depend on the advertising position and campaign duration.</p>
 <div class="price"><span>Homepage · 7 days</span><strong>R80</strong></div>
-<div class="price"><span>Homepage · 14 days</span><strong>R160</strong></div>
 <div class="price"><span>Homepage · 30 days</span><strong>R300</strong></div>
 <div class="price"><span>Retail, Motors &amp; Property banners · 7 days</span><strong>R50</strong></div>
-<div class="price"><span>Retail, Motors &amp; Property banners · 14 days</span><strong>R100</strong></div>
 <div class="price"><span>Retail, Motors &amp; Property banners · 30 days</span><strong>R200</strong></div>
 <div class="price"><span>Footer advertising · 7 days</span><strong>R30</strong></div>
-<div class="price"><span>Footer advertising · 14 days</span><strong>R60</strong></div>
 <div class="price"><span>Footer advertising · 30 days</span><strong>R100</strong></div>
 <ol class="steps"><li>Submit your business details and advert artwork.</li><li>Choose a board and duration (or ask NOVAAI to recommend one).</li><li>Pay securely through the existing NOVAAI PayFast checkout.</li><li>Admin reviews the paid campaign before it can go live.</li></ol>
 <div class="notice"><strong>Important:</strong> Submitting an enquiry does not publish an advert. Selected-board campaigns continue to the existing PayFast checkout; recommended placements wait for an Admin quote. Verified payments create draft campaigns that still require Admin approval.</div>
@@ -158,7 +155,7 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
   'Wishlist Footer':'wishlist_footer','Please recommend a suitable board':'recommend'
  };
  const ALLOWED_TYPES=['image/jpeg','image/png','image/webp','video/mp4','video/webm'];
- const PRICE_TABLE={home_hero:{7:80,14:160,30:300},standard:{7:50,14:100,30:200},footer:{7:30,14:60,30:100}};
+ const PRICE_TABLE={home_hero:{7:80,30:300},standard:{7:50,30:200},footer:{7:30,30:100}};
  function priceTier(slot){
   if(slot==='home_hero')return 'home_hero';
   if(['shop_footer','motors_footer','property_footer','wishlist_footer'].includes(slot))return 'footer';
