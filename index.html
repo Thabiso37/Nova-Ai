@@ -1138,4 +1138,38 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
+<style>
+#novaaiSellerTransition{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:linear-gradient(145deg,#071a38,#0b3970);color:#fff;font-family:Arial,sans-serif;opacity:0;visibility:hidden;transition:opacity .12s ease}
+#novaaiSellerTransition.active{opacity:1;visibility:visible}
+#novaaiSellerTransition .seller-transition-card{text-align:center;padding:24px}
+#novaaiSellerTransition .seller-transition-brand{font-size:27px;font-weight:900;letter-spacing:.5px}
+#novaaiSellerTransition .seller-transition-brand span{color:#ffd21f}
+#novaaiSellerTransition p{margin:12px 0 0;color:#d5eaff;font-size:13px}
+#novaaiSellerTransition .seller-transition-spinner{width:25px;height:25px;margin:20px auto 0;border:3px solid #ffffff55;border-top-color:#ffd21f;border-radius:50%;animation:novaaiSellerSpin .75s linear infinite}
+@keyframes novaaiSellerSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#novaaiSellerTransition{transition:none}#novaaiSellerTransition .seller-transition-spinner{animation:none}}
+</style>
+<script>
+(function(){
+  function openSellerTransition(){
+    if(document.getElementById("novaaiSellerTransition"))return;
+    var layer=document.createElement("div");
+    layer.id="novaaiSellerTransition";
+    layer.setAttribute("role","status");
+    layer.setAttribute("aria-live","polite");
+    layer.innerHTML='<div class="seller-transition-card"><div class="seller-transition-brand">NOVA<span>AI</span></div><div class="seller-transition-spinner" aria-hidden="true"></div><p>Opening Seller Portal…</p></div>';
+    document.body.appendChild(layer);
+    requestAnimationFrame(function(){layer.classList.add("active");});
+  }
+  document.addEventListener("click",function(event){
+    var link=event.target.closest('a[href]');
+    if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target&&link.target!=="_self")return;
+    var target;
+    try{target=new URL(link.href,location.href);}catch(error){return;}
+    if(target.origin!==location.origin||!/(^|\/)seller\.html$/.test(target.pathname))return;
+    openSellerTransition();
+  },true);
+})();
+</script>
 </body></html>
