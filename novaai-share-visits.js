@@ -19,7 +19,8 @@
     "property_banner",
     "shop_footer",
     "motors_footer",
-    "property_footer"
+    "property_footer",
+    "wishlist_footer"
   ]);
 
   if (!/^[A-Za-z0-9_-]{1,150}$/.test(campaignCode)) return;
