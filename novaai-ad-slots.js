@@ -374,7 +374,7 @@
         c.campaign_id,c.title,c.description,c.creative_type,c.creative_url,
         c.destination_url,c.status,c.starts_at,c.ends_at,c.priority,
         c.duration_seconds,c.cta_text,c.campaign_code,c.location,c.price
-      ])):''];
+      ])):'';
       if(id==='property_banner'&&slot.dataset.novaAdCampaignSignature===campaignSignature&&slot.getAttribute('data-nova-ad-status')==='management_campaign_active')return;
       if(id==='property_banner'&&managedTimers[id]){clearTimeout(managedTimers[id]);delete managedTimers[id];}
       const renderToken=(slot.__novaAdRenderToken||0)+1;
