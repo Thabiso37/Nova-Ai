@@ -411,7 +411,17 @@
       }
       // Shop footer shares the top Shop board's responsive viewport-sized frame; never freeze an older measured height.
       let originalBoardSize=id==='shop_footer'?null:(slot.__novaOriginalBoardSize||null);
+      // Start each page load with the campaign after the one most recently shown
+      // in this board, so refreshing does not keep returning to the same first ad.
+      const rotationStorageKey='novaai_ad_last_campaign_'+id;
       let index=0;
+      try{
+        const previousCampaign=localStorage.getItem(rotationStorageKey);
+        if(previousCampaign&&campaigns.length>1){
+          const previousIndex=campaigns.findIndex(c=>String(c.campaign_id||c.campaign_code||'')===previousCampaign);
+          if(previousIndex>=0)index=(previousIndex+1)%campaigns.length;
+        }
+      }catch(error){}
       const show=async()=>{
         // Wishlist's original node is removed by main's renderer before managed
         // campaigns can replace its copy. Preserve that static board baseline.
@@ -534,6 +544,9 @@
           slot.style.setProperty('max-height',originalBoardSize.height+'px','important');
         }
         slot.dataset.novaCampaignCode=c.campaign_id||'';
+        try{
+          localStorage.setItem(rotationStorageKey,String(c.campaign_id||c.campaign_code||''));
+        }catch(error){}
         updateAdShareButton(slot,c,id);
         recordDisplayedImpression(slot,c.campaign_id);
         slot.setAttribute('data-nova-ad-status','management_campaign_active');
