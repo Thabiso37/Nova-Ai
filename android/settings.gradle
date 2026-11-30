@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "NOVAAI-MARKET"
-include(":app")
+include(":app", ":admin-app")
