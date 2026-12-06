@@ -637,6 +637,7 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}body{font-family:Inter,ui-sa
 @media(max-width:850px){.visit-analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.admin-visit-analytics{padding:14px}.admin-visit-analytics .section-heading{align-items:flex-start}.visit-analytics-stats .analytics-card strong{font-size:19px}}
 
+.report-review-actions{display:flex;flex-wrap:wrap;gap:5px;min-width:190px}.report-review-actions button{padding:6px 8px;border:1px solid #d8e0eb;border-radius:7px;background:#f5f8fc;color:#174ea6;font-size:11px;font-weight:800}.report-details-cell{min-width:180px;max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere}.report-status-pill{display:inline-block;padding:5px 8px;border-radius:20px;background:#fff4d6;color:#845b00;font-size:11px;font-weight:800}
 </style>
 </head>
 
@@ -694,6 +695,7 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}body{font-family:Inter,ui-sa
 <a href="#customerManagement"><span class="nav-icon">♧</span>Customer Management</a>
 <a href="#retailManagement"><span class="nav-icon">▦</span>Retail Management</a>
 <a href="#productsSection"><span class="nav-icon">▤</span>Products & Listings</a>
+<a href="#productReports"><span class="nav-icon">⚑</span>Product Reports</a>
 <a href="#motorsManagement"><span class="nav-icon">▰</span>Motors Management</a>
 <a href="#propertyManagement"><span class="nav-icon">⌂</span>Property Management</a>
 <a href="#advertisementManagement"><span class="nav-icon">▣</span>Advertising Management</a>
@@ -913,6 +915,11 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}body{font-family:Inter,ui-sa
     </div>
   </div>
 </div></section>
+<section class="panel" id="productReports">
+ <div class="section-heading"><div><h2>Private Product Reports</h2><p class="muted">Only verified NOVAAI administrators can view and review submitted reports. Sellers and customers cannot access this workspace.</p></div><button type="button" id="refreshProductReports">Refresh reports</button></div>
+ <p id="productReportsStatus" class="muted" role="status" aria-live="polite">Reports load when this workspace opens.</p>
+ <div class="table-responsive"><table class="admin-table"><thead><tr><th>Submitted</th><th>Listing</th><th>Reason</th><th>Details</th><th>Status</th><th>Admin review</th></tr></thead><tbody id="productReportsRows"><tr><td colspan="6">Open Product Reports to load reports.</td></tr></tbody></table></div>
+</section>
 <section class="panel" id="adminSettings"><h2>Administrator Settings</h2><p class="muted">Session and access information for the currently authenticated administrator.</p><div class="record"><strong>Administrator account</strong><p id="settingsAdminEmail">Not signed in</p><p>Authorization: <strong>Supabase Auth + is_novaai_admin() + existing administrator ID check</strong></p><p>Security configuration changes are not exposed here.</p></div><button class="logout" type="button" id="settingsLogoutBtn">Sign Out</button></section>
 
     <section class="panel" id="supportManagement">
@@ -2294,6 +2301,40 @@ async function loadNovaAIAdVisitAnalytics() {
   }
 }
 
+
+const productReportReasonLabels={suspected_scam:"Suspected scam or fraud",fake_or_misleading:"Fake or misleading product",incorrect_information:"Incorrect product information",prohibited_item:"Prohibited or inappropriate item",duplicate_listing:"Duplicate listing",other:"Other concern"};
+async function loadProductReports(){
+ const rows=document.getElementById("productReportsRows"),status=document.getElementById("productReportsStatus");
+ if(!rows||!status)return;
+ if(!currentAdmin||verifiedAdminId!==currentAdmin.id){status.textContent="Administrator verification is required.";return;}
+ rows.innerHTML='<tr><td colspan="6">Loading private reports…</td></tr>';status.textContent="Loading reports…";
+ try{
+  const {data,error}=await sb.from("product_reports").select("id,product_id,marketplace,reason,details,status,admin_note,created_at,reviewed_at").order("created_at",{ascending:false}).limit(250);
+  if(error)throw error;
+  const reports=data||[],ids=[...new Set(reports.filter(x=>x.marketplace==="retail").map(x=>String(x.product_id)))];
+  let productsById={};
+  if(ids.length){const p=await sb.from("Products").select("id,name,category,seller_name").in("id",ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>productsById[String(x.id)]=x);}
+  if(!reports.length){rows.innerHTML='<tr><td colspan="6">No product reports have been submitted.</td></tr>';status.textContent="0 private reports.";return;}
+  rows.innerHTML=reports.map(report=>{
+   const product=productsById[String(report.product_id)],label=product?escapeHTML(product.name):"Listing #"+escapeHTML(report.product_id);
+   const note=escapeHTML(report.admin_note||""),state=escapeHTML(report.status||"pending"),date=new Date(report.created_at).toLocaleString("en-ZA");
+   const controls=["pending","reviewing"].includes(report.status)
+    ? '<div class="report-review-actions"><button type="button" onclick="reviewProductReport(\''+report.id+'\',\'reviewing\')">Mark reviewing</button><button type="button" onclick="reviewProductReport(\''+report.id+'\',\'action_taken\')">Action taken</button><button type="button" onclick="reviewProductReport(\''+report.id+'\',\'no_action\')">No action</button></div>'
+    : '<small>Reviewed '+(report.reviewed_at?escapeHTML(new Date(report.reviewed_at).toLocaleString("en-ZA")):"")+'</small>';
+   return '<tr><td>'+escapeHTML(date)+'</td><td><strong>'+label+'</strong><br><small>'+escapeHTML(report.marketplace||"retail")+'</small></td><td>'+escapeHTML(productReportReasonLabels[report.reason]||report.reason)+'</td><td class="report-details-cell">'+escapeHTML(report.details||"—")+(note?'<br><strong>Admin note:</strong> '+note:'')+'</td><td><span class="report-status-pill">'+state.replace("_"," ")+'</span></td><td>'+controls+'</td></tr>';
+  }).join("");
+  status.textContent=reports.length+" private report(s) loaded. Reporter identity is not collected or displayed.";
+ }catch(err){console.error("Private product reports load failed:",err);rows.innerHTML='<tr><td colspan="6">Reports could not be loaded. Check administrator permissions and refresh.</td></tr>';status.textContent="Could not load private reports.";}
+}
+async function reviewProductReport(id,nextStatus){
+ if(!currentAdmin||verifiedAdminId!==currentAdmin.id||!["reviewing","action_taken","no_action"].includes(nextStatus))return;
+ const admin_note=prompt("Optional private administrator note:");if(admin_note===null)return;
+ const {data,error}=await sb.from("product_reports").update({status:nextStatus,admin_note:admin_note.trim()||null,reviewed_by:currentAdmin.id,reviewed_at:new Date().toISOString()}).eq("id",id).select("id");
+ if(error||!data?.length){alert("Could not save the report review. Check administrator access.");return;}
+ await loadProductReports();
+}
+document.getElementById("refreshProductReports")?.addEventListener("click",loadProductReports);
+
 function escapeShareHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;",
@@ -2313,6 +2354,7 @@ const ADMIN_WORKSPACES = {
   propertyManagement: { title: "Property Management", sections: ["propertyManagement"] },
   advertisementManagement: { title: "Advertising Management", sections: ["advertisementManagement"] },
   productsSection: { title: "Products & Listings", sections: ["productsSection"] },
+  productReports: { title: "Product Reports", sections: ["productReports"] },
   ordersFulfilment: { title: "Orders & Fulfilment", sections: ["ordersFulfilment"] },
   reportsAnalytics: { title: "Reports & Analytics", sections: ["reportsAnalytics"] },
   adminSettings: { title: "Admin Settings", sections: ["adminSettings"] }
@@ -2388,6 +2430,7 @@ function showAdminWorkspace(workspaceId, updateHash = false) {
     history.pushState({ adminWorkspace: selected }, "", "#" + selected);
   }
   closeAdminDrawer();
+  if (selected === "productReports" && currentAdmin) loadProductReports();
   if (selected === "reportsAnalytics" && currentAdmin) {
     loadNovaAIShareAnalytics();
     loadNovaAIAdVisitAnalytics();
