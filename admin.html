@@ -2324,6 +2324,26 @@ async function loadNovaAIAdVisitAnalytics() {
 
 
 const productReportReasonLabels={suspected_scam:"Suspected scam or fraud",fake_or_misleading:"Fake or misleading product",incorrect_information:"Incorrect product information",prohibited_item:"Prohibited or inappropriate item",duplicate_listing:"Duplicate listing",other:"Other concern"};
+function openProductReportImage(src){
+ if(!src||!/^https:\/\//i.test(src))return;
+ let overlay=document.getElementById("productReportImageViewer");
+ if(!overlay){
+  overlay=document.createElement("div");overlay.id="productReportImageViewer";
+  overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Product photo");
+  overlay.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(8,15,30,.92);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box";
+  overlay.innerHTML='<button type="button" aria-label="Close product photo" style="position:absolute;top:14px;right:14px;border:0;border-radius:50%;width:44px;height:44px;font-size:28px;background:#fff;color:#111;cursor:pointer">×</button><img alt="Full product photo" style="display:block;max-width:100%;max-height:88vh;object-fit:contain;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.4)">';
+  overlay.addEventListener("click",event=>{if(event.target===overlay||event.target.tagName==="BUTTON")overlay.style.display="none";});
+  document.body.appendChild(overlay);
+ }
+ overlay.querySelector("img").src=src;overlay.style.display="flex";
+}
+document.addEventListener("click",event=>{
+ const preview=event.target.closest&&event.target.closest("[data-report-image]");
+ if(preview){event.preventDefault();openProductReportImage(preview.getAttribute("data-report-image"));}
+});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){const viewer=document.getElementById("productReportImageViewer");if(viewer)viewer.style.display="none";}
+});
 async function loadProductReports(){
  const rows=document.getElementById("productReportsRows"),status=document.getElementById("productReportsStatus");
  if(!rows||!status)return;
@@ -2344,7 +2364,7 @@ async function loadProductReports(){
    const product=productsById[String(report.product_id)],label=product?escapeHTML(product.name):"Listing #"+escapeHTML(report.product_id);
    const rawImages=product?(Array.isArray(product.images)&&product.images.length?product.images:(product.image_url?[product.image_url]:[])):[];
    const firstImage=rawImages.find(value=>typeof value==="string"&&value.trim().toLowerCase().startsWith("https://"));
-   const imageMarkup=firstImage?'<img src="'+escapeHTML(firstImage)+'" alt="Product photo" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid #dce3ee;display:block;margin-bottom:6px">' : '<span style="display:inline-flex;width:64px;height:64px;align-items:center;justify-content:center;border-radius:9px;background:#f1f5f9;color:#64748b;font-size:11px;text-align:center;margin-bottom:6px">No image</span>';
+   const imageMarkup=firstImage?'<button type="button" class="report-image-preview" data-report-image="'+escapeHTML(firstImage)+'" aria-label="View full product photo" title="Tap to enlarge product photo" style="display:block;padding:0;border:0;background:none;cursor:zoom-in;margin:0 0 6px"><img src="'+escapeHTML(firstImage)+'" alt="Product photo — tap to enlarge" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid #dce3ee;display:block"></button>' : '<span style="display:inline-flex;width:64px;height:64px;align-items:center;justify-content:center;border-radius:9px;background:#f1f5f9;color:#64748b;font-size:11px;text-align:center;margin-bottom:6px">No image</span>';
    const note=escapeHTML(report.admin_note||""),state=escapeHTML(report.status||"pending"),date=new Date(report.created_at).toLocaleString("en-ZA");
    const controls=["pending","reviewing"].includes(report.status)
     ? '<div class="report-review-actions"><button type="button" onclick="reviewProductReport(\''+report.id+'\',\'reviewing\')">Mark reviewing</button><button type="button" onclick="reviewProductReport(\''+report.id+'\',\'action_taken\')">Action taken</button><button type="button" onclick="reviewProductReport(\''+report.id+'\',\'no_action\')">No action</button></div>'
