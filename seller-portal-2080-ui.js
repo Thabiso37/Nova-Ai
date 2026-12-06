@@ -42,8 +42,14 @@ function mountExisting(){
  const workspace=$("sellerWorkspace");if(workspace)workspace.classList.add("hidden");
 }
 function navigate(id){
+ // The marketplace button can be tapped before DOMContentLoaded fires on slower phones.
+ // Build and mount the shell synchronously so the picker is never hidden before its destination exists.
+ createShell();
+ mountExisting();
  if(!approved && !["account","support","gate"].includes(id)){showGate("Marketplace approval is required before seller tools can be opened.");return}
- $("sp2080Shell").hidden=false;
+ const shell=$("sp2080Shell");
+ if(!shell){console.error("[NOVAAI Seller Portal] Seller workspace could not be created.");return}
+ shell.hidden=false;
  active=id;
  document.querySelectorAll(".sp2080-view").forEach(x=>x.classList.remove("active"));
  const target=$("sp2080"+({dashboard:"Dashboard",store:"Store",listings:"Listings",access:"Access",analytics:"Analytics",notifications:"Notifications",account:"Account",support:"Support",advertising:"Advertising",gate:"Gate"}[id]||"Dashboard"));
