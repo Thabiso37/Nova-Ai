@@ -452,6 +452,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="seller-whatsapp.js?v=1"></script>
+<script src="novaai-image-optimizer.js?v=1"></script>
 <script>
 const sb = window.supabase.createClient("https://nxplffvklkopwfjaqexo.supabase.co","sb_publishable_dsWU7vWNRN2Nzi5D8JzH3g_W9vNsafQ");
 window.NOVAAI_SUPABASE_CLIENT=sb;
@@ -1109,11 +1110,12 @@ document.getElementById("sellerForm").onsubmit = async e => {
         imgs = [];
 
         for (let i = 0; i < Math.min(files.length, 6); i++) {
-          const path = `${user.id}/${Date.now()}_${i}.jpg`;
+          const optimizedFile = await window.optimizeNovaAIImage(files[i]);
+          const path = `${user.id}/${Date.now()}_${i}.webp`;
 
           const { error: uploadError } = await sb.storage
             .from("Nova AI")
-            .upload(path, files[i]);
+            .upload(path, optimizedFile, { contentType: "image/webp", upsert: false });
 
           if (uploadError) {
             throw uploadError;
@@ -1157,11 +1159,12 @@ document.getElementById("sellerForm").onsubmit = async e => {
       }
 
       for (let i = 0; i < Math.min(files.length, 6); i++) {
-        const path = `${user.id}/${Date.now()}_${i}.jpg`;
+        const optimizedFile = await window.optimizeNovaAIImage(files[i]);
+        const path = `${user.id}/${Date.now()}_${i}.webp`;
 
         const { error: uploadError } = await sb.storage
           .from("Nova AI")
-          .upload(path, files[i]);
+          .upload(path, optimizedFile, { contentType: "image/webp", upsert: false });
 
         if (uploadError) throw uploadError;
 
