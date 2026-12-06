@@ -1048,7 +1048,8 @@ async function checkAdmin(user) {
         loadProducts(),
         loadOperationalOrderData(),
         loadMarketplacePermissions(),
-        loadSellerLocationReviews()
+        loadSellerLocationReviews(),
+        loadProductReports()
       ]);
       loadAdCampaigns().catch(error=>adCampaignMessage("Campaign manager error: "+(error?.message||"Unknown error")));
       loadBannerPaymentRecords().catch(error=>bannerPaymentMessage("Could not load PayFast payments: "+(error?.message||"Unknown error")));
@@ -2313,7 +2314,11 @@ async function loadProductReports(){
   if(error)throw error;
   const reports=data||[],ids=[...new Set(reports.filter(x=>x.marketplace==="retail").map(x=>String(x.product_id)))];
   let productsById={};
-  if(ids.length){const p=await sb.from("Products").select("id,name,category,seller_name").in("id",ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>productsById[String(x.id)]=x);}
+  if(ids.length){
+   const p=await sb.from("Products").select("id,name").in("id",ids);
+   if(!p.error)(p.data||[]).forEach(x=>productsById[String(x.id)]=x);
+   else console.warn("Report listing-name lookup failed; showing listing IDs instead:",p.error);
+  }
   if(!reports.length){rows.innerHTML='<tr><td colspan="6">No product reports have been submitted.</td></tr>';status.textContent="0 private reports.";return;}
   rows.innerHTML=reports.map(report=>{
    const product=productsById[String(report.product_id)],label=product?escapeHTML(product.name):"Listing #"+escapeHTML(report.product_id);
