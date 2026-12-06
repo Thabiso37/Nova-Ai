@@ -638,6 +638,26 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}body{font-family:Inter,ui-sa
 @media(max-width:600px){.admin-visit-analytics{padding:14px}.admin-visit-analytics .section-heading{align-items:flex-start}.visit-analytics-stats .analytics-card strong{font-size:19px}}
 
 .report-review-actions{display:flex;flex-wrap:wrap;gap:5px;min-width:190px}.report-review-actions button{padding:6px 8px;border:1px solid #d8e0eb;border-radius:7px;background:#f5f8fc;color:#174ea6;font-size:11px;font-weight:800}.report-details-cell{min-width:180px;max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere}.report-status-pill{display:inline-block;padding:5px 8px;border-radius:20px;background:#fff4d6;color:#845b00;font-size:11px;font-weight:800}
+
+/* Keep the private report workspace inside the admin screen on phones. */
+#adminWorkspaceHost,.main-content{min-width:0;max-width:100%;box-sizing:border-box}
+#productReports{width:100%;min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
+#productReports .section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#productReports .section-heading>div{min-width:0;flex:1 1 220px}
+#productReports .section-heading button{flex:0 1 auto;max-width:100%;white-space:normal}
+#productReports .table-responsive{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#productReports table{width:100%;min-width:760px;border-collapse:collapse}
+#productReports th,#productReports td{vertical-align:top}
+#productReports td{overflow-wrap:anywhere}
+#productReports .report-review-actions{min-width:0;max-width:220px}
+#productReports .report-review-actions button{white-space:normal}
+@media(max-width:600px){
+ #productReports{padding:14px}
+ #productReports .section-heading{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ #productReports .section-heading button{width:100%;min-height:42px}
+ #productReports .muted{line-height:1.5;overflow-wrap:anywhere}
+ .main-content{width:100%;overflow-x:hidden}
+}
 </style>
 </head>
 
