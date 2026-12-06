@@ -2329,7 +2329,7 @@ async function loadProductReports(){
    return '<tr><td>'+escapeHTML(date)+'</td><td><strong>'+label+'</strong><br><small>'+escapeHTML(report.marketplace||"retail")+'</small></td><td>'+escapeHTML(productReportReasonLabels[report.reason]||report.reason)+'</td><td class="report-details-cell">'+escapeHTML(report.details||"—")+(note?'<br><strong>Admin note:</strong> '+note:'')+'</td><td><span class="report-status-pill">'+state.replace("_"," ")+'</span></td><td>'+controls+'</td></tr>';
   }).join("");
   status.textContent=reports.length+" private report(s) loaded. Reporter identity is not collected or displayed.";
- }catch(err){console.error("Private product reports load failed:",err);rows.innerHTML='<tr><td colspan="6">Reports could not be loaded. Check administrator permissions and refresh.</td></tr>';status.textContent="Could not load private reports.";}
+ }catch(err){console.error("Private product reports load failed:",err);rows.innerHTML='<tr><td colspan="6">Reports could not be loaded: '+escapeHTML(err?.message||"Unknown error")+'</td></tr>';status.textContent="Could not load private reports. Check the error shown in the table and refresh.";}
 }
 async function reviewProductReport(id,nextStatus){
  if(!currentAdmin||verifiedAdminId!==currentAdmin.id||!["reviewing","action_taken","no_action"].includes(nextStatus))return;
