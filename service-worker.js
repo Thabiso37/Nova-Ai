@@ -1,4 +1,4 @@
-const CACHE_NAME = "novaai-market-app-v7";
+const CACHE_NAME = "novaai-market-app-v8";
 const SHELL = [
   "./",
   "./index.html",
