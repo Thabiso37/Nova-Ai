@@ -879,7 +879,7 @@ body:not(.product-view-active) .home-category-tile:hover .home-category-image{tr
 <header><div class="head">
 <a class="logo" href="./index.html" aria-label="NOVAAI Market home"><span class="nova-ai">NOVA<span>AI</span></span><span class="market-word">MARKET</span></a>
 <a class="home-advertise-link" href="./advertise.html" aria-label="Advertise with NOVAAI MARKET">Advertise with Us</a>
-<div class="head-actions"><div class="tag">YOUR MARKETPLACE.<br>YOUR OPPORTUNITY.</div><a class="home-signin-link" href="./signin.html" aria-label="Sign in to NOVAAI">Sign in</a></div>
+<div class="head-actions"><div class="tag">YOUR MARKETPLACE.<br>YOUR OPPORTUNITY.</div><a class="home-signin-link" href="./seller.html" aria-label="Open the NOVAAI MARKET Seller Portal">Seller Portal</a></div>
 </div></header>
 <div class="home-search-wrap"><form class="home-search" id="homeSearchForm" role="search"><input id="homeSearchInput" type="search" placeholder="Search products, brands or categories…" aria-label="Search homepage products"><button type="submit" aria-label="Search products">⌕</button><button type="button" id="homeUseLocation" class="home-location-button">Near Me</button></form><p id="homeLocationStatus" class="home-location-status" aria-live="polite"></p></div>
 <section id="novaAiLaunchCard" aria-label="Meet NOVA AI" style="max-width:1100px;margin:15px auto 20px;padding:0 16px;">
@@ -1040,51 +1040,12 @@ async function loadHomeProducts(){
 const requestedId=new URLSearchParams(window.location.search).get('product');
 try{
 if(!window.supabase)throw new Error('Marketplace service is unavailable.');const client=window.supabase.createClient('https://nxplffvklkopwfjaqexo.supabase.co','sb_publishable_dsWU7vWNRN2Nzi5D8JzH3g_W9vNsafQ');window.NOVAAI_SUPABASE_CLIENT=client;
-const homeAuthButton=document.querySelector('.home-signin-link');
-if(homeAuthButton&&!homeAuthButton.dataset.authWatchAttached){
-  homeAuthButton.dataset.authWatchAttached='true';
-  let homeCurrentSession=null;
-  const showHomeAuthState=session=>{
-    homeCurrentSession=session||null;
-    const signedIn=!!(session&&session.user);
-    homeAuthButton.textContent=signedIn?"Sign out":"Sign in";
-    homeAuthButton.href=signedIn?"#":"./signin.html";
-    homeAuthButton.classList.toggle('is-signed-in',signedIn);
-    homeAuthButton.setAttribute('aria-label',signedIn?'Sign out of NOVAAI':'Sign in to NOVAAI');
-    homeAuthButton.title=signedIn?'Sign out of your NOVAAI account':'Sign in to NOVAAI';
-  };
-  if(!homeAuthButton.dataset.signOutAttached){
-    homeAuthButton.dataset.signOutAttached='true';
-    homeAuthButton.addEventListener('click',async event=>{
-      if(!homeCurrentSession)return;
-      event.preventDefault();
-      homeAuthButton.textContent='Signing out…';
-      homeAuthButton.setAttribute('aria-busy','true');
-      const {error}=await client.auth.signOut();
-      homeAuthButton.removeAttribute('aria-busy');
-      if(error){
-        homeAuthButton.textContent='Sign out failed';
-        homeAuthButton.title=error.message||'Please try again';
-        return;
-      }
-      showHomeAuthState(null);
-      homeAuthButton.textContent='Signed out';
-      setTimeout(()=>{homeAuthButton.textContent='Sign in';},1200);
-    });
-  }
-  let homeAuthEventVersion=0;
-  client.auth.onAuthStateChange((_event,session)=>{
-    const eventVersion=++homeAuthEventVersion;
-    queueMicrotask(()=>{
-      if(eventVersion===homeAuthEventVersion)showHomeAuthState(session);
-    });
-  });
-  client.auth.getSession().then(({data,error})=>{
-    if(error)return;
-    if(homeAuthEventVersion===0)showHomeAuthState(data&&data.session);
-  }).catch(error=>{
-    console.warn("NOVAAI home session restore could not be checked:",error?.message||error);
-  });
+const homeSellerPortalLink=document.querySelector('.home-signin-link');
+if(homeSellerPortalLink){
+  homeSellerPortalLink.textContent='Seller Portal';
+  homeSellerPortalLink.href='./seller.html';
+  homeSellerPortalLink.setAttribute('aria-label','Open the NOVAAI MARKET Seller Portal');
+  homeSellerPortalLink.title='Seller sign-in and listing management';
 }
 if(requestedId){
 document.body.classList.add('product-view-active');
