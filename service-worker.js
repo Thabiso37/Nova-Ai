@@ -1,4 +1,4 @@
-const CACHE_NAME = "novaai-market-app-v5";
+const CACHE_NAME = "novaai-market-app-v6";
 const SHELL = [
   "./",
   "./index.html",
@@ -17,8 +17,9 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => Promise.all([
-        cache.addAll(SHELL),
-        // Best-effort pre-cache of the seller page; never block worker installation.
+        // Cache shell files independently: one missing optional file must not
+        // prevent the new worker from installing and taking control.
+        ...SHELL.map(path => cache.add(path).catch(() => undefined)),
         cache.add("./seller.html").catch(() => undefined)
       ]))
       .then(() => self.skipWaiting())
@@ -42,27 +43,9 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Seller portal: network-first, cache only a successful page shell, and
-  // fall back to that shell if navigation briefly loses connectivity.
-  // Auth/session/API requests remain network-only (they are not handled here).
-  if (url.pathname.endsWith("/seller.html")) {
-    event.respondWith(
-      fetch(request, { cache: "no-store" }).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          const shellKey = new Request(url.origin + url.pathname);
-          caches.open(CACHE_NAME).then(cache => cache.put(shellKey, copy));
-        }
-        return response;
-      }).catch(async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const shellKey = new Request(url.origin + url.pathname);
-        return (await cache.match(shellKey)) || Response.error();
-      })
-    );
-    return;
-  }
-
+  // Let seller.html use the browser's normal network navigation.
+  // Do not intercept this page: a stale/offline service worker must not
+  // turn a valid seller-page request into ERR_FAILED.
   // Keep redirect documents and the seller location helper network-only.
   const sensitiveSellerPath =
     url.pathname.endsWith("/seller-retail.html") ||
