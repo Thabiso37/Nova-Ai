@@ -22,7 +22,7 @@ self.addEventListener("install", event => {
       .then(cache => Promise.all([
         // Cache shell files independently: one missing optional file must not
         // prevent the new worker from installing and taking control.
-        ...SHELL.map(path => cache.add(path).catch(() => undefined)),
+        ...SHELL.map(path => cache.add(path).catch(() => undefined))
       ]))
       .then(() => self.skipWaiting())
   );
@@ -45,16 +45,13 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Let seller.html use the browser's normal network navigation.
-  // Do not intercept this page: a stale/offline service worker must not
-  // turn a valid seller-page request into ERR_FAILED.
-  // Keep redirect documents and the seller location helper network-only.
+  // Keep seller redirect documents and the seller location helper network-only.
+  // Seller portal and advertising page navigations use the cached navigation fallback below.
   const sensitiveSellerPath =
     url.pathname.endsWith("/seller-retail.html") ||
     url.pathname.endsWith("/seller-property.html") ||
     url.pathname.endsWith("/seller-motors.html") ||
-    url.pathname.endsWith("/seller-location.js") ||
-    false;
+    url.pathname.endsWith("/seller-location.js");
   if (sensitiveSellerPath) {
     event.respondWith(fetch(request, { cache: "no-store" }));
     return;
