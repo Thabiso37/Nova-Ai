@@ -1,4 +1,4 @@
-const CACHE_NAME = "novaai-market-app-v9";
+const CACHE_NAME = "novaai-market-app-v10";
 const SHELL = [
   "./",
   "./index.html",
@@ -54,6 +54,17 @@ self.addEventListener("fetch", event => {
     url.pathname.endsWith("/seller-location.js");
   if (sensitiveSellerPath) {
     event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
+
+  // Let these two high-value entry pages load directly from GitHub Pages.
+  // Their navigation must not be converted into Response.error() by an empty
+  // offline cache when the network request is interrupted.
+  if (request.mode === "navigate" && (
+    url.pathname.endsWith("/sell.html") ||
+    url.pathname.endsWith("/seller.html") ||
+    url.pathname.endsWith("/advertise.html")
+  )) {
     return;
   }
 
