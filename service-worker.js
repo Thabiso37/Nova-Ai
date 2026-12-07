@@ -51,7 +51,8 @@ self.addEventListener("fetch", event => {
     url.pathname.endsWith("/seller-retail.html") ||
     url.pathname.endsWith("/seller-property.html") ||
     url.pathname.endsWith("/seller-motors.html") ||
-    url.pathname.endsWith("/seller-location.js");
+    url.pathname.endsWith("/seller-location.js") ||
+    url.pathname.endsWith("/sell.html");
   if (sensitiveSellerPath) {
     event.respondWith(fetch(request, { cache: "no-store" }));
     return;
