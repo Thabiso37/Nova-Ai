@@ -188,7 +188,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 #myProductsList .seller-property-card:nth-child(2) .seller-property-body{position:relative;isolation:auto}
 #myProductsList .seller-property-card:nth-child(2) .seller-property-body::after{content:none}
 </style>
-<link rel="stylesheet" href="seller-portal-2080.css?v=4">
+<link rel="stylesheet" href="seller-portal-2080.css?v=5">
 <style>#retailVideoField[hidden]{display:none!important}.seller-video-help{display:block;margin-top:6px;color:#667085;font-size:11px;line-height:1.5}.seller-video-preview{display:block;width:min(100%,280px);aspect-ratio:1/1;object-fit:contain;margin-top:10px;border-radius:12px;background:#10284b}.seller-video-preview[hidden]{display:none!important}.seller-video-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}#retailVideoProgress{width:min(100%,220px);height:9px;accent-color:#174ea6}#retailVideoStatus{font-size:12px;color:#475467}</style></head>
 <body>
 <div id="novaaiSellerEntrySplash" role="status" aria-live="polite">
@@ -553,21 +553,25 @@ function chooseMarketplace(market) {
   const params = new URLSearchParams(window.location.search);
   params.set("market", market);
   history.replaceState(null, "", window.location.pathname + "?" + params.toString());
-  if (user) {
+  // The 2080 portal moves seller panels out of the legacy workspace.
+  // Always navigate through that shell after marketplace selection; using the
+  // legacy page switcher for an already-signed-in user can leave the shell hidden
+  // and produce an apparently blank white page.
+  const sellerPortal = window.NOVAAISeller2080;
+  if (sellerPortal && typeof sellerPortal.navigate === "function") {
+    sellerPortal.navigate(user && storeData ? "store" : "account");
+    if (!user) {
+      document.getElementById("sellerAccountPanel")?.classList.remove("hidden");
+      document.getElementById("authPanelTitle").textContent = "Seller Sign-In · " + marketplaceLabels[market];
+    }
+  } else if (user && storeData) {
     openSellerPage("sellerPublicLocationPanel");
   } else {
-    // Open the seller sign-in panel directly after a marketplace is chosen.
-    // Do not rely on the general portal-page switcher for this first step.
-    document.getElementById("sellerWorkspace").classList.remove("hidden");
-    document.getElementById("marketplacePicker").classList.add("hidden");
     document.getElementById("sellerPublicLocationPanel").classList.add("hidden");
     document.getElementById("marketplaceAccessStatus").classList.add("hidden");
     document.getElementById("sellerAccountPanel").classList.remove("hidden");
     document.getElementById("portalStd").classList.remove("hidden");
     document.getElementById("authPanelTitle").textContent = "Seller Sign-In · " + marketplaceLabels[market];
-    // The 2080 portal moves the account panel into its own hidden shell.
-    // Open that shell on the Account view for signed-out marketplace entry.
-    if (window.NOVAAISeller2080?.navigate) window.NOVAAISeller2080.navigate("account");
     document.getElementById("sellerAccountPanel").scrollIntoView({behavior:"smooth",block:"start"});
   }
 }
@@ -1572,7 +1576,7 @@ sb.auth.getSession().then(({data,error}) => {
 
 </script>
 <script src="seller-location.js?v=2"></script>
-<script src="seller-portal-2080-ui.js?v=7"></script>
+<script src="seller-portal-2080-ui.js?v=8"></script>
 
 
 <script>
