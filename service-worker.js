@@ -1,4 +1,4 @@
-const CACHE_NAME = "novaai-market-app-v8";
+const CACHE_NAME = "novaai-market-app-v9";
 const SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,9 @@ const SHELL = [
   "./manifest.webmanifest",
   "./manifest-admin.webmanifest",
   "./admin.html",
+  "./sell.html",
+  "./seller.html",
+  "./advertise.html",
   "./icon-admin.svg",
   "./novaai-icon.svg",
   "./novaai-icon-192.png"
@@ -20,7 +23,6 @@ self.addEventListener("install", event => {
         // Cache shell files independently: one missing optional file must not
         // prevent the new worker from installing and taking control.
         ...SHELL.map(path => cache.add(path).catch(() => undefined)),
-        cache.add("./seller.html").catch(() => undefined)
       ]))
       .then(() => self.skipWaiting())
   );
@@ -52,9 +54,7 @@ self.addEventListener("fetch", event => {
     url.pathname.endsWith("/seller-property.html") ||
     url.pathname.endsWith("/seller-motors.html") ||
     url.pathname.endsWith("/seller-location.js") ||
-    url.pathname.endsWith("/seller.html") ||
-    url.pathname.endsWith("/sell.html") ||
-    url.pathname.endsWith("/advertise.html");
+    false;
   if (sensitiveSellerPath) {
     event.respondWith(fetch(request, { cache: "no-store" }));
     return;
@@ -69,6 +69,9 @@ self.addEventListener("fetch", event => {
           url.pathname.endsWith("/seller-motors-houses.html") ||
           url.pathname.endsWith("/property-details.html") ||
           url.pathname.endsWith("/admin.html") ||
+          url.pathname.endsWith("/sell.html") ||
+          url.pathname.endsWith("/seller.html") ||
+          url.pathname.endsWith("/advertise.html") ||
           url.pathname.endsWith("/");
         if (response && response.ok && isAppDocument) {
           const copy = response.clone();
@@ -81,6 +84,9 @@ self.addEventListener("fetch", event => {
         if (cached) return cached;
         if (url.pathname.endsWith("/property-details.html")) return (await cache.match("./property-details.html")) || Response.error();
         if (url.pathname.endsWith("/admin.html")) return (await cache.match("./admin.html")) || Response.error();
+        if (url.pathname.endsWith("/sell.html")) return (await cache.match("./sell.html")) || (await cache.match("./seller.html")) || Response.error();
+        if (url.pathname.endsWith("/seller.html")) return (await cache.match("./seller.html")) || (await cache.match("./sell.html")) || Response.error();
+        if (url.pathname.endsWith("/advertise.html")) return (await cache.match("./advertise.html")) || Response.error();
         if (url.pathname.endsWith("/seller-motors-houses.html")) return (await cache.match("./seller-motors-houses.html?market=property")) || Response.error();
         if (url.pathname.endsWith("/retail.html")) return (await cache.match("./retail.html")) || Response.error();
         if (url.pathname.endsWith("/index.html") || url.pathname.endsWith("/")) return (await cache.match("./index.html")) || Response.error();
