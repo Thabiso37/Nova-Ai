@@ -3,7 +3,7 @@
   "name": "NOVAAI MARKET",
   "short_name": "NOVAAI",
   "description": "NOVAAI MARKET — South Africa's multi-seller marketplace for Retail, Motors and Property.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
