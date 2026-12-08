@@ -1,14 +1,14 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://thabiso37.github.io",
-  "Access-Control-Allow-Headers": "apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
-};
-
-function jsonResponse(status: number, body: Record<string, unknown>) {
-  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+const allowedOrigins = new Set(["https://thabiso37.github.io","https://novaaimarket.co.za","https://www.novaaimarket.co.za"]);
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin") ?? "";
+  const headers: Record<string, string> = {"Access-Control-Allow-Headers":"apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Vary":"Origin"};
+  if (allowedOrigins.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+function jsonResponse(req: Request, status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {status, headers:getCorsHeaders(req)});
 }
 
 function getDefaultKey(raw: string | undefined): string | null {
@@ -37,38 +37,37 @@ const supabaseAdmin = createClient(supabaseUrl, secretKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const allowedOrigin = "https://thabiso37.github.io";
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
-    if (req.headers.get("origin") !== allowedOrigin) {
-      return jsonResponse(403, { error: "Origin not allowed" });
+    if (!allowedOrigins.has(req.headers.get("origin") ?? "")) {
+      return jsonResponse(req, 403, { error: "Origin not allowed" });
     }
-    return new Response("ok", { status: 200, headers: corsHeaders });
+    return new Response("ok", { status: 200, headers: getCorsHeaders(req) });
   }
 
   if (req.method !== "POST") {
-    return jsonResponse(405, { error: "Method not allowed" });
+    return jsonResponse(req, 405, { error: "Method not allowed" });
   }
 
-  if (req.headers.get("origin") !== allowedOrigin) {
-    return jsonResponse(403, { error: "Origin not allowed" });
+  if (!allowedOrigins.has(req.headers.get("origin") ?? "")) {
+    return jsonResponse(req, 403, { error: "Origin not allowed" });
   }
 
   if (req.headers.get("apikey") !== publishableKey) {
-    return jsonResponse(401, { error: "Invalid API key" });
+    return jsonResponse(req, 401, { error: "Invalid API key" });
   }
 
   let payload: unknown;
   try {
     payload = await req.json();
   } catch {
-    return jsonResponse(400, { error: "Invalid JSON body" });
+    return jsonResponse(req, 400, { error: "Invalid JSON body" });
   }
 
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return jsonResponse(400, { error: "Invalid request body" });
+    return jsonResponse(req, 400, { error: "Invalid request body" });
   }
 
   const body = payload as Record<string, unknown>;
@@ -79,13 +78,13 @@ Deno.serve(async (req: Request) => {
   const eventType = body.event_type;
 
   if (eventType !== "share") {
-    return jsonResponse(400, { error: "Only share events are accepted by this endpoint" });
+    return jsonResponse(req, 400, { error: "Only share events are accepted by this endpoint" });
   }
   if (!uuidPattern.test(eventId)) {
-    return jsonResponse(400, { error: "A valid share event UUID is required" });
+    return jsonResponse(req, 400, { error: "A valid share event UUID is required" });
   }
   if (!campaignCode || campaignCode.length > 120) {
-    return jsonResponse(400, { error: "A valid campaign code is required" });
+    return jsonResponse(req, 400, { error: "A valid campaign code is required" });
   }
 
   const now = new Date().toISOString();
@@ -100,10 +99,10 @@ Deno.serve(async (req: Request) => {
 
   if (campaignError) {
     console.error("Share campaign validation failed:", campaignError.message);
-    return jsonResponse(500, { error: "Campaign validation failed" });
+    return jsonResponse(req, 500, { error: "Campaign validation failed" });
   }
   if (!campaign) {
-    return jsonResponse(400, { error: "Campaign is not active" });
+    return jsonResponse(req, 400, { error: "Campaign is not active" });
   }
 
   const { data: recorded, error: recordError } = await supabaseAdmin.rpc(
@@ -116,10 +115,10 @@ Deno.serve(async (req: Request) => {
 
   if (recordError) {
     console.error("Share event recording failed:", recordError.message);
-    return jsonResponse(500, { error: "Share event could not be recorded" });
+    return jsonResponse(req, 500, { error: "Share event could not be recorded" });
   }
 
-  return jsonResponse(200, {
+  return jsonResponse(req, 200, {
     ok: true,
     duplicate: recorded === false,
   });
