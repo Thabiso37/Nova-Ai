@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowedOrigin = "https://thabiso37.github.io";
+const allowedOrigins = new Set(["https://thabiso37.github.io","https://novaaimarket.co.za","https://www.novaaimarket.co.za"]);
 const allowedBoards = new Set([
   "home_hero",
   "shop_tv",
@@ -14,19 +14,14 @@ const allowedBoards = new Set([
   "wishlist_footer",
 ]);
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": allowedOrigin,
-  "Access-Control-Allow-Headers": "apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
-  "Vary": "Origin",
-};
-
-function jsonResponse(status: number, body: Record<string, unknown>, extraHeaders: Record<string, string> = {}) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, ...extraHeaders },
-  });
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin") ?? "";
+  const headers: Record<string, string> = {"Access-Control-Allow-Headers":"apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Vary":"Origin"};
+  if (allowedOrigins.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+function jsonResponse(req: Request, status: number, body: Record<string, unknown>, extraHeaders: Record<string, string> = {}) {
+  return new Response(JSON.stringify(body), {status, headers:{...getCorsHeaders(req),...extraHeaders}});
 }
 
 function getDefaultKey(raw: string | undefined): string | null {
@@ -89,38 +84,38 @@ async function fingerprintClientIp(ip: string): Promise<string> {
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
-    if (req.headers.get("origin") !== allowedOrigin) {
-      return jsonResponse(403, { error: "Origin not allowed" });
+    if (!allowedOrigins.has(req.headers.get("origin") ?? "")) {
+      return jsonResponse(req, 403, { error: "Origin not allowed" });
     }
-    return new Response("ok", { status: 200, headers: corsHeaders });
+    return new Response("ok", { status: 200, headers: getCorsHeaders(req) });
   }
 
   if (req.method !== "POST") {
-    return jsonResponse(405, { error: "Method not allowed" });
+    return jsonResponse(req, 405, { error: "Method not allowed" });
   }
 
-  if (req.headers.get("origin") !== allowedOrigin) {
-    return jsonResponse(403, { error: "Origin not allowed" });
+  if (!allowedOrigins.has(req.headers.get("origin") ?? "")) {
+    return jsonResponse(req, 403, { error: "Origin not allowed" });
   }
 
   if (req.headers.get("apikey") !== publishableKey) {
-    return jsonResponse(401, { error: "Invalid API key" });
+    return jsonResponse(req, 401, { error: "Invalid API key" });
   }
 
   const contentLength = Number(req.headers.get("content-length") || 0);
   if (contentLength > 4096) {
-    return jsonResponse(413, { error: "Request body is too large" });
+    return jsonResponse(req, 413, { error: "Request body is too large" });
   }
 
   let payload: unknown;
   try {
     payload = await req.json();
   } catch {
-    return jsonResponse(400, { error: "Invalid JSON body" });
+    return jsonResponse(req, 400, { error: "Invalid JSON body" });
   }
 
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return jsonResponse(400, { error: "Invalid request body" });
+    return jsonResponse(req, 400, { error: "Invalid request body" });
   }
 
   const body = payload as Record<string, unknown>;
@@ -134,13 +129,13 @@ Deno.serve(async (req: Request) => {
     : "/";
 
   if (!uuidPattern.test(eventId)) {
-    return jsonResponse(400, { error: "A valid visit event UUID is required" });
+    return jsonResponse(req, 400, { error: "A valid visit event UUID is required" });
   }
   if (!campaignPattern.test(campaignCode)) {
-    return jsonResponse(400, { error: "A valid campaign code is required" });
+    return jsonResponse(req, 400, { error: "A valid campaign code is required" });
   }
   if (!allowedBoards.has(boardId)) {
-    return jsonResponse(400, { error: "Unknown advertising board" });
+    return jsonResponse(req, 400, { error: "Unknown advertising board" });
   }
   if (
     landingPath.length > 500 ||
@@ -148,14 +143,14 @@ Deno.serve(async (req: Request) => {
     landingPath.startsWith("//") ||
     /[\u0000-\u001f\u007f]/.test(landingPath)
   ) {
-    return jsonResponse(400, { error: "Invalid landing path" });
+    return jsonResponse(req, 400, { error: "Invalid landing path" });
   }
 
   // Supabase's edge gateway supplies the client address in its forwarding headers.
   // Only an HMAC fingerprint reaches Postgres; the raw address is not persisted.
   const clientIp = getClientIp(req);
   if (!clientIp) {
-    return jsonResponse(503, { error: "Visit tracking is temporarily unavailable" });
+    return jsonResponse(req, 503, { error: "Visit tracking is temporarily unavailable" });
   }
 
   let fingerprint: string;
@@ -163,7 +158,7 @@ Deno.serve(async (req: Request) => {
     fingerprint = await fingerprintClientIp(clientIp);
   } catch (error) {
     console.error("Visit rate-limit fingerprint failed:", error);
-    return jsonResponse(503, { error: "Visit tracking is temporarily unavailable" });
+    return jsonResponse(req, 503, { error: "Visit tracking is temporarily unavailable" });
   }
 
   const { data: allowed, error: limitError } = await supabaseAdmin.rpc(
@@ -173,10 +168,10 @@ Deno.serve(async (req: Request) => {
 
   if (limitError) {
     console.error("Visit rate-limit check failed:", limitError.message);
-    return jsonResponse(503, { error: "Visit tracking is temporarily unavailable" });
+    return jsonResponse(req, 503, { error: "Visit tracking is temporarily unavailable" });
   }
   if (allowed !== true) {
-    return jsonResponse(
+    return jsonResponse(req, 
       429,
       { error: "Visit tracking rate limit exceeded" },
       { "Retry-After": "60" },
@@ -196,12 +191,12 @@ Deno.serve(async (req: Request) => {
   if (recordError) {
     console.error("Visit event recording failed:", recordError.message);
     if (recordError.message.includes("Unknown campaign")) {
-      return jsonResponse(400, { error: "Unknown campaign" });
+      return jsonResponse(req, 400, { error: "Unknown campaign" });
     }
-    return jsonResponse(500, { error: "Visit event could not be recorded" });
+    return jsonResponse(req, 500, { error: "Visit event could not be recorded" });
   }
 
-  return jsonResponse(200, {
+  return jsonResponse(req, 200, {
     ok: true,
     recorded: recorded === true,
     duplicate: recorded === false,
