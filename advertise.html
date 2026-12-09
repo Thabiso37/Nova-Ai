@@ -97,10 +97,11 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
 <p class="note">Upload up to 3 advert images or videos (25 MB each). Supported formats: JPG, PNG, WEBP, MP4 and WEBM. Files are stored in NOVAAI’s public advertising-media area so the advert can display on the marketplace.</p>
 <div id="fileStatus" class="note" role="status" aria-live="polite">No advert files selected.</div>
 </div>
-<button class="btn" type="submit">Submit enquiry & continue to PayFast</button>
-<p class="note">Your enquiry and advert artwork are submitted to NOVAAI Admin. For a selected board, you can continue to the existing PayFast checkout. A recommended placement is reviewed and quoted by Admin before payment.</p>
+<button class="btn" type="submit">Submit enquiry & get EFT payment instructions</button>
+<p class="note">Your enquiry and advert artwork are submitted to NOVAAI Admin. For a selected board, NOVAAI will provide a unique EFT reference and payment instructions. A recommended placement is reviewed and quoted by Admin before payment.</p>
 <div id="formStatus" class="note" role="status" aria-live="polite"></div>
 </form>
+<div id="manualPaymentPanel" class="card" hidden style="margin-top:16px;border:2px solid #174ea6"></div>
 </section>
 <aside>
 <section class="card">
@@ -132,8 +133,8 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
 <div class="price"><span>Footer advertising · 7 days</span><strong>R30</strong></div>
 <div class="price"><span>Footer advertising · 14 days</span><strong>R60</strong></div>
 <div class="price"><span>Footer advertising · 30 days</span><strong>R100</strong></div>
-<ol class="steps"><li>Submit your business details and advert artwork.</li><li>Choose a board and duration (or ask NOVAAI to recommend one).</li><li>Pay securely through the existing NOVAAI PayFast checkout.</li><li>Admin reviews the paid campaign before it can go live.</li></ol>
-<div class="notice"><strong>Important:</strong> Submitting an enquiry does not publish an advert. Selected-board campaigns continue to the existing PayFast checkout; recommended placements wait for an Admin quote. Verified payments create draft campaigns that still require Admin approval.</div>
+<ol class="steps"><li>Submit your business details and advert artwork.</li><li>Choose a board and duration (or ask NOVAAI to recommend one).</li><li>Pay by EFT using your unique NOVAAI MARKET payment reference.</li><li>Admin reviews the paid campaign before it can go live.</li></ol>
+<div class="notice"><strong>Important:</strong> Submitting an enquiry does not publish an advert. Selected-board campaigns receive EFT instructions; recommended placements wait for an Admin quote. Verified EFT payments create draft campaigns that still require Admin approval.</div>
 </section>
 </aside>
 </div>
@@ -149,7 +150,7 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
  const SUPABASE_URL='https://nxplffvklkopwfjaqexo.supabase.co';
  const SUPABASE_PUBLIC_KEY='sb_publishable_dsWU7vWNRN2Nzi5D8JzH3g_W9vNsafQ';
  const ENQUIRY_FN=SUPABASE_URL+'/functions/v1/submit-novaai-advertiser-enquiry';
- const PAYMENT_FN=SUPABASE_URL+'/functions/v1/novaai-banner-payments?mode=external_checkout';
+ const PAYMENT_FN=SUPABASE_URL+'/functions/v1/novaai-banner-payments?mode=manual_checkout';
  const BOARD_KEYS={
   'Home Hero':'home_hero','Shop TV':'shop_tv','Cart Banner':'cart_banner',
   'Wishlist Banner':'wishlist_banner','Motors Banner':'motors_banner',
@@ -230,16 +231,28 @@ footer{padding:18px;text-align:center;color:#64748b;font-size:11px}
     form.reset();fileStatus.textContent='No advert files selected.';
     return;
    }
-   status.textContent='Enquiry saved. Preparing your PayFast checkout…';
-   const checkout=await post(PAYMENT_FN,{enquiry_id:saved.id,email:payload.email});
-   const payForm=document.createElement('form');
-   payForm.method='POST';payForm.action=checkout.checkout_url;
-   Object.entries(checkout.fields||{}).forEach(([key,value])=>{
-    const input=document.createElement('input');input.type='hidden';input.name=key;input.value=String(value);payForm.appendChild(input);
+   status.textContent='Creating your NOVAAI MARKET EFT reference…';
+   const payment=await post(PAYMENT_FN,{enquiry_id:saved.id,email:payload.email});
+   const panel=document.getElementById('manualPaymentPanel');
+   panel.hidden=false;
+   panel.innerHTML='<h2>NOVAAI MARKET · EFT PAYMENT</h2>'+
+    '<p class="intro">Your advertising enquiry has been saved. Transfer the exact amount below using the unique reference. Your advert will only be considered for publishing after the money has cleared and NOVAAI Admin approves the campaign.</p>'+
+    '<div class="price"><span>Amount to pay</span><strong>R'+Number(payment.amount_zar).toFixed(2)+'</strong></div>'+
+    '<div class="price"><span>Payment reference</span><strong>'+String(payment.reference)+'</strong></div>'+
+    '<div class="price"><span>Bank</span><strong>'+String(payment.bank)+'</strong></div>'+
+    '<div class="price"><span>Account holder</span><strong>'+String(payment.account_holder)+'</strong></div>'+
+    '<div class="price"><span>Account number</span><strong>'+String(payment.account_number)+'</strong></div>'+
+    '<div class="price"><span>Account type</span><strong>'+String(payment.account_type)+'</strong></div>'+
+    '<div class="price"><span>Branch code</span><strong>'+String(payment.branch_code)+'</strong></div>'+
+    '<div class="price"><span>Payment recipient</span><strong>NOVAAI MARKET</strong></div>'+
+    '<p class="notice">Use the exact payment reference shown above. Your banking app may display the registered account holder as Thabiso Putlane. Please do not use a different reference. A payment screenshot alone does not confirm payment.</p>'+
+    '<button type="button" class="btn" id="copyEftReference">Copy payment reference</button>';
+   document.getElementById('copyEftReference').addEventListener('click',async function(){
+    try{await navigator.clipboard.writeText(String(payment.reference));this.textContent='Reference copied';}
+    catch(_){this.textContent='Reference: '+String(payment.reference);}
    });
-   document.body.appendChild(payForm);
-   status.textContent='Redirecting to PayFast for R'+Number(checkout.amount_zar).toFixed(2)+'.';
-   payForm.submit();
+   panel.scrollIntoView({behavior:'smooth',block:'start'});
+   status.textContent='Your EFT instructions are ready. Reference: '+String(payment.reference)+'.';
   }catch(error){
    status.textContent=(error&&error.message?error.message:'Something went wrong.')+' Your enquiry may already be saved; contact NOVAAI Support before submitting again if you received a reference.';
    button.disabled=false;
