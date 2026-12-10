@@ -48,7 +48,7 @@ function navigate(id){
  // Build and mount the shell synchronously so the picker is never hidden before its destination exists.
  createShell();
  mountExisting();
- if(!approved && !["account","support","gate"].includes(id)){showGate("Marketplace approval is required before seller tools can be opened.");return}
+ if(!approved && !["dashboard","account","support","gate"].includes(id)){showGate("Marketplace approval is required before seller tools can be opened.");return}
  const shell=$("sp2080Shell");
  if(!shell){console.error("[NOVAAI Seller Portal] Seller workspace could not be created.");return}
  shell.hidden=false;
