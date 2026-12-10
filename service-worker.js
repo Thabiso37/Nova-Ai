@@ -1,10 +1,11 @@
-const CACHE_NAME = "novaai-market-app-v14";
+const CACHE_NAME = "novaai-market-app-v15";
 const SHELL = [
   "./",
   "./index.html",
   "./retail.html",
   "./seller-motors-houses.html?market=property",
   "./property-details.html",
+  "./motors-details.html",
   "./manifest.webmanifest",
   "./manifest-admin.webmanifest",
   "./admin.html",
@@ -80,6 +81,7 @@ self.addEventListener("fetch", event => {
           url.pathname.endsWith("/retail.html") ||
           url.pathname.endsWith("/seller-motors-houses.html") ||
           url.pathname.endsWith("/property-details.html") ||
+          url.pathname.endsWith("/motors-details.html") ||
           url.pathname.endsWith("/admin.html") ||
           url.pathname.endsWith("/sell.html") ||
           url.pathname.endsWith("/seller.html") ||
@@ -95,6 +97,7 @@ self.addEventListener("fetch", event => {
         const cached = await cache.match(request, { ignoreSearch: true });
         if (cached) return cached;
         if (url.pathname.endsWith("/property-details.html")) return (await cache.match("./property-details.html")) || Response.error();
+        if (url.pathname.endsWith("/motors-details.html")) return (await cache.match("./motors-details.html")) || Response.error();
         if (url.pathname.endsWith("/admin.html")) return (await cache.match("./admin.html")) || Response.error();
         if (url.pathname.endsWith("/sell.html")) return (await cache.match("./sell.html")) || (await cache.match("./seller.html")) || Response.error();
         if (url.pathname.endsWith("/seller.html")) return (await cache.match("./seller.html")) || (await cache.match("./sell.html")) || Response.error();
