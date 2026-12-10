@@ -775,7 +775,8 @@
   @media(max-width:380px){#cartModal .cart-page-header{height:101px!important;min-height:101px!important}}
   @media(max-width:340px){#cartModal .cart-page-header{height:148.5px!important;min-height:148.5px!important}}
   `;
-  style.textContent += '\n  /* Footer ad boards have no Explore Offer CTA or yellow button. */\n  [data-nova-ad-slot$="_footer"] .nova-footer-ad-copy a{display:none!important;visibility:hidden!important;pointer-events:none!important}\n  ';\n  document.head.appendChild(style);
+  style.textContent += '\n  /* Footer ad boards have no Explore Offer CTA or yellow button. */\n  [data-nova-ad-slot$="_footer"] .nova-footer-ad-copy a{display:none!important;visibility:hidden!important;pointer-events:none!important}\n  ';
+  document.head.appendChild(style);
   document.querySelectorAll('[data-nova-ad-slot]').forEach(el=>{
     const id=el.getAttribute('data-nova-ad-slot');
     const placement=placements.find(p=>p.slot_id===id);
