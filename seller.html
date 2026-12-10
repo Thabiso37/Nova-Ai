@@ -187,6 +187,22 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 #myProductsList .seller-property-card:nth-child(2){overflow:hidden}
 #myProductsList .seller-property-card:nth-child(2) .seller-property-body{position:relative;isolation:auto}
 #myProductsList .seller-property-card:nth-child(2) .seller-property-body::after{content:none}
+/* Four separate Seller Dashboard feature tiles */
+.seller-dashboard-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 0 18px}
+.seller-dashboard-tile{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;min-height:150px;padding:17px;text-align:left;background:#fff;border:1px solid #dce4ef;border-radius:10px;box-shadow:0 5px 18px rgba(16,40,75,.045);color:#10284b;cursor:pointer}
+.seller-dashboard-tile:hover,.seller-dashboard-tile:focus-visible{border-color:#174ea6;box-shadow:0 0 0 3px #dce9ff;outline:0}
+.seller-tile-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#edf3ff;color:#174ea6;font-size:21px;font-weight:900}
+.seller-tile-title{font-size:15px;font-weight:900}
+.seller-tile-copy{font-size:12px;line-height:1.45;color:#64748b}
+.seller-tile-link{margin-top:auto;font-size:11px;font-weight:900;color:#174ea6}
+.seller-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.seller-feature-stat{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid #e1e8f2;border-radius:9px;background:#f8faff}
+.seller-feature-stat strong{font-size:23px;color:#174ea6}.seller-feature-stat span{font-size:11px;color:#53657d;font-weight:700}
+.seller-feature-list{display:grid;gap:8px;margin:12px 0}
+.seller-feature-list>div{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e1e8f2;border-radius:8px;font-size:12px;font-weight:800}
+.seller-feature-list span{color:#64748b;font-weight:600;text-align:right}
+.seller-feature-notice{padding:14px;margin:12px 0;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;color:#1e40af;font-size:12px;line-height:1.6}
+@media(max-width:600px){.seller-dashboard-tiles{gap:9px}.seller-dashboard-tile{min-height:155px;padding:13px}.seller-tile-title{font-size:13px}.seller-tile-copy{font-size:11px}.seller-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-feature-list>div{align-items:flex-start;flex-direction:column}.seller-feature-list span{text-align:left}}
 </style>
 <link rel="stylesheet" href="seller-portal-2080.css?v=6">
 <style>#retailVideoField[hidden]{display:none!important}.seller-video-help{display:block;margin-top:6px;color:#667085;font-size:11px;line-height:1.5}.seller-video-preview{display:block;width:min(100%,280px);aspect-ratio:1/1;object-fit:contain;margin-top:10px;border-radius:12px;background:#10284b}.seller-video-preview[hidden]{display:none!important}.seller-video-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}#retailVideoProgress{width:min(100%,220px);height:9px;accent-color:#174ea6}#retailVideoStatus{font-size:12px;color:#475467}</style></head>
@@ -236,9 +252,39 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 <button type="button" onclick="openSellerPage('portalStd')">Account &amp; Sign-In</button>
 <button type="button" onclick="openSellerPage('sellerListingEditorPage')">Add Listing</button>
 <button type="button" onclick="openSellerPage('sellerModerationPage')">Product Moderation</button>
-<button type="button" onclick="openSellerPage('sellerBannerAdvertisingPage')">Banner Advertising</button>
+<button type="button" onclick="openSellerPage('sellerBannerAdvertisingPage')">Store Promotions</button>
 <button type="button" onclick="openSellerPage('sellerSupportPage')">Help &amp; Support</button>
 </nav>
+<section class="seller-dashboard-tiles" aria-label="Seller business tools">
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerAnalyticsPage')"><span class="seller-tile-icon">▥</span><span class="seller-tile-title">Business Analytics</span><span class="seller-tile-copy">Views, likes, followers, shares and popular products</span><span class="seller-tile-link">Open analytics →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerEnquiriesPage')"><span class="seller-tile-icon">✉</span><span class="seller-tile-title">Customer Enquiries</span><span class="seller-tile-copy">A dedicated space for buyer interest and follow-ups</span><span class="seller-tile-link">Open enquiries →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerBannerAdvertisingPage')"><span class="seller-tile-icon">▣</span><span class="seller-tile-title">Store Promotions</span><span class="seller-tile-copy">Promote your approved store or products</span><span class="seller-tile-link">Manage promotions →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerVerificationPage')"><span class="seller-tile-icon">✓</span><span class="seller-tile-title">Verified Seller</span><span class="seller-tile-copy">View the separate seller verification process</span><span class="seller-tile-link">View verification →</span></button>
+</section>
+<section class="seller-page-card hidden" id="sellerAnalyticsPage" aria-label="Business Analytics">
+  <h3>Business Analytics</h3>
+  <p class="seller-page-description">Your store performance overview. These are design placeholders until secure event tracking is connected; no activity figures are being invented.</p>
+  <div class="seller-feature-grid">
+    <div class="seller-feature-stat"><strong>—</strong><span>Store views</span></div><div class="seller-feature-stat"><strong>—</strong><span>Product views</span></div><div class="seller-feature-stat"><strong>—</strong><span>Likes</span></div><div class="seller-feature-stat"><strong>—</strong><span>Followers</span></div><div class="seller-feature-stat"><strong>—</strong><span>Product shares</span></div><div class="seller-feature-stat"><strong>—</strong><span>Recorded enquiries</span></div>
+  </div>
+  <h4>Product performance</h4><div class="seller-feature-list"><div>Most viewed products <span>Tracking not connected</span></div><div>Most liked products <span>Tracking not connected</span></div><div>Most shared products <span>Tracking not connected</span></div></div>
+  <p class="seller-page-description">A share action does not confirm that a recipient opened the link or made a purchase.</p>
+  <button class="btn outline" type="button" onclick="openSellerPage('sellerPublicLocationPanel')">← Back to Seller Portal</button>
+</section>
+<section class="seller-page-card hidden" id="sellerEnquiriesPage" aria-label="Customer Enquiries">
+  <h3>Customer Enquiries</h3>
+  <p class="seller-page-description">A future dedicated workspace for buyer enquiries, product interest and follow-up status.</p>
+  <div class="seller-feature-notice"><strong>Enquiry inbox not connected yet</strong><br>Buyers currently contact sellers through the existing phone and WhatsApp options. Those actions are not proof of a conversation, so this page will not show fabricated enquiries.</div>
+  <div class="seller-feature-list"><div>New enquiries <span>Not connected</span></div><div>Follow-ups <span>Not connected</span></div><div>Resolved enquiries <span>Not connected</span></div></div>
+  <button class="btn outline" type="button" onclick="openSellerPage('sellerPublicLocationPanel')">← Back to Seller Portal</button>
+</section>
+<section class="seller-page-card hidden" id="sellerVerificationPage" aria-label="Verified Seller">
+  <h3>Verified Seller</h3>
+  <p class="seller-page-description">Seller verification is separate from ordinary seller account approval and marketplace access.</p>
+  <div class="seller-feature-notice"><strong>Verification applications are not open yet</strong><br>This design does not submit identity documents or grant a verified badge. A secure application and administrator review process must be built first.</div>
+  <div class="seller-feature-list"><div>Application status <span>Not submitted</span></div><div>Review status <span>Not available</span></div><div>Verified badge <span>Not granted</span></div></div>
+  <button class="btn outline" type="button" onclick="openSellerPage('sellerPublicLocationPanel')">← Back to Seller Portal</button>
+</section>
 <section class="seller-page-card hidden" id="sellerBannerAdvertisingPage" aria-label="Banner Advertising">
   <h3>Banner Advertising</h3>
   <p class="seller-page-description">Promote an approved product or your approved store. Buyers who tap the banner go directly to the selected product or your NOVAAI store page. Ordinary listings remain free; advertising is optional and paid once per campaign.</p>
@@ -518,7 +564,7 @@ function resizeSellerSupportFrame() {
 window.addEventListener("resize", resizeSellerSupportFrame);
 
 function openSellerPage(id) {
-  const validPages = ["sellerPublicLocationPanel","marketplaceAccessStatus","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerBannerAdvertisingPage","sellerSupportPage"];
+  const validPages = ["sellerPublicLocationPanel","marketplaceAccessStatus","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerBannerAdvertisingPage","sellerSupportPage","sellerAnalyticsPage","sellerEnquiriesPage","sellerVerificationPage"];
   if (!validPages.includes(id)) return;
   const inventoryPanel = document.getElementById("sellerInventoryPanel");
   const inventoryPage = ["sellerListingEditorPage","sellerModerationPage"].includes(id);
@@ -531,6 +577,10 @@ function openSellerPage(id) {
   document.getElementById("sellerListingEditorPage").classList.toggle("hidden", id !== "sellerListingEditorPage");
   document.getElementById("sellerModerationPage").classList.toggle("hidden", id !== "sellerModerationPage");
   document.getElementById("sellerBannerAdvertisingPage").classList.toggle("hidden", id !== "sellerBannerAdvertisingPage");
+  document.getElementById("sellerAnalyticsPage").classList.toggle("hidden", id !== "sellerAnalyticsPage");
+  document.getElementById("sellerEnquiriesPage").classList.toggle("hidden", id !== "sellerEnquiriesPage");
+  document.getElementById("sellerVerificationPage").classList.toggle("hidden", id !== "sellerVerificationPage");
+  document.querySelector(".seller-dashboard-tiles").classList.toggle("hidden", ["sellerSupportPage","sellerAnalyticsPage","sellerEnquiriesPage","sellerVerificationPage","sellerBannerAdvertisingPage","sellerListingEditorPage","sellerModerationPage","sellerAccountPanel","marketplaceAccessStatus","sellerPublicLocationPanel"].includes(id) && id !== "sellerPublicLocationPanel");
   document.getElementById("sellerSupportPage").classList.toggle("hidden", id !== "sellerSupportPage");
   document.getElementById("portalStd").classList.toggle("hidden", id === "sellerSupportPage");
   if (id === "sellerSupportPage") resizeSellerSupportFrame();
