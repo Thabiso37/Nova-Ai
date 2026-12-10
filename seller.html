@@ -802,7 +802,10 @@ function updateUser(u) {
     // so returning sellers never see every old panel expanded beneath the dashboard.
     if (window.NOVAAISeller2080 && typeof window.NOVAAISeller2080.refresh === "function") {
       window.NOVAAISeller2080.refresh();
-    } else if (user && storeData && typeof window.openSellerPage === "function") {
+    }
+    // The legacy workspace must never restore a remembered child panel for an
+    // authenticated seller. Re-apply the dashboard state after the shell refresh.
+    if (user && storeData && typeof window.openSellerPage === "function") {
       window.openSellerPage("dashboard");
     }
     window.hideNOVAAISellerEntrySplash?.();
@@ -1645,7 +1648,7 @@ sb.auth.getSession().then(({data,error}) => {
 
 </script>
 <script src="seller-location.js?v=2"></script>
-<script src="seller-portal-2080-ui.js?v=12" onload="window.NOVAAISeller2080?.refresh?.()" onerror="if(window.openSellerPage)window.openSellerPage('dashboard')"></script>
+<script src="seller-portal-2080-ui.js?v=13" onload="window.NOVAAISeller2080?.refresh?.();if(window.openSellerPage)window.openSellerPage('dashboard')" onerror="if(window.openSellerPage)window.openSellerPage('dashboard')"></script>
 
 
 <script>
