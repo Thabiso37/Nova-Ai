@@ -197,6 +197,11 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 .seller-feature-notice{padding:14px;margin:12px 0;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;color:#1e40af;font-size:12px;line-height:1.6}
 @media(max-width:600px){.seller-dashboard-tiles{gap:9px}.seller-dashboard-tile{min-height:155px;padding:13px}.seller-tile-title{font-size:13px}.seller-tile-copy{font-size:11px}.seller-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-feature-list>div{align-items:flex-start;flex-direction:column}.seller-feature-list span{text-align:left}}
 </style>
+<style>/* Feature destinations occupy one clean page card at a time. */
+#portalStd.seller-page-host{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+#portalStd.seller-page-host>#sellerAccountPanel,#portalStd.seller-page-host>#sellerInventoryPanel{width:100%;min-width:0}
+#sellerInventoryHeading,#sellerInventoryTabs{display:none!important}
+</style>
 <style>#sellerAccountPanel{display:none!important}#sellerAccountPanel.seller-account-visible{display:block!important}</style>
 <!-- The legacy 2080 shell stylesheet is intentionally not loaded; this page uses its native two-column dashboard. -->
 <style>#retailVideoField[hidden]{display:none!important}.seller-video-help{display:block;margin-top:6px;color:#667085;font-size:11px;line-height:1.5}.seller-video-preview{display:block;width:min(100%,280px);aspect-ratio:1/1;object-fit:contain;margin-top:10px;border-radius:12px;background:#10284b}.seller-video-preview[hidden]{display:none!important}.seller-video-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}#retailVideoProgress{width:min(100%,220px);height:9px;accent-color:#174ea6}#retailVideoStatus{font-size:12px;color:#475467}</style><style id="seller-portal-consistent-layout">
@@ -617,26 +622,39 @@ window.addEventListener("resize", resizeSellerSupportFrame);
 function openSellerPage(id) {
   const validPages = ["dashboard","sellerPublicLocationPanel","marketplaceAccessStatus","portalStd","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerBannerAdvertisingPage","sellerSupportPage","sellerAnalyticsPage","sellerEnquiriesPage","sellerVerificationPage"];
   if (!validPages.includes(id)) return;
-  const inventoryPanel = document.getElementById("sellerInventoryPanel");
-  const inventoryPage = ["sellerListingEditorPage","sellerModerationPage"].includes(id);
+
   const dashboard = id === "dashboard";
+  const inventoryPage = ["sellerListingEditorPage","sellerModerationPage"].includes(id);
   const accountPage = ["portalStd","sellerAccountPanel"].includes(id);
-  document.getElementById("sellerPublicLocationPanel").classList.toggle("hidden", dashboard || id !== "sellerPublicLocationPanel");
-  document.getElementById("marketplaceAccessStatus").classList.toggle("hidden", dashboard || id !== "marketplaceAccessStatus");
+  const portalHost = document.getElementById("portalStd");
+
+  // The account and inventory workspaces share a parent, but only one is
+  // visible at a time. Keep every feature behind its own dashboard card.
+  portalHost.classList.toggle("hidden", !(accountPage || inventoryPage));
+  portalHost.classList.toggle("seller-page-host", accountPage || inventoryPage);
   document.getElementById("sellerAccountPanel").classList.toggle("hidden", !accountPage);
   document.getElementById("sellerAccountPanel").classList.toggle("seller-account-visible", accountPage);
-  inventoryPanel.classList.toggle("hidden", !inventoryPage);
-  document.getElementById("sellerInventoryHeading").classList.toggle("hidden", !inventoryPage);
-  document.getElementById("sellerInventoryTabs").classList.toggle("hidden", !inventoryPage);
+  document.getElementById("sellerInventoryPanel").classList.toggle("hidden", !inventoryPage);
+
+  document.getElementById("sellerPublicLocationPanel").classList.toggle("hidden", id !== "sellerPublicLocationPanel");
+  document.getElementById("marketplaceAccessStatus").classList.toggle("hidden", id !== "marketplaceAccessStatus");
   document.getElementById("sellerListingEditorPage").classList.toggle("hidden", id !== "sellerListingEditorPage");
   document.getElementById("sellerModerationPage").classList.toggle("hidden", id !== "sellerModerationPage");
   document.getElementById("sellerBannerAdvertisingPage").classList.toggle("hidden", id !== "sellerBannerAdvertisingPage");
   document.getElementById("sellerAnalyticsPage").classList.toggle("hidden", id !== "sellerAnalyticsPage");
   document.getElementById("sellerEnquiriesPage").classList.toggle("hidden", id !== "sellerEnquiriesPage");
   document.getElementById("sellerVerificationPage").classList.toggle("hidden", id !== "sellerVerificationPage");
-  document.querySelectorAll(".seller-dashboard-tiles").forEach(function(grid){grid.classList.toggle("hidden", !dashboard);});
   document.getElementById("sellerSupportPage").classList.toggle("hidden", id !== "sellerSupportPage");
-  document.getElementById("portalStd").classList.toggle("hidden", !accountPage);
+
+  // The dashboard is the only place that shows the feature cards. The old
+  // inventory tabs are intentionally hidden: Add Listing and Moderation are
+  // separate destinations with their own page cards.
+  document.querySelectorAll(".seller-dashboard-tiles").forEach(function(grid) {
+    grid.classList.toggle("hidden", !dashboard);
+  });
+  document.getElementById("sellerInventoryHeading").classList.add("hidden");
+  document.getElementById("sellerInventoryTabs").classList.add("hidden");
+
   if (id === "sellerSupportPage") resizeSellerSupportFrame();
   if (dashboard) {
     document.getElementById("sellerWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
@@ -644,7 +662,6 @@ function openSellerPage(id) {
   }
   const target = document.getElementById(accountPage ? "sellerAccountPanel" : id);
   if (target) target.scrollIntoView({behavior:"smooth",block:"start"});
-  if (accountPage) window.NOVAAISeller2080?.navigate("account");
 }
 
 // Mobile browsers can restore an old seller-page snapshot from the back-forward
