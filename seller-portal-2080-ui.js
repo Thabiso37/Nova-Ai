@@ -28,7 +28,7 @@ function createShell(){
  const workspace=$("sellerWorkspace");if(workspace){workspace.classList.add("hidden")}
  $("sp2080OpenAuth").addEventListener("click",()=>{
   navigate("account");
-  const account=$("sellerAccountPanel");account?.classList.remove("hidden");
+  const account=$("sellerAccountPanel");account?.classList.remove("hidden");account?.classList.add("seller-account-visible");
   const focusAuth=()=>{const form=$("authForm"),email=$("email");form?.scrollIntoView({behavior:"smooth",block:"center"});email?.focus({preventScroll:true})};
   if(typeof requestAnimationFrame==="function")requestAnimationFrame(focusAuth);else focusAuth();
  });
@@ -62,10 +62,10 @@ function navigate(id){
  const location=$("sellerPublicLocationPanel"),access=$("marketplaceAccessStatus"),account=$("sellerAccountPanel"),advertising=$("sellerBannerAdvertisingPage");
  inventory?.classList.add("hidden");heading?.classList.add("hidden");tabs?.classList.add("hidden");
  editor?.classList.add("hidden");moderation?.classList.add("hidden");orders?.classList.add("hidden");
- location?.classList.add("hidden");access?.classList.add("hidden");account?.classList.add("hidden");advertising?.classList.add("hidden");
+ location?.classList.add("hidden");access?.classList.add("hidden");account?.classList.add("hidden");account?.classList.remove("seller-account-visible");advertising?.classList.add("hidden");
  if(id==="store"){location?.classList.remove("hidden");if(typeof window.loadSellerPublicLocation==="function")window.loadSellerPublicLocation().catch(error=>console.error("[NOVAAI Seller Portal 2080 location refresh]",error));}
  if(id==="access")access?.classList.remove("hidden");
- if(id==="account")account?.classList.remove("hidden");
+ if(id==="account"){account?.classList.remove("hidden");account?.classList.add("seller-account-visible");}
  if(id==="advertising")advertising?.classList.remove("hidden");
  if(id==="listings"){
   inventory?.classList.remove("hidden");heading?.classList.remove("hidden");tabs?.classList.remove("hidden");
