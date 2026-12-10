@@ -267,6 +267,16 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
    whenever a feature destination is opened. */
 #sellerWorkspace .seller-dashboard-tiles.hidden{display:none!important}
 #sellerWorkspace .seller-dashboard-tiles:not(.hidden){display:grid!important}
+
+#sellerWorkspace .seller-page-back{
+  display:inline-flex;align-items:center;gap:9px;
+  min-height:42px;margin:0 0 18px;padding:9px 15px;
+  border:1px solid rgba(255,255,255,.22);border-radius:12px;
+  background:#102b50;color:#fff;font:600 14px/1.2 inherit;
+  cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.12)
+}
+#sellerWorkspace .seller-page-back span{font-size:21px;line-height:1}
+#sellerWorkspace .seller-page-back:focus-visible{outline:3px solid #f4cf35;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -667,7 +677,20 @@ function openSellerPage(id) {
     return;
   }
   const target = document.getElementById(accountPage ? "sellerAccountPanel" : id);
-  if (target) target.scrollIntoView({behavior:"smooth",block:"start"});
+  if (target) {
+    // Give every dashboard destination its own clear route back to the cards.
+    let backButton = target.querySelector(":scope > .seller-page-back");
+    if (!backButton) {
+      backButton = document.createElement("button");
+      backButton.type = "button";
+      backButton.className = "seller-page-back";
+      backButton.setAttribute("aria-label", "Back to seller dashboard");
+      backButton.innerHTML = '<span aria-hidden="true">←</span> Back to dashboard';
+      backButton.addEventListener("click", function() { openSellerPage("dashboard"); });
+      target.insertBefore(backButton, target.firstChild);
+    }
+    target.scrollIntoView({behavior:"smooth",block:"start"});
+  }
 }
 
 // Mobile browsers can restore an old seller-page snapshot from the back-forward
