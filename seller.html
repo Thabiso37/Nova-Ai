@@ -622,7 +622,8 @@ function chooseMarketplace(market) {
       document.getElementById("authPanelTitle").textContent = "Seller Sign-In · " + marketplaceLabels[market];
     }
   } else if (user && storeData) {
-    openSellerPage("sellerPublicLocationPanel");
+    // A returning seller must land on the dashboard, not the legacy location panel.
+    openSellerPage("dashboard");
   } else {
     openSellerPage("dashboard");
     document.getElementById("sellerPublicLocationPanel").classList.add("hidden");
