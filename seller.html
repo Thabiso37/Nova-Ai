@@ -614,7 +614,7 @@ function chooseMarketplace(market) {
   // and produce an apparently blank white page.
   const sellerPortal = window.NOVAAISeller2080;
   if (sellerPortal && typeof sellerPortal.navigate === "function") {
-    sellerPortal.navigate(user && storeData ? "store" : "account");
+    sellerPortal.navigate(user && storeData ? "store" : "dashboard");
     if (!user) {
       document.getElementById("sellerAccountPanel")?.classList.remove("hidden");
       document.getElementById("authPanelTitle").textContent = "Seller Sign-In · " + marketplaceLabels[market];
@@ -622,6 +622,7 @@ function chooseMarketplace(market) {
   } else if (user && storeData) {
     openSellerPage("sellerPublicLocationPanel");
   } else {
+    openSellerPage("dashboard");
     document.getElementById("sellerPublicLocationPanel").classList.add("hidden");
     document.getElementById("marketplaceAccessStatus").classList.add("hidden");
     document.getElementById("sellerAccountPanel").classList.remove("hidden");
