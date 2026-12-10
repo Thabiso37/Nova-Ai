@@ -248,7 +248,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 <div id="sellerWorkspace" class="hidden">
   <div class="selected-market-bar"><div><small>Selected seller marketplace</small><strong id="selectedMarketLabel">Retail Seller</strong></div><button class="btn outline" id="changeMarketplaceButton" type="button" onclick="returnToMarketplaceSelection()">← Change marketplace</button></div>
 <section class="seller-dashboard-tiles seller-navigation-tiles" aria-label="Seller portal navigation">
-  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('dashboard')"><span class="seller-tile-icon">⌖</span><span class="seller-tile-title">Public Location</span><span class="seller-tile-copy">Manage the public location details shown with your store.</span><span class="seller-tile-link">Open public location →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerPublicLocationPanel')"><span class="seller-tile-icon">⌖</span><span class="seller-tile-title">Public Location</span><span class="seller-tile-copy">Manage the public location details shown with your store.</span><span class="seller-tile-link">Open public location →</span></button>
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('marketplaceAccessStatus')"><span class="seller-tile-icon">▦</span><span class="seller-tile-title">Marketplace Access</span><span class="seller-tile-copy">View your seller marketplace access and approval status.</span><span class="seller-tile-link">View access →</span></button>
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('portalStd')"><span class="seller-tile-icon">♙</span><span class="seller-tile-title">Account &amp; Sign-In</span><span class="seller-tile-copy">Sign in and manage your seller account.</span><span class="seller-tile-link">Open account →</span></button>
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerListingEditorPage')"><span class="seller-tile-icon">＋</span><span class="seller-tile-title">Add Listing</span><span class="seller-tile-copy">Create and manage listings for your selected marketplace.</span><span class="seller-tile-link">Add a listing →</span></button>
@@ -259,7 +259,6 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 <section class="seller-dashboard-tiles" aria-label="Seller business tools">
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerAnalyticsPage')"><span class="seller-tile-icon">▥</span><span class="seller-tile-title">Business Analytics</span><span class="seller-tile-copy">Views, likes, followers, shares and popular products</span><span class="seller-tile-link">Open analytics →</span></button>
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerEnquiriesPage')"><span class="seller-tile-icon">✉</span><span class="seller-tile-title">Customer Enquiries</span><span class="seller-tile-copy">A dedicated space for buyer interest and follow-ups</span><span class="seller-tile-link">Open enquiries →</span></button>
-  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerBannerAdvertisingPage')"><span class="seller-tile-icon">▣</span><span class="seller-tile-title">Store Promotions</span><span class="seller-tile-copy">Promote your approved store or products</span><span class="seller-tile-link">Manage promotions →</span></button>
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerVerificationPage')"><span class="seller-tile-icon">✓</span><span class="seller-tile-title">Verified Seller</span><span class="seller-tile-copy">View the separate seller verification process</span><span class="seller-tile-link">View verification →</span></button>
 </section>
 <section class="seller-page-card hidden" id="sellerAnalyticsPage" aria-label="Business Analytics">
@@ -311,7 +310,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
   <div id="sellerEftInstructions" class="notice" hidden style="margin-top:12px;background:#effaf4;border-color:#a7e3c1;color:#14532d"></div>
   <p class="seller-page-description">Advertising is paid by once-off EFT / PayShap. Your advert is not published when you make payment: NOVAAI first verifies cleared funds, then Admin reviews and approves the campaign. Campaigns end automatically when their paid period expires.</p>
 </section>
-<div class="panel" id="sellerPublicLocationPanel" style="margin:14px 0">
+<div class="panel hidden" id="sellerPublicLocationPanel" style="margin:14px 0">
 <h3>Public seller location</h3>
 <div class="grid">
 <div class="field"><label for="sellerLocProvince">Province</label><select id="sellerLocProvince"><option value="">Select province</option><option>Eastern Cape</option><option>Free State</option><option>Gauteng</option><option>KwaZulu-Natal</option><option>Limpopo</option><option>Mpumalanga</option><option>Northern Cape</option><option>North West</option><option>Western Cape</option></select></div>
@@ -325,14 +324,14 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 <button class="btn" type="button" id="sellerLocSave">Save public location</button>
 <div id="sellerLocStatus" class="msg" aria-live="polite"></div></div>
 
-<div class="panel" id="marketplaceAccessStatus">
+<div class="panel hidden" id="marketplaceAccessStatus">
   <h3>Primary marketplace application</h3>
   <p class="muted">Your account is assigned to one marketplace only. The administrator reviews that application.</p>
   <div id="marketplaceAccessRecords">Sign in to view marketplace permissions.</div>
 </div>
 
 <!-- STANDARD SELLER PORTAL -->
-<div id="portalStd" class="grid">
+<div id="portalStd" class="grid hidden">
   <div class="panel" id="sellerAccountPanel">
     <h3 id="authPanelTitle">🔐 Seller Sign-In & Registration</h3>
     <div class="notice">Choose ONE primary marketplace above. Your seller application and portal access are restricted to that marketplace, subject to administrator approval.</div>
@@ -382,7 +381,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
     </div>
   </div>
 
-  <div class="panel" id="sellerInventoryPanel">
+  <div class="panel hidden" id="sellerInventoryPanel">
     <!-- One primary marketplace per seller account -->
     <h3 id="sellerInventoryHeading">Manage your seller inventory</h3>
     <div class="tabs" id="sellerInventoryTabs" role="tablist" aria-label="Assigned marketplace inventory">
@@ -390,7 +389,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
       <button class="tab" type="button" id="marketMotorsTab" onclick="setListingMarket('motors')">My Motor Listings</button>
       <button class="tab" type="button" id="marketPropertyTab" onclick="setListingMarket('property')">My Property Listings</button>
     </div>
-    <section class="seller-page-card" id="sellerListingEditorPage"><h3 id="listingFormTitle">My Shop Listings · Publish a retail product</h3>
+    <section class="seller-page-card hidden" id="sellerListingEditorPage"><h3 id="listingFormTitle">My Shop Listings · Publish a retail product</h3>
 
     <form id="sellerForm">
       <div class="field">
@@ -433,7 +432,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
     </form></section>
 
     <!-- LISTINGS ARE GROUPED BY MARKETPLACE BELOW -->
-    <section class="seller-page-card" id="sellerModerationPage"><h3 id="myMarketplaceListingsHeading" style="margin-top:0;">Product Moderation · My Seller Listings</h3><p class="seller-page-description">Review submitted listings and administrator approval statuses. Existing listing controls are retained.</p>
+    <section class="seller-page-card hidden" id="sellerModerationPage"><h3 id="myMarketplaceListingsHeading" style="margin-top:0;">Product Moderation · My Seller Listings</h3><p class="seller-page-description">Review submitted listings and administrator approval statuses. Existing listing controls are retained.</p>
 
     <div id="myProductsMsg" class="msg">
       Sign in to view items.
