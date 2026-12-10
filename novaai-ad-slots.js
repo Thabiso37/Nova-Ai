@@ -499,7 +499,12 @@
           if(descNode)descNode.textContent='';
         }
         if(linkNode){
-          if(id!=='cart_banner'){
+          if(isFooterSlot){
+            // Footer boards show the campaign artwork and message only: no CTA label or yellow button.
+            linkNode.textContent='';
+            linkNode.setAttribute('aria-hidden','true');
+            linkNode.removeAttribute('data-nova-ad-destination-link');
+          }else if(id!=='cart_banner'){
             linkNode.textContent=String(c.cta_text||'Explore offer →').slice(0,36);
             linkNode.removeAttribute('data-nova-ad-destination-link');
             linkNode.removeAttribute('aria-label');
@@ -770,7 +775,7 @@
   @media(max-width:380px){#cartModal .cart-page-header{height:101px!important;min-height:101px!important}}
   @media(max-width:340px){#cartModal .cart-page-header{height:148.5px!important;min-height:148.5px!important}}
   `;
-  document.head.appendChild(style);
+  style.textContent += '\n  /* Footer ad boards have no Explore Offer CTA or yellow button. */\n  [data-nova-ad-slot$="_footer"] .nova-footer-ad-copy a{display:none!important;visibility:hidden!important;pointer-events:none!important}\n  ';\n  document.head.appendChild(style);
   document.querySelectorAll('[data-nova-ad-slot]').forEach(el=>{
     const id=el.getAttribute('data-nova-ad-slot');
     const placement=placements.find(p=>p.slot_id===id);
