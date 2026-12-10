@@ -236,3 +236,25 @@ body.sp2080 #sp2080Tiles.sp2080-tiles>.sp2080-tile .sp-arrow{
   body.sp2080 #sp2080Tiles.sp2080-tiles>.sp2080-tile b{font-size:12px}
   body.sp2080 #sp2080Tiles.sp2080-tiles>.sp2080-tile small{font-size:10px}
 }
+
+
+/* Seller growth tools — design-only preview cards; no new data collection or actions. */
+body.sp2080 .sp2080-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+body.sp2080 .sp2080-metric{min-width:0;padding:16px;border:1px solid #d7e2f0;border-radius:12px;background:linear-gradient(145deg,#fff,#f7faff);box-shadow:0 4px 13px #10284b0a}
+body.sp2080 .sp2080-metric small,body.sp2080 .sp2080-metric span{display:block;color:#64748b;font-size:11px}
+body.sp2080 .sp2080-metric strong{display:block;margin:9px 0;color:#075be8;font-size:28px;line-height:1}
+body.sp2080 .sp2080-content-inner{margin-top:18px;padding:16px;border:1px solid #d7e2f0;border-radius:12px;background:#fbfdff}
+body.sp2080 .sp2080-content-inner h3{margin:0 0 12px;font-size:15px}
+body.sp2080 .sp2080-placeholder-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #e5ebf4;font-size:12px;color:#33445d}
+body.sp2080 .sp2080-placeholder-row b{color:#64748b;font-size:11px;text-align:right}
+body.sp2080 .sp2080-design-note{margin-top:14px;padding:10px 12px;border-radius:8px;background:#fff8e5;color:#76530a!important;font-size:11px}
+body.sp2080 .sp2080-feature-banner{display:flex;align-items:center;gap:13px;margin:18px 0;padding:17px;border:1px solid #d5e2f2;border-left:4px solid #075be8;border-radius:13px;background:linear-gradient(120deg,#fff,#f5f9ff)}
+body.sp2080 .sp2080-feature-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:12px;background:#e8f1ff;color:#075be8;font-size:23px;font-weight:900}
+body.sp2080 .sp2080-feature-banner strong,body.sp2080 .sp2080-feature-banner small{display:block}
+body.sp2080 .sp2080-feature-banner strong{color:#10284b;font-size:14px}
+body.sp2080 .sp2080-feature-banner small{margin-top:4px;color:#64748b;font-size:11px;line-height:1.5}
+body.sp2080 .sp2080-status-pill{margin-left:auto;padding:6px 9px;border-radius:20px;background:#fff2c7;color:#76530a;font-size:10px;font-weight:800;white-space:nowrap}
+body.sp2080 .sp2080-empty-panel{padding:18px;border:1px dashed #b9cbe2;border-radius:12px;background:#fbfdff}
+body.sp2080 .sp2080-empty-panel strong{color:#10284b;font-size:13px}
+body.sp2080 .sp2080-empty-panel p{margin:7px 0 0;font-size:12px;line-height:1.6}
+@media(max-width:760px){body.sp2080 .sp2080-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}body.sp2080 .sp2080-metric{padding:13px}body.sp2080 .sp2080-metric strong{font-size:24px}body.sp2080 .sp2080-feature-banner{padding:13px;gap:9px}body.sp2080 .sp2080-status-pill{font-size:9px;padding:5px 7px}}
