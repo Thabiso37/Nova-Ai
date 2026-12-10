@@ -247,7 +247,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 <div id="sellerWorkspace" class="hidden">
   <div class="selected-market-bar"><div><small>Selected seller marketplace</small><strong id="selectedMarketLabel">Retail Seller</strong></div><button class="btn outline" id="changeMarketplaceButton" type="button" onclick="returnToMarketplaceSelection()">← Change marketplace</button></div>
 <section class="seller-dashboard-tiles seller-navigation-tiles" aria-label="Seller portal navigation">
-  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerPublicLocationPanel')"><span class="seller-tile-icon">⌖</span><span class="seller-tile-title">Public Location</span><span class="seller-tile-copy">Manage the public location details shown with your store.</span><span class="seller-tile-link">Open public location →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('dashboard')"><span class="seller-tile-icon">⌖</span><span class="seller-tile-title">Public Location</span><span class="seller-tile-copy">Manage the public location details shown with your store.</span><span class="seller-tile-link">Open public location →</span></button>
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('marketplaceAccessStatus')"><span class="seller-tile-icon">▦</span><span class="seller-tile-title">Marketplace Access</span><span class="seller-tile-copy">View your seller marketplace access and approval status.</span><span class="seller-tile-link">View access →</span></button>
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('portalStd')"><span class="seller-tile-icon">♙</span><span class="seller-tile-title">Account &amp; Sign-In</span><span class="seller-tile-copy">Sign in and manage your seller account.</span><span class="seller-tile-link">Open account →</span></button>
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerListingEditorPage')"><span class="seller-tile-icon">＋</span><span class="seller-tile-title">Add Listing</span><span class="seller-tile-copy">Create and manage listings for your selected marketplace.</span><span class="seller-tile-link">Add a listing →</span></button>
@@ -269,21 +269,21 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
   </div>
   <h4>Product performance</h4><div class="seller-feature-list"><div>Most viewed products <span>Tracking not connected</span></div><div>Most liked products <span>Tracking not connected</span></div><div>Most shared products <span>Tracking not connected</span></div></div>
   <p class="seller-page-description">A share action does not confirm that a recipient opened the link or made a purchase.</p>
-  <button class="btn outline" type="button" onclick="openSellerPage('sellerPublicLocationPanel')">← Back to Seller Portal</button>
+  <button class="btn outline" type="button" onclick="openSellerPage('dashboard')">← Back to Seller Portal</button>
 </section>
 <section class="seller-page-card hidden" id="sellerEnquiriesPage" aria-label="Customer Enquiries">
   <h3>Customer Enquiries</h3>
   <p class="seller-page-description">A future dedicated workspace for buyer enquiries, product interest and follow-up status.</p>
   <div class="seller-feature-notice"><strong>Enquiry inbox not connected yet</strong><br>Buyers currently contact sellers through the existing phone and WhatsApp options. Those actions are not proof of a conversation, so this page will not show fabricated enquiries.</div>
   <div class="seller-feature-list"><div>New enquiries <span>Not connected</span></div><div>Follow-ups <span>Not connected</span></div><div>Resolved enquiries <span>Not connected</span></div></div>
-  <button class="btn outline" type="button" onclick="openSellerPage('sellerPublicLocationPanel')">← Back to Seller Portal</button>
+  <button class="btn outline" type="button" onclick="openSellerPage('dashboard')">← Back to Seller Portal</button>
 </section>
 <section class="seller-page-card hidden" id="sellerVerificationPage" aria-label="Verified Seller">
   <h3>Verified Seller</h3>
   <p class="seller-page-description">Seller verification is separate from ordinary seller account approval and marketplace access.</p>
   <div class="seller-feature-notice"><strong>Verification applications are not open yet</strong><br>This design does not submit identity documents or grant a verified badge. A secure application and administrator review process must be built first.</div>
   <div class="seller-feature-list"><div>Application status <span>Not submitted</span></div><div>Review status <span>Not available</span></div><div>Verified badge <span>Not granted</span></div></div>
-  <button class="btn outline" type="button" onclick="openSellerPage('sellerPublicLocationPanel')">← Back to Seller Portal</button>
+  <button class="btn outline" type="button" onclick="openSellerPage('dashboard')">← Back to Seller Portal</button>
 </section>
 <section class="seller-page-card hidden" id="sellerBannerAdvertisingPage" aria-label="Banner Advertising">
   <h3>Banner Advertising</h3>
@@ -445,7 +445,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 </div>
 <section class="seller-page-card hidden" id="sellerSupportPage" aria-label="NOVAAI Support Centre" style="padding:0;border-radius:0;overflow:hidden">
   <div class="seller-support-backbar" style="display:flex;align-items:center;justify-content:flex-start;padding:12px 14px;background:#f3f6fb;border-bottom:1px solid #dbe3ef;min-height:56px">
-    <button type="button" onclick="openSellerPage('sellerPublicLocationPanel')" aria-label="Back to Seller Portal" style="display:inline-flex;align-items:center;gap:8px;border:1px solid #dbe3ef;border-radius:6px;background:#fff;color:#10284b;padding:10px 14px;font-size:14px;font-weight:800;cursor:pointer">
+    <button type="button" onclick="openSellerPage('dashboard')" aria-label="Back to Seller Portal" style="display:inline-flex;align-items:center;gap:8px;border:1px solid #dbe3ef;border-radius:6px;background:#fff;color:#10284b;padding:10px 14px;font-size:14px;font-weight:800;cursor:pointer">
       <span aria-hidden="true" style="font-size:20px;line-height:1">←</span>
       <span>Back to Seller Portal</span>
     </button>
@@ -562,13 +562,14 @@ function resizeSellerSupportFrame() {
 window.addEventListener("resize", resizeSellerSupportFrame);
 
 function openSellerPage(id) {
-  const validPages = ["sellerPublicLocationPanel","marketplaceAccessStatus","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerBannerAdvertisingPage","sellerSupportPage","sellerAnalyticsPage","sellerEnquiriesPage","sellerVerificationPage"];
+  const validPages = ["dashboard","sellerPublicLocationPanel","marketplaceAccessStatus","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerBannerAdvertisingPage","sellerSupportPage","sellerAnalyticsPage","sellerEnquiriesPage","sellerVerificationPage"];
   if (!validPages.includes(id)) return;
   const inventoryPanel = document.getElementById("sellerInventoryPanel");
   const inventoryPage = ["sellerListingEditorPage","sellerModerationPage"].includes(id);
-  document.getElementById("sellerPublicLocationPanel").classList.toggle("hidden", id !== "sellerPublicLocationPanel");
-  document.getElementById("marketplaceAccessStatus").classList.toggle("hidden", id !== "marketplaceAccessStatus");
-  document.getElementById("sellerAccountPanel").classList.toggle("hidden", id !== "sellerAccountPanel");
+  const dashboard = id === "dashboard";
+  document.getElementById("sellerPublicLocationPanel").classList.toggle("hidden", dashboard || id !== "sellerPublicLocationPanel");
+  document.getElementById("marketplaceAccessStatus").classList.toggle("hidden", dashboard || id !== "marketplaceAccessStatus");
+  document.getElementById("sellerAccountPanel").classList.toggle("hidden", dashboard || id !== "sellerAccountPanel");
   inventoryPanel.classList.toggle("hidden", !inventoryPage);
   document.getElementById("sellerInventoryHeading").classList.toggle("hidden", !inventoryPage);
   document.getElementById("sellerInventoryTabs").classList.toggle("hidden", !inventoryPage);
@@ -578,10 +579,14 @@ function openSellerPage(id) {
   document.getElementById("sellerAnalyticsPage").classList.toggle("hidden", id !== "sellerAnalyticsPage");
   document.getElementById("sellerEnquiriesPage").classList.toggle("hidden", id !== "sellerEnquiriesPage");
   document.getElementById("sellerVerificationPage").classList.toggle("hidden", id !== "sellerVerificationPage");
-  document.querySelectorAll(".seller-dashboard-tiles").forEach(function(grid){grid.classList.toggle("hidden", id !== "sellerPublicLocationPanel");});
+  document.querySelectorAll(".seller-dashboard-tiles").forEach(function(grid){grid.classList.toggle("hidden", !dashboard);});
   document.getElementById("sellerSupportPage").classList.toggle("hidden", id !== "sellerSupportPage");
   document.getElementById("portalStd").classList.toggle("hidden", id === "sellerSupportPage");
   if (id === "sellerSupportPage") resizeSellerSupportFrame();
+  if (dashboard) {
+    document.getElementById("sellerWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
   const target = document.getElementById(id);
   if (target) target.scrollIntoView({behavior:"smooth",block:"start"});
   if (id === "sellerAccountPanel") window.NOVAAISeller2080?.navigate("account");
