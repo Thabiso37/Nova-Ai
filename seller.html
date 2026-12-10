@@ -562,14 +562,15 @@ function resizeSellerSupportFrame() {
 window.addEventListener("resize", resizeSellerSupportFrame);
 
 function openSellerPage(id) {
-  const validPages = ["dashboard","sellerPublicLocationPanel","marketplaceAccessStatus","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerBannerAdvertisingPage","sellerSupportPage","sellerAnalyticsPage","sellerEnquiriesPage","sellerVerificationPage"];
+  const validPages = ["dashboard","sellerPublicLocationPanel","marketplaceAccessStatus","portalStd","sellerAccountPanel","sellerListingEditorPage","sellerModerationPage","sellerBannerAdvertisingPage","sellerSupportPage","sellerAnalyticsPage","sellerEnquiriesPage","sellerVerificationPage"];
   if (!validPages.includes(id)) return;
   const inventoryPanel = document.getElementById("sellerInventoryPanel");
   const inventoryPage = ["sellerListingEditorPage","sellerModerationPage"].includes(id);
   const dashboard = id === "dashboard";
+  const accountPage = ["portalStd","sellerAccountPanel"].includes(id);
   document.getElementById("sellerPublicLocationPanel").classList.toggle("hidden", dashboard || id !== "sellerPublicLocationPanel");
   document.getElementById("marketplaceAccessStatus").classList.toggle("hidden", dashboard || id !== "marketplaceAccessStatus");
-  document.getElementById("sellerAccountPanel").classList.toggle("hidden", dashboard || id !== "sellerAccountPanel");
+  document.getElementById("sellerAccountPanel").classList.toggle("hidden", !accountPage);
   inventoryPanel.classList.toggle("hidden", !inventoryPage);
   document.getElementById("sellerInventoryHeading").classList.toggle("hidden", !inventoryPage);
   document.getElementById("sellerInventoryTabs").classList.toggle("hidden", !inventoryPage);
@@ -581,15 +582,15 @@ function openSellerPage(id) {
   document.getElementById("sellerVerificationPage").classList.toggle("hidden", id !== "sellerVerificationPage");
   document.querySelectorAll(".seller-dashboard-tiles").forEach(function(grid){grid.classList.toggle("hidden", !dashboard);});
   document.getElementById("sellerSupportPage").classList.toggle("hidden", id !== "sellerSupportPage");
-  document.getElementById("portalStd").classList.toggle("hidden", id === "sellerSupportPage");
+  document.getElementById("portalStd").classList.toggle("hidden", !accountPage);
   if (id === "sellerSupportPage") resizeSellerSupportFrame();
   if (dashboard) {
     document.getElementById("sellerWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
     return;
   }
-  const target = document.getElementById(id);
+  const target = document.getElementById(accountPage ? "sellerAccountPanel" : id);
   if (target) target.scrollIntoView({behavior:"smooth",block:"start"});
-  if (id === "sellerAccountPanel") window.NOVAAISeller2080?.navigate("account");
+  if (accountPage) window.NOVAAISeller2080?.navigate("account");
 }
 function chooseMarketplace(market) {
   if (!Object.prototype.hasOwnProperty.call(marketplaceLabels, market)) return;
