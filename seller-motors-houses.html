@@ -554,6 +554,47 @@ body.motors-mode #productGrid>.vehicle-card .vehicle-seller{
   body.motors-mode #productGrid>.vehicle-card>.vehicle-card-body{min-height:205px!important}
   body.motors-mode #productGrid>.vehicle-card>.vehicle-card-body{padding:7px 5px!important}
 }
+/* Ensure the photo wrapper itself fills the full left-hand card column.
+   The image is nested inside .motor-gallery, not a direct child of the card. */
+body.motors-mode #productGrid>.vehicle-card>.motor-gallery{
+  grid-column:1!important;
+  grid-row:1!important;
+  align-self:stretch!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:220px!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:#123b79!important;
+}
+body.motors-mode #productGrid>.vehicle-card>.motor-gallery>.vehicle-photo,
+body.motors-mode #productGrid>.vehicle-card>.motor-gallery>.vehicle-photo-empty{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:220px!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+}
+body.motors-mode #productGrid>.vehicle-card>.motor-gallery>.vehicle-photo-empty{
+  display:grid!important;
+  place-items:center!important;
+}
+@media(max-width:380px){
+  body.motors-mode #productGrid>.vehicle-card>.motor-gallery,
+  body.motors-mode #productGrid>.vehicle-card>.motor-gallery>.vehicle-photo,
+  body.motors-mode #productGrid>.vehicle-card>.motor-gallery>.vehicle-photo-empty{min-height:205px!important}
+}
+@media(min-width:760px){
+  body.motors-mode #productGrid>.vehicle-card>.motor-gallery,
+  body.motors-mode #productGrid>.vehicle-card>.motor-gallery>.vehicle-photo,
+  body.motors-mode #productGrid>.vehicle-card>.motor-gallery>.vehicle-photo-empty{min-height:300px!important}
+}
 @media(min-width:760px){
   body.motors-mode #productGrid>.vehicle-card{grid-template-columns:80% 20%!important;min-height:300px!important;grid-template-rows:minmax(300px,auto)!important}
   body.motors-mode #productGrid>.vehicle-card>.vehicle-photo,
