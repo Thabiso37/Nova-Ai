@@ -204,6 +204,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 .seller-feature-notice{padding:14px;margin:12px 0;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;color:#1e40af;font-size:12px;line-height:1.6}
 @media(max-width:600px){.seller-dashboard-tiles{gap:9px}.seller-dashboard-tile{min-height:155px;padding:13px}.seller-tile-title{font-size:13px}.seller-tile-copy{font-size:11px}.seller-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-feature-list>div{align-items:flex-start;flex-direction:column}.seller-feature-list span{text-align:left}}
 </style>
+<style>#sellerAccountPanel{display:none!important}#sellerAccountPanel.seller-account-visible{display:block!important}</style>
 <link rel="stylesheet" href="seller-portal-2080.css?v=6">
 <style>#retailVideoField[hidden]{display:none!important}.seller-video-help{display:block;margin-top:6px;color:#667085;font-size:11px;line-height:1.5}.seller-video-preview{display:block;width:min(100%,280px);aspect-ratio:1/1;object-fit:contain;margin-top:10px;border-radius:12px;background:#10284b}.seller-video-preview[hidden]{display:none!important}.seller-video-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}#retailVideoProgress{width:min(100%,220px);height:9px;accent-color:#174ea6}#retailVideoStatus{font-size:12px;color:#475467}</style></head>
 <body>
@@ -571,6 +572,7 @@ function openSellerPage(id) {
   document.getElementById("sellerPublicLocationPanel").classList.toggle("hidden", dashboard || id !== "sellerPublicLocationPanel");
   document.getElementById("marketplaceAccessStatus").classList.toggle("hidden", dashboard || id !== "marketplaceAccessStatus");
   document.getElementById("sellerAccountPanel").classList.toggle("hidden", !accountPage);
+  document.getElementById("sellerAccountPanel").classList.toggle("seller-account-visible", accountPage);
   inventoryPanel.classList.toggle("hidden", !inventoryPage);
   document.getElementById("sellerInventoryHeading").classList.toggle("hidden", !inventoryPage);
   document.getElementById("sellerInventoryTabs").classList.toggle("hidden", !inventoryPage);
@@ -1635,7 +1637,7 @@ sb.auth.getSession().then(({data,error}) => {
 
 </script>
 <script src="seller-location.js?v=2"></script>
-<script src="seller-portal-2080-ui.js?v=9"></script>
+<script src="seller-portal-2080-ui.js?v=10"></script>
 
 
 <script>
