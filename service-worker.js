@@ -1,4 +1,4 @@
-const CACHE_NAME = "novaai-market-app-v10";
+const CACHE_NAME = "novaai-market-app-v11";
 const SHELL = [
   "./",
   "./index.html",
@@ -9,7 +9,6 @@ const SHELL = [
   "./manifest-admin.webmanifest",
   "./admin.html",
   "./sell.html",
-  "./seller.html",
   "./advertise.html",
   "./icon-admin.svg",
   "./novaai-icon.svg",
@@ -45,8 +44,14 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Seller portal documents must always be fetched fresh. Do not serve or
+  // pre-cache a previous portal layout, even when the browser is offline.
+  if (url.pathname.endsWith("/seller.html")) {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
+
   // Keep seller redirect documents and the seller location helper network-only.
-  // Seller portal and advertising page navigations use the cached navigation fallback below.
   const sensitiveSellerPath =
     url.pathname.endsWith("/seller-retail.html") ||
     url.pathname.endsWith("/seller-property.html") ||
