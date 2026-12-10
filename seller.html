@@ -647,14 +647,11 @@ function openSellerPage(id) {
   if (accountPage) window.NOVAAISeller2080?.navigate("account");
 }
 
-// Restore the approved seller dashboard when returning from the public marketplace.
-// Mobile browsers may revive this page from the back-forward cache without reloading it.
+// Mobile browsers can restore an old seller-page snapshot from the back-forward
+// cache. Reload that snapshot so the current portal code and dashboard layout are used.
 window.addEventListener("pageshow", function(event) {
-  if (!event.persisted) return;
-  if (user && storeData) {
-    document.getElementById("marketplacePicker").classList.add("hidden");
-    document.getElementById("sellerWorkspace").classList.remove("hidden");
-    openSellerPage("dashboard");
+  if (event.persisted) {
+    window.location.reload();
   }
 });
 
