@@ -205,7 +205,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 @media(max-width:600px){.seller-dashboard-tiles{gap:9px}.seller-dashboard-tile{min-height:155px;padding:13px}.seller-tile-title{font-size:13px}.seller-tile-copy{font-size:11px}.seller-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-feature-list>div{align-items:flex-start;flex-direction:column}.seller-feature-list span{text-align:left}}
 </style>
 <style>#sellerAccountPanel{display:none!important}#sellerAccountPanel.seller-account-visible{display:block!important}</style>
-<link rel="stylesheet" href="seller-portal-2080.css?v=6">
+<!-- The legacy 2080 shell stylesheet is intentionally not loaded; this page uses its native two-column dashboard. -->
 <style>#retailVideoField[hidden]{display:none!important}.seller-video-help{display:block;margin-top:6px;color:#667085;font-size:11px;line-height:1.5}.seller-video-preview{display:block;width:min(100%,280px);aspect-ratio:1/1;object-fit:contain;margin-top:10px;border-radius:12px;background:#10284b}.seller-video-preview[hidden]{display:none!important}.seller-video-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}#retailVideoProgress{width:min(100%,220px);height:9px;accent-color:#174ea6}#retailVideoStatus{font-size:12px;color:#475467}</style><style id="seller-portal-consistent-layout">
 /* Keep the same two-column dashboard on first entry and every return. */
 #sellerWorkspace .seller-dashboard-tiles{
@@ -284,7 +284,9 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
     splash.classList.add("is-leaving");
     window.setTimeout(function(){splash.remove();},180);
   };
-  // Keep the opening screen in place while Supabase restores the session and seller profile.\n  // This is only a fail-safe for a browser/network stall; normal completion hides it in updateUser().\n  window.setTimeout(window.hideNOVAAISellerEntrySplash,20000);
+  // Keep the opening screen in place while Supabase restores the session and seller profile.
+  // This is only a fail-safe for a browser/network stall; normal completion hides it in updateUser().
+  window.setTimeout(window.hideNOVAAISellerEntrySplash,20000);
 })();
 </script>
 <div class="top">🛡️ NOVA AI TRUST SHIELD · SECURE MARKETPLACE PORTAL</div>
@@ -667,28 +669,13 @@ function chooseMarketplace(market) {
   const params = new URLSearchParams(window.location.search);
   params.set("market", market);
   history.replaceState(null, "", window.location.pathname + "?" + params.toString());
-  // The 2080 portal moves seller panels out of the legacy workspace.
-  // Always navigate through that shell after marketplace selection; using the
-  // legacy page switcher for an already-signed-in user can leave the shell hidden
-  // and produce an apparently blank white page.
-  const sellerPortal = window.NOVAAISeller2080;
-  if (sellerPortal && typeof sellerPortal.navigate === "function") {
-    sellerPortal.navigate("dashboard");
-    if (!user) {
-      document.getElementById("sellerAccountPanel")?.classList.remove("hidden");
-      document.getElementById("authPanelTitle").textContent = "Seller Sign-In · " + marketplaceLabels[market];
-    }
-  } else if (user && storeData) {
-    // A returning seller must land on the dashboard, not the legacy location panel.
+  // Use the native seller-page switcher consistently. Approved returning sellers
+  // land on the dashboard; signed-out visitors are taken to the sign-in page.
+  if (user && storeData) {
     openSellerPage("dashboard");
   } else {
-    openSellerPage("dashboard");
-    document.getElementById("sellerPublicLocationPanel").classList.add("hidden");
-    document.getElementById("marketplaceAccessStatus").classList.add("hidden");
-    document.getElementById("sellerAccountPanel").classList.remove("hidden");
-    document.getElementById("portalStd").classList.remove("hidden");
+    openSellerPage("portalStd");
     document.getElementById("authPanelTitle").textContent = "Seller Sign-In · " + marketplaceLabels[market];
-    document.getElementById("sellerAccountPanel").scrollIntoView({behavior:"smooth",block:"start"});
   }
 }
 function returnToMarketplaceSelection() {
