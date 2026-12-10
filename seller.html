@@ -646,6 +646,18 @@ function openSellerPage(id) {
   if (target) target.scrollIntoView({behavior:"smooth",block:"start"});
   if (accountPage) window.NOVAAISeller2080?.navigate("account");
 }
+
+// Restore the approved seller dashboard when returning from the public marketplace.
+// Mobile browsers may revive this page from the back-forward cache without reloading it.
+window.addEventListener("pageshow", function(event) {
+  if (!event.persisted) return;
+  if (user && storeData) {
+    document.getElementById("marketplacePicker").classList.add("hidden");
+    document.getElementById("sellerWorkspace").classList.remove("hidden");
+    openSellerPage("dashboard");
+  }
+});
+
 function chooseMarketplace(market) {
   if (!Object.prototype.hasOwnProperty.call(marketplaceLabels, market)) return;
   if (user && storeData && storeData.primary_marketplace!==market) { msg("sellerMsg","Access denied: this seller account is assigned to "+(marketplaceLabels[storeData.primary_marketplace]||"another marketplace")+".",true); return; }
