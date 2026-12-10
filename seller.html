@@ -262,6 +262,12 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
   #myProductsList .seller-property-gallery .property-card-image-empty{height:130px!important;min-height:130px!important}
 }
 </style>
+<style id="seller-dashboard-hidden-fix">
+/* The dashboard grid has display:grid!important; explicitly let hidden win
+   whenever a feature destination is opened. */
+#sellerWorkspace .seller-dashboard-tiles.hidden{display:none!important}
+#sellerWorkspace .seller-dashboard-tiles:not(.hidden){display:grid!important}
+</style>
 </head>
 <body>
 <div id="novaaiSellerEntrySplash" role="status" aria-live="polite">
