@@ -798,6 +798,8 @@ function updateUser(u) {
       updateUserPromise = null;
       updateUserPromiseKey = undefined;
     }
+    // Reconcile the 2080 dashboard after the saved seller session and store data finish loading.
+    window.NOVAAISeller2080?.refresh?.();
     window.hideNOVAAISellerEntrySplash?.();
   });
   updateUserPromise = trackedPromise;
@@ -1638,7 +1640,7 @@ sb.auth.getSession().then(({data,error}) => {
 
 </script>
 <script src="seller-location.js?v=2"></script>
-<script src="seller-portal-2080-ui.js?v=10"></script>
+<script src="seller-portal-2080-ui.js?v=11" onload="window.NOVAAISeller2080?.refresh?.()"></script>
 
 
 <script>
