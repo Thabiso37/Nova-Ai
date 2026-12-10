@@ -284,7 +284,7 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
     splash.classList.add("is-leaving");
     window.setTimeout(function(){splash.remove();},180);
   };
-  window.setTimeout(window.hideNOVAAISellerEntrySplash,8000);
+  // Keep the opening screen in place while Supabase restores the session and seller profile.\n  // This is only a fail-safe for a browser/network stall; normal completion hides it in updateUser().\n  window.setTimeout(window.hideNOVAAISellerEntrySplash,20000);
 })();
 </script>
 <div class="top">🛡️ NOVA AI TRUST SHIELD · SECURE MARKETPLACE PORTAL</div>
