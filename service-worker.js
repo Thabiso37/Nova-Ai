@@ -1,4 +1,4 @@
-const CACHE_NAME = "novaai-market-app-v13";
+const CACHE_NAME = "novaai-market-app-v14";
 const SHELL = [
   "./",
   "./index.html",
@@ -8,7 +8,6 @@ const SHELL = [
   "./manifest.webmanifest",
   "./manifest-admin.webmanifest",
   "./admin.html",
-  "./sell.html",
   "./advertise.html",
   "./icon-admin.svg",
   "./novaai-icon.svg",
