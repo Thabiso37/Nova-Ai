@@ -206,7 +206,65 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 </style>
 <style>#sellerAccountPanel{display:none!important}#sellerAccountPanel.seller-account-visible{display:block!important}</style>
 <link rel="stylesheet" href="seller-portal-2080.css?v=6">
-<style>#retailVideoField[hidden]{display:none!important}.seller-video-help{display:block;margin-top:6px;color:#667085;font-size:11px;line-height:1.5}.seller-video-preview{display:block;width:min(100%,280px);aspect-ratio:1/1;object-fit:contain;margin-top:10px;border-radius:12px;background:#10284b}.seller-video-preview[hidden]{display:none!important}.seller-video-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}#retailVideoProgress{width:min(100%,220px);height:9px;accent-color:#174ea6}#retailVideoStatus{font-size:12px;color:#475467}</style></head>
+<style>#retailVideoField[hidden]{display:none!important}.seller-video-help{display:block;margin-top:6px;color:#667085;font-size:11px;line-height:1.5}.seller-video-preview{display:block;width:min(100%,280px);aspect-ratio:1/1;object-fit:contain;margin-top:10px;border-radius:12px;background:#10284b}.seller-video-preview[hidden]{display:none!important}.seller-video-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}#retailVideoProgress{width:min(100%,220px);height:9px;accent-color:#174ea6}#retailVideoStatus{font-size:12px;color:#475467}</style><style id="seller-portal-consistent-layout">
+/* Keep the same two-column dashboard on first entry and every return. */
+#sellerWorkspace .seller-dashboard-tiles{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+  width:100%;
+}
+#sellerWorkspace .seller-dashboard-tile{min-width:0!important;width:100%;overflow-wrap:anywhere}
+#sellerWorkspace .seller-tile-title,#sellerWorkspace .seller-tile-copy{min-width:0;overflow-wrap:anywhere}
+/* Listing cards: keep the two cards per row, but place details below the photo
+   so prices, status and actions never get squeezed into a narrow side column. */
+#myProductsList .seller-property-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+  width:100%!important;
+}
+#myProductsList .seller-property-card{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:160px minmax(190px,auto)!important;
+  min-width:0!important;
+  min-height:350px!important;
+  width:100%!important;
+}
+#myProductsList .seller-property-gallery{
+  grid-column:1!important;grid-row:1!important;
+  width:100%!important;min-width:0!important;height:160px!important;min-height:160px!important;
+}
+#myProductsList .seller-property-gallery img,
+#myProductsList .seller-property-gallery .property-card-image-empty{
+  width:100%!important;height:160px!important;min-height:160px!important;
+}
+#myProductsList .seller-property-body{
+  grid-column:1!important;grid-row:2!important;
+  display:flex!important;min-width:0!important;width:100%!important;
+  padding:10px!important;gap:6px!important;
+}
+#myProductsList .seller-property-card .property-card-name,
+#myProductsList .seller-property-card .property-card-price,
+#myProductsList .seller-property-card .property-card-meta,
+#myProductsList .seller-property-card .property-card-status{
+  max-width:100%;overflow-wrap:anywhere;word-break:normal;
+}
+#myProductsList .seller-property-card .property-card-price{font-size:15px!important;white-space:normal}
+#myProductsList .seller-property-card .property-card-actions{gap:7px!important}
+#myProductsList .seller-property-card .property-card-actions .btn{font-size:11px!important;padding:7px 5px!important}
+@media(max-width:360px){
+  #sellerWorkspace .seller-dashboard-tiles{gap:8px!important}
+  #sellerWorkspace .seller-dashboard-tile{padding:11px!important}
+  #myProductsList .seller-property-grid{gap:8px!important}
+  #myProductsList .seller-property-card{grid-template-rows:130px minmax(190px,auto)!important;min-height:320px!important}
+  #myProductsList .seller-property-gallery,
+  #myProductsList .seller-property-gallery img,
+  #myProductsList .seller-property-gallery .property-card-image-empty{height:130px!important;min-height:130px!important}
+}
+</style>
+</head>
 <body>
 <div id="novaaiSellerEntrySplash" role="status" aria-live="polite">
   <div class="seller-entry-card">
@@ -1648,7 +1706,7 @@ sb.auth.getSession().then(({data,error}) => {
 
 </script>
 <script src="seller-location.js?v=2"></script>
-<script src="seller-portal-2080-ui.js?v=13" onload="window.NOVAAISeller2080?.refresh?.();if(window.openSellerPage)window.openSellerPage('dashboard')" onerror="if(window.openSellerPage)window.openSellerPage('dashboard')"></script>
+<!-- One consistent seller portal layout: the two-column dashboard in this page. -->
 
 
 <script>
