@@ -246,15 +246,15 @@ main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 </section>
 <div id="sellerWorkspace" class="hidden">
   <div class="selected-market-bar"><div><small>Selected seller marketplace</small><strong id="selectedMarketLabel">Retail Seller</strong></div><button class="btn outline" id="changeMarketplaceButton" type="button" onclick="returnToMarketplaceSelection()">← Change marketplace</button></div>
-<nav class="seller-page-nav" aria-label="Seller portal pages">
-<button type="button" onclick="openSellerPage('sellerPublicLocationPanel')">Public Location</button>
-<button type="button" onclick="openSellerPage('marketplaceAccessStatus')">Marketplace Access</button>
-<button type="button" onclick="openSellerPage('portalStd')">Account &amp; Sign-In</button>
-<button type="button" onclick="openSellerPage('sellerListingEditorPage')">Add Listing</button>
-<button type="button" onclick="openSellerPage('sellerModerationPage')">Product Moderation</button>
-<button type="button" onclick="openSellerPage('sellerBannerAdvertisingPage')">Store Promotions</button>
-<button type="button" onclick="openSellerPage('sellerSupportPage')">Help &amp; Support</button>
-</nav>
+<section class="seller-dashboard-tiles seller-navigation-tiles" aria-label="Seller portal navigation">
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerPublicLocationPanel')"><span class="seller-tile-icon">⌖</span><span class="seller-tile-title">Public Location</span><span class="seller-tile-copy">Manage the public location details shown with your store.</span><span class="seller-tile-link">Open public location →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('marketplaceAccessStatus')"><span class="seller-tile-icon">▦</span><span class="seller-tile-title">Marketplace Access</span><span class="seller-tile-copy">View your seller marketplace access and approval status.</span><span class="seller-tile-link">View access →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('portalStd')"><span class="seller-tile-icon">♙</span><span class="seller-tile-title">Account &amp; Sign-In</span><span class="seller-tile-copy">Sign in and manage your seller account.</span><span class="seller-tile-link">Open account →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerListingEditorPage')"><span class="seller-tile-icon">＋</span><span class="seller-tile-title">Add Listing</span><span class="seller-tile-copy">Create and manage listings for your selected marketplace.</span><span class="seller-tile-link">Add a listing →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerModerationPage')"><span class="seller-tile-icon">✓</span><span class="seller-tile-title">Product Moderation</span><span class="seller-tile-copy">Review listing status and moderation information.</span><span class="seller-tile-link">View moderation →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerBannerAdvertisingPage')"><span class="seller-tile-icon">▣</span><span class="seller-tile-title">Store Promotions</span><span class="seller-tile-copy">Manage your existing store and banner advertising options.</span><span class="seller-tile-link">Manage promotions →</span></button>
+  <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerSupportPage')"><span class="seller-tile-icon">?</span><span class="seller-tile-title">Help &amp; Support</span><span class="seller-tile-copy">Get help with your seller portal and account.</span><span class="seller-tile-link">Get support →</span></button>
+</section>
 <section class="seller-dashboard-tiles" aria-label="Seller business tools">
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerAnalyticsPage')"><span class="seller-tile-icon">▥</span><span class="seller-tile-title">Business Analytics</span><span class="seller-tile-copy">Views, likes, followers, shares and popular products</span><span class="seller-tile-link">Open analytics →</span></button>
   <button class="seller-dashboard-tile" type="button" onclick="openSellerPage('sellerEnquiriesPage')"><span class="seller-tile-icon">✉</span><span class="seller-tile-title">Customer Enquiries</span><span class="seller-tile-copy">A dedicated space for buyer interest and follow-ups</span><span class="seller-tile-link">Open enquiries →</span></button>
@@ -580,7 +580,7 @@ function openSellerPage(id) {
   document.getElementById("sellerAnalyticsPage").classList.toggle("hidden", id !== "sellerAnalyticsPage");
   document.getElementById("sellerEnquiriesPage").classList.toggle("hidden", id !== "sellerEnquiriesPage");
   document.getElementById("sellerVerificationPage").classList.toggle("hidden", id !== "sellerVerificationPage");
-  document.querySelector(".seller-dashboard-tiles").classList.toggle("hidden", ["sellerSupportPage","sellerAnalyticsPage","sellerEnquiriesPage","sellerVerificationPage","sellerBannerAdvertisingPage","sellerListingEditorPage","sellerModerationPage","sellerAccountPanel","marketplaceAccessStatus","sellerPublicLocationPanel"].includes(id) && id !== "sellerPublicLocationPanel");
+  document.querySelectorAll(".seller-dashboard-tiles").forEach(function(grid){grid.classList.toggle("hidden", id !== "sellerPublicLocationPanel");});
   document.getElementById("sellerSupportPage").classList.toggle("hidden", id !== "sellerSupportPage");
   document.getElementById("portalStd").classList.toggle("hidden", id === "sellerSupportPage");
   if (id === "sellerSupportPage") resizeSellerSupportFrame();
