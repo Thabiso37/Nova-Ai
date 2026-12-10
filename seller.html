@@ -614,7 +614,7 @@ function chooseMarketplace(market) {
   // and produce an apparently blank white page.
   const sellerPortal = window.NOVAAISeller2080;
   if (sellerPortal && typeof sellerPortal.navigate === "function") {
-    sellerPortal.navigate(user && storeData ? "store" : "dashboard");
+    sellerPortal.navigate("dashboard");
     if (!user) {
       document.getElementById("sellerAccountPanel")?.classList.remove("hidden");
       document.getElementById("authPanelTitle").textContent = "Seller Sign-In · " + marketplaceLabels[market];
