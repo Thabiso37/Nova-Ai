@@ -635,8 +635,10 @@ body.chat-active .note{flex:0 0 auto}
       renderAssistantResponse(loading, result);
 
       // Offer a real server-generated PDF for CV/resume replies.
-      if (/\\b(cv|curriculum vitae|resume|résumé)\\b/i.test(clean) ||
-          /\\b(curriculum vitae|professional profile|education|work experience)\\b/i.test(fullText)) {
+      if (clean.toLowerCase().includes('cv') ||
+          clean.toLowerCase().includes('resume') ||
+          fullText.toLowerCase().includes('curriculum vitae') ||
+          fullText.toLowerCase().includes('professional profile')) {
         const pdfButton = document.createElement('button');
         pdfButton.type = 'button';
         pdfButton.className = 'nova-cv-pdf-button';
@@ -649,7 +651,7 @@ body.chat-active .note{flex:0 0 auto}
           try {
             const sessionNow = await getSession();
             if (!sessionNow || !sessionNow.access_token) throw new Error('Please sign in again to download your CV.');
-            const pdfResponse = await fetch(AI_ENDPOINT.replace(/\\/chat$/, '/cv-pdf'), {
+            const pdfResponse = await fetch(AI_ENDPOINT.slice(0, AI_ENDPOINT.lastIndexOf('/')) + '/cv-pdf', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
