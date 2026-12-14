@@ -41,9 +41,9 @@ body.chat-active .messages{display:block;min-height:0}
 .nova-ai-reply a{color:#2563eb;text-decoration:underline;text-underline-offset:2px}
 .nova-ai-reply table{border-collapse:collapse;width:100%;margin:12px 0;display:block;overflow-x:auto}
 .nova-ai-reply th,.nova-ai-reply td{border:1px solid #e1e4e8;padding:8px 10px;text-align:left;vertical-align:top}.nova-ai-reply th{background:#f7f7f8;color:#202123;font-weight:700}
-.suggestion{border:1px solid #dce3ed;background:#fff;color:#26364b;border-radius:18px;padding:9px 13px;font-size:12px;cursor:pointer}.suggestion:hover{border-color:#2563eb;background:#f5f8ff}\n.composer{display:flex;align-items:flex-end;gap:10px;padding:10px 12px;border:1px solid #d9dce1;border-radius:25px;background:#fff;box-shadow:0 3px 14px #0000000a}
+.suggestion{border:1px solid #dce3ed;background:#fff;color:#26364b;border-radius:18px;padding:9px 13px;font-size:12px;cursor:pointer}.suggestion:hover{border-color:#2563eb;background:#f5f8ff}\n.composer{display:flex;align-items:flex-end;gap:10px;width:100%;padding:10px 14px;border:1px solid #d9dce1;border-radius:26px;background:#fff;box-shadow:0 3px 14px #0000000a}
 .composer:focus-within{border-color:#aeb4bd;box-shadow:0 3px 16px #0000000c}
-.composer textarea{flex:1;min-width:0;min-height:28px;max-height:150px;resize:vertical;border:0;outline:0;padding:9px 5px;color:#202123;background:transparent;font-size:15px;line-height:1.5}
+.composer textarea{display:block;flex:1;min-width:0;width:100%;min-height:44px;height:44px;max-height:160px;resize:none;overflow-y:auto;border:0;outline:0;padding:11px 7px;color:#202123;background:transparent;font-size:15px;line-height:1.5}
 .composer textarea::placeholder{color:#9298a1}.send{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;color:#fff;background:#202123;font-size:20px;font-weight:700;cursor:pointer}.send:disabled{opacity:.45;cursor:not-allowed}
 .note{margin:9px 0 0;text-align:center;color:#9298a1;font-size:10px;line-height:1.5}.footer{display:none}
 .nova-ai-writing{display:inline-flex;align-items:center;gap:5px;color:#6b7280;font-size:13px;padding:4px 0}
@@ -558,7 +558,7 @@ body.chat-active .note{flex:0 0 auto}
     sendButton.disabled = true;
     input.disabled = true;
     addMessage(clean, 'user');
-    input.value = '';
+    input.value = '';\n    resizeMessageInput();
 
     const loading = document.createElement('div');
     loading.className = 'message assistant';
@@ -642,7 +642,7 @@ body.chat-active .note{flex:0 0 auto}
     }
   }
 
-  form.addEventListener('submit', function(event) {
+  function resizeMessageInput() {\n    input.style.height = '44px';\n    input.style.height = Math.min(input.scrollHeight, 160) + 'px';\n    input.style.overflowY = input.scrollHeight > 160 ? 'auto' : 'hidden';\n  }\n\n  input.addEventListener('input', resizeMessageInput);\n  resizeMessageInput();\n\n  form.addEventListener('submit', function(event) {
     event.preventDefault();
     sendMessage(input.value);
   });
