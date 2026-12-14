@@ -41,7 +41,8 @@ body.chat-active .messages{display:block;min-height:0}
 .nova-ai-reply a{color:#2563eb;text-decoration:underline;text-underline-offset:2px}
 .nova-ai-reply table{border-collapse:collapse;width:100%;margin:12px 0;display:block;overflow-x:auto}
 .nova-ai-reply th,.nova-ai-reply td{border:1px solid #e1e4e8;padding:8px 10px;text-align:left;vertical-align:top}.nova-ai-reply th{background:#f7f7f8;color:#202123;font-weight:700}
-.suggestion{border:1px solid #dce3ed;background:#fff;color:#26364b;border-radius:18px;padding:9px 13px;font-size:12px;cursor:pointer}.suggestion:hover{border-color:#2563eb;background:#f5f8ff}\n.composer{display:flex;align-items:flex-end;gap:10px;width:100%;padding:10px 14px;border:1px solid #d9dce1;border-radius:26px;background:#fff;box-shadow:0 3px 14px #0000000a}
+.suggestion{border:1px solid #dce3ed;background:#fff;color:#26364b;border-radius:18px;padding:9px 13px;font-size:12px;cursor:pointer}.suggestion:hover{border-color:#2563eb;background:#f5f8ff}
+.composer{display:flex;align-items:flex-end;gap:10px;width:100%;padding:10px 14px;border:1px solid #d9dce1;border-radius:26px;background:#fff;box-shadow:0 3px 14px #0000000a}
 .composer:focus-within{border-color:#aeb4bd;box-shadow:0 3px 16px #0000000c}
 .composer textarea{display:block;flex:1;min-width:0;width:100%;min-height:44px;height:44px;max-height:160px;resize:none;overflow-y:auto;border:0;outline:0;padding:11px 7px;color:#202123;background:transparent;font-size:15px;line-height:1.5}
 .composer textarea::placeholder{color:#9298a1}.send{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;color:#fff;background:#202123;font-size:20px;font-weight:700;cursor:pointer}.send:disabled{opacity:.45;cursor:not-allowed}
@@ -113,7 +114,14 @@ body.chat-active .note{flex:0 0 auto}
   const sendButton = form.querySelector('.send');
   const status = document.getElementById('connectionStatus');
 
-  // Keep the chat composer above Android/iOS browser and keyboard insets.\n  function syncAppViewport() {\n    const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;\n    document.documentElement.style.setProperty('--nova-app-height', Math.round(height) + 'px');\n  }\n  syncAppViewport();\n  window.addEventListener('resize', syncAppViewport, {passive:true});\n  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncAppViewport, {passive:true});
+  // Keep the chat composer above Android/iOS browser and keyboard insets.
+  function syncAppViewport() {
+    const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty('--nova-app-height', Math.round(height) + 'px');
+  }
+  syncAppViewport();
+  window.addEventListener('resize', syncAppViewport, {passive:true});
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncAppViewport, {passive:true});
   const suggestions = document.querySelectorAll('.suggestion');
 
   let client;
@@ -651,7 +659,10 @@ body.chat-active .note{flex:0 0 auto}
     input.style.overflowY = input.scrollHeight > 160 ? 'auto' : 'hidden';
   }
 
-  input.addEventListener('input', resizeMessageInput);\n  resizeMessageInput();\n\n  form.addEventListener('submit', function(event) {
+  input.addEventListener('input', resizeMessageInput);
+  resizeMessageInput();
+
+  form.addEventListener('submit', function(event) {
     event.preventDefault();
     sendMessage(input.value);
   });
