@@ -20,7 +20,7 @@ body{min-height:100dvh;display:flex;flex-direction:column}button,input,textarea{
 .welcome h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1px;font-weight:650;margin:0 0 9px;color:#202123}.welcome h1 span{color:#2563eb}
 .welcome p{max-width:500px;margin:0;color:#6b7280;font-size:14px;line-height:1.6}
 .status{display:inline-flex;align-items:center;gap:7px;margin-top:16px;color:#6b7280;font-size:11px}.status i{width:7px;height:7px;border-radius:50%;background:#16a34a}
-.section-label,.suggestions{display:none}
+.section-label{display:none}.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:720px;margin:22px auto 0}
 .chat-area{width:min(100%,820px);margin:0 auto;padding:12px 22px 18px;display:flex;flex-direction:column;flex:1;min-height:0}
 .messages{display:none;width:100%;padding:12px 0 24px;margin:0;overflow-y:auto;flex:1;min-height:0}
 .message{max-width:88%;width:fit-content;padding:12px 16px;margin:13px 0;border-radius:18px;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
@@ -37,7 +37,7 @@ body{min-height:100dvh;display:flex;flex-direction:column}button,input,textarea{
 .nova-ai-reply a{color:#2563eb;text-decoration:underline;text-underline-offset:2px}
 .nova-ai-reply table{border-collapse:collapse;width:100%;margin:12px 0;display:block;overflow-x:auto}
 .nova-ai-reply th,.nova-ai-reply td{border:1px solid #e1e4e8;padding:8px 10px;text-align:left;vertical-align:top}.nova-ai-reply th{background:#f7f7f8;color:#202123;font-weight:700}
-.composer{display:flex;align-items:flex-end;gap:10px;padding:10px 12px;border:1px solid #d9dce1;border-radius:25px;background:#fff;box-shadow:0 3px 14px #0000000a}
+.suggestion{border:1px solid #dce3ed;background:#fff;color:#26364b;border-radius:18px;padding:9px 13px;font-size:12px;cursor:pointer}.suggestion:hover{border-color:#2563eb;background:#f5f8ff}\n.composer{display:flex;align-items:flex-end;gap:10px;padding:10px 12px;border:1px solid #d9dce1;border-radius:25px;background:#fff;box-shadow:0 3px 14px #0000000a}
 .composer:focus-within{border-color:#aeb4bd;box-shadow:0 3px 16px #0000000c}
 .composer textarea{flex:1;min-width:0;min-height:28px;max-height:150px;resize:vertical;border:0;outline:0;padding:9px 5px;color:#202123;background:transparent;font-size:15px;line-height:1.5}
 .composer textarea::placeholder{color:#9298a1}.send{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;color:#fff;background:#202123;font-size:20px;font-weight:700;cursor:pointer}.send:disabled{opacity:.45;cursor:not-allowed}
@@ -46,7 +46,7 @@ body{min-height:100dvh;display:flex;flex-direction:column}button,input,textarea{
 .nova-ai-writing i{width:6px;height:6px;border-radius:50%;background:#2563eb;display:inline-block;animation:novaTyping 1s infinite ease-in-out}
 .nova-ai-writing i:nth-child(2){animation-delay:.15s}.nova-ai-writing i:nth-child(3){animation-delay:.3s}
 @keyframes novaTyping{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
-@media(max-width:600px){.topbar{height:54px;flex-basis:54px;padding:0 13px}.logo{font-size:16px}.logo small{font-size:10px}.back{font-size:11px;padding:7px 9px}.layout{height:100dvh}.welcome{padding:20px 17px}.welcome p{font-size:13px}.chat-area{padding:8px 12px 12px}.message{max-width:94%;font-size:14px;padding:11px 13px}.message.assistant{padding:5px 0}.nova-ai-reply{font-size:14px;line-height:1.7}.nova-ai-reply h1{font-size:22px}.nova-ai-reply h2{font-size:19px}}
+@media(max-width:600px){.topbar{height:54px;flex-basis:54px;padding:0 13px}.logo{font-size:16px}.logo small{font-size:10px}.back{font-size:11px;padding:7px 9px}.layout{height:100dvh}.welcome{padding:20px 17px}.welcome p{font-size:13px}.suggestions{gap:7px;margin-top:18px}.suggestion{font-size:11px;padding:8px 10px}.chat-area{padding:8px 12px 12px}.message{max-width:94%;font-size:14px;padding:11px 13px}.message.assistant{padding:5px 0}.nova-ai-reply{font-size:14px;line-height:1.7}.nova-ai-reply h1{font-size:22px}.nova-ai-reply h2{font-size:19px}}
 </style>
 </head>
 <body>
@@ -54,8 +54,14 @@ body{min-height:100dvh;display:flex;flex-direction:column}button,input,textarea{
   <section class="welcome" id="welcome">
     <div class="orb">N</div>
     <h1>What can I help with?</h1>
-    <p>Ask NOVA AI about products, selling, advertising, Motors, Property or how NOVAAI MARKET works.</p>
+    <p>Ask anything. Talk about everyday life, learn something new, discover business ideas, find products or get help starting your NOVAAI MARKET store.</p>
     <div class="status" id="connectionStatus"><i></i> Connecting to NOVA AI...</div>
+    <div class="suggestions" aria-label="Try asking NOVA AI">
+      <button class="suggestion" type="button" data-prompt="What is love?">What is love?</button>
+      <button class="suggestion" type="button" data-prompt="I have R500. What business can I start?">Business ideas with R500</button>
+      <button class="suggestion" type="button" data-prompt="Where can I find clothes to buy wholesale and resell in South Africa?">Find wholesale suppliers</button>
+      <button class="suggestion" type="button" data-prompt="How do I start selling on NOVAAI MARKET?">How do I start selling?</button>
+    </div>
   </section>
   <section class="chat-area" aria-label="NOVA AI conversation">
     <div class="messages" id="messages" aria-live="polite"></div>
