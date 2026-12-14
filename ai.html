@@ -111,7 +111,9 @@ body.chat-active .note{flex:0 0 auto}
   const form = document.getElementById('chatForm');
   const messages = document.getElementById('messages');
   const sendButton = form.querySelector('.send');
-  const status = document.getElementById('connectionStatus');\n\n  // Keep the chat composer above Android/iOS browser and keyboard insets.\n  function syncAppViewport() {\n    const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;\n    document.documentElement.style.setProperty('--nova-app-height', Math.round(height) + 'px');\n  }\n  syncAppViewport();\n  window.addEventListener('resize', syncAppViewport, {passive:true});\n  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncAppViewport, {passive:true});
+  const status = document.getElementById('connectionStatus');
+
+  // Keep the chat composer above Android/iOS browser and keyboard insets.\n  function syncAppViewport() {\n    const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;\n    document.documentElement.style.setProperty('--nova-app-height', Math.round(height) + 'px');\n  }\n  syncAppViewport();\n  window.addEventListener('resize', syncAppViewport, {passive:true});\n  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncAppViewport, {passive:true});
   const suggestions = document.querySelectorAll('.suggestion');
 
   let client;
@@ -558,7 +560,8 @@ body.chat-active .note{flex:0 0 auto}
     sendButton.disabled = true;
     input.disabled = true;
     addMessage(clean, 'user');
-    input.value = '';\n    resizeMessageInput();
+    input.value = '';
+    resizeMessageInput();
 
     const loading = document.createElement('div');
     loading.className = 'message assistant';
@@ -642,7 +645,13 @@ body.chat-active .note{flex:0 0 auto}
     }
   }
 
-  function resizeMessageInput() {\n    input.style.height = '44px';\n    input.style.height = Math.min(input.scrollHeight, 160) + 'px';\n    input.style.overflowY = input.scrollHeight > 160 ? 'auto' : 'hidden';\n  }\n\n  input.addEventListener('input', resizeMessageInput);\n  resizeMessageInput();\n\n  form.addEventListener('submit', function(event) {
+  function resizeMessageInput() {
+    input.style.height = '44px';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+    input.style.overflowY = input.scrollHeight > 160 ? 'auto' : 'hidden';
+  }
+
+  input.addEventListener('input', resizeMessageInput);\n  resizeMessageInput();\n\n  form.addEventListener('submit', function(event) {
     event.preventDefault();
     sendMessage(input.value);
   });
