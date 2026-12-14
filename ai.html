@@ -634,6 +634,54 @@ body.chat-active .note{flex:0 0 auto}
       }
       renderAssistantResponse(loading, result);
 
+      // Offer a real server-generated PDF for CV/resume replies.
+      if (/\\b(cv|curriculum vitae|resume|résumé)\\b/i.test(clean) ||
+          /\\b(curriculum vitae|professional profile|education|work experience)\\b/i.test(fullText)) {
+        const pdfButton = document.createElement('button');
+        pdfButton.type = 'button';
+        pdfButton.className = 'nova-cv-pdf-button';
+        pdfButton.textContent = 'Download CV PDF';
+        pdfButton.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;margin:12px 0 4px;padding:11px 16px;border:0;border-radius:9px;background:#174ea6;color:#fff;font-weight:700;font-size:14px;cursor:pointer;';
+        pdfButton.addEventListener('click', async function() {
+          const originalLabel = pdfButton.textContent;
+          pdfButton.disabled = true;
+          pdfButton.textContent = 'Preparing PDF...';
+          try {
+            const sessionNow = await getSession();
+            if (!sessionNow || !sessionNow.access_token) throw new Error('Please sign in again to download your CV.');
+            const pdfResponse = await fetch(AI_ENDPOINT.replace(/\\/chat$/, '/cv-pdf'), {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + sessionNow.access_token
+              },
+              body: JSON.stringify({text: fullText})
+            });
+            if (!pdfResponse.ok) {
+              const problem = await pdfResponse.json().catch(() => ({}));
+              throw new Error(problem.error || 'Could not create the PDF.');
+            }
+            const blob = await pdfResponse.blob();
+            const objectUrl = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            anchor.href = objectUrl;
+            anchor.download = 'Mpho-Mofokeng-CV.pdf';
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+            pdfButton.textContent = 'PDF downloaded';
+          } catch (error) {
+            pdfButton.textContent = 'Try PDF download again';
+            alert(error.message || 'Could not create the PDF.');
+          } finally {
+            pdfButton.disabled = false;
+            if (pdfButton.textContent === 'Preparing PDF...') pdfButton.textContent = originalLabel;
+          }
+        });
+        loading.appendChild(pdfButton);
+      }
+
       // Save only successful exchanges in temporary browser memory.
       conversationHistory.push(
         {role: 'user', content: clean},
