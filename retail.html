@@ -1755,7 +1755,7 @@ function toast(s){let t=document.getElementById("toast");t.textContent=s;t.class
 async function loadShared() {
 try {
 
-    const productQuery=await sb.from("Products").select("id,name,description,price,category,image_url,images,seller_name,seller_id,status").eq("status","approved").order("created_at",{ascending:false});
+    const productQuery=sb.from("Products").select("id,name,description,price,category,image_url,images,product_video_url,seller_name,seller_id,status,created_at").eq("status","approved").order("created_at",{ascending:false});
     const [productResult, storeResult] = await Promise.all([
       Promise.resolve(productQuery),
       sb.from("seller_stores")
