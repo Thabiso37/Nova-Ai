@@ -1864,7 +1864,7 @@ try {
 
 document.getElementById("searchForm").onsubmit=e=>{e.preventDefault();render();go("shop");};
 document.getElementById("search").oninput=render;
-document.getElementById("year").textContent=new Date().getFullYear();
+const yearNode=document.getElementById("year");if(yearNode)yearNode.textContent=new Date().getFullYear();
 
 renderCart();
 loadShared();
