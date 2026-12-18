@@ -948,7 +948,7 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}body{font-family:Inter,ui-sa
  <p id="productReportsStatus" class="muted" role="status" aria-live="polite">Reports load when this workspace opens.</p>
  <div class="table-responsive"><table class="admin-table"><thead><tr><th>Submitted</th><th>Listing</th><th>Reason</th><th>Details</th><th>Status</th><th>Admin review</th></tr></thead><tbody id="productReportsRows"><tr><td colspan="6">Open Product Reports to load reports.</td></tr></tbody></table></div>
 </section>
-<section class="panel" id="adminSettings"><h2>Administrator Settings</h2><p class="muted">Session and access information for the currently authenticated administrator.</p><div class="record"><strong>Administrator account</strong><p id="settingsAdminEmail">Not signed in</p><p>Authorization: <strong>Supabase Auth + is_novaai_admin() + existing administrator ID check</strong></p><p>Security configuration changes are not exposed here.</p></div><button class="logout" type="button" id="settingsLogoutBtn">Sign Out</button></section>
+<section class="panel" id="adminSettings"><h2>Administrator Settings</h2><p class="muted">Control how new seller applications are handled while you are away.</p><div class="record"><strong>Automatic Seller Approval</strong><p>When ON, new seller applications are approved automatically for the seller's selected marketplace. When OFF, applications wait for manual administrator review.</p><p id="automaticSellerApprovalStatus" role="status" aria-live="polite">Loading setting…</p><button class="primary" type="button" id="automaticSellerApprovalToggle" disabled>Loading…</button></div><div class="record"><strong>Administrator account</strong><p id="settingsAdminEmail">Not signed in</p><p>Authorization: <strong>Supabase Auth + is_novaai_admin() + existing administrator ID check</strong></p></div><button class="logout" type="button" id="settingsLogoutBtn">Sign Out</button></section>
 
     <section class="panel" id="supportManagement">
       <h2>Support Management</h2>
@@ -1076,6 +1076,7 @@ async function checkAdmin(user) {
         loadProducts(),
         loadOperationalOrderData(),
         loadMarketplacePermissions(),
+        loadAutomaticSellerApproval(),
         loadSellerLocationReviews(),
         loadProductReports()
       ]);
@@ -2595,6 +2596,52 @@ document.getElementById("mobileMenuToggle")?.addEventListener("click",()=>{const
 document.getElementById("sidebarBackdrop")?.addEventListener("click",closeAdminDrawer);
 document.querySelectorAll(".sidebar nav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll(".sidebar nav a").forEach(n=>n.classList.toggle("active",n===a));closeAdminDrawer();}));
 document.getElementById("settingsLogoutBtn")?.addEventListener("click",logout);
+let automaticSellerApprovalEnabled = false;
+async function loadAutomaticSellerApproval(){
+ if(!currentAdmin)return;
+ const status=document.getElementById("automaticSellerApprovalStatus");
+ const button=document.getElementById("automaticSellerApprovalToggle");
+ if(!status||!button)return;
+ status.textContent="Loading automatic approval setting…";
+ button.disabled=true;
+ try{
+  const {data,error}=await sb.from("platform_settings").select("value").eq("key","automatic_seller_approval").maybeSingle();
+  if(error)throw error;
+  automaticSellerApprovalEnabled=Number(data?.value||0)>=1;
+  status.textContent=automaticSellerApprovalEnabled
+   ?"🟢 ON — new seller applications are automatically approved."
+   :"🔴 OFF — new seller applications require manual approval.";
+  button.textContent=automaticSellerApprovalEnabled?"Turn OFF":"Turn ON";
+  button.disabled=false;
+ }catch(error){
+  status.textContent="Could not read setting: "+(error?.message||"Unknown error");
+  button.textContent="Retry";
+  button.disabled=false;
+ }
+}
+async function toggleAutomaticSellerApproval(){
+ if(!currentAdmin)return;
+ const button=document.getElementById("automaticSellerApprovalToggle");
+ const status=document.getElementById("automaticSellerApprovalStatus");
+ const next=!automaticSellerApprovalEnabled;
+ if(!window.confirm("Turn automatic seller approval "+(next?"ON":"OFF")+"? "+(next?"New eligible seller applications will be approved automatically.":"New seller applications will wait for manual review.")))return;
+ button.disabled=true;
+ status.textContent="Saving automatic seller approval setting…";
+ try{
+  const {error}=await sb.from("platform_settings").upsert({
+   key:"automatic_seller_approval",value:next?1:0,updated_at:new Date().toISOString()
+  },{onConflict:"key"});
+  if(error)throw error;
+  automaticSellerApprovalEnabled=next;
+  status.textContent=next
+   ?"🟢 ON — new seller applications are automatically approved."
+   :"🔴 OFF — new seller applications require manual approval.";
+  button.textContent=next?"Turn OFF":"Turn ON";
+ }catch(error){
+  status.textContent="Could not save setting: "+(error?.message||"Unknown error");
+  await loadAutomaticSellerApproval();
+ }finally{button.disabled=false;}
+}
 function updateAdminOverview(){const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v);};set("overviewOrderCount",allAdminOrders.length);set("overviewSellerCount",document.querySelectorAll("#marketplacePermissionRecords .record").length);set("overviewCampaignCount",adCampaignRows.length);set("overviewAdImpressions",adCampaignRows.reduce((n,c)=>n+Number(c.impression_count||0),0).toLocaleString());set("reportProductCount",allProducts.length);set("reportOrderCount",allAdminOrders.length);set("reportFulfilmentCount",allAdminFulfillments.length);set("reportAdClicks",adCampaignRows.reduce((n,c)=>n+Number(c.click_count||0),0).toLocaleString());set("settingsAdminEmail",currentAdmin?.email||"Not signed in");}
 
 document.getElementById("adminLoginForm").addEventListener("submit", (event) => {
@@ -2618,6 +2665,7 @@ document.getElementById("orderSearch").addEventListener("input",renderOperationa
 document.getElementById("orderStatusFilter").addEventListener("change",renderOperationalOrders);
 document.getElementById("refreshOrdersBtn").onclick = loadOperationalOrderData;
 document.getElementById("refreshMarketplacePermissions").onclick = loadMarketplacePermissions;
+document.getElementById("automaticSellerApprovalToggle")?.addEventListener("click",toggleAutomaticSellerApproval);
 document.getElementById("refreshSellerLocationReviews").onclick = loadSellerLocationReviews;
 document.getElementById("adCampaignForm").addEventListener("submit",saveAdCampaign);
 document.getElementById("resetAdCampaignBtn").onclick=resetAdCampaignForm;
