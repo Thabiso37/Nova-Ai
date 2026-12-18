@@ -1347,11 +1347,13 @@ document.getElementById("sellerForm").onsubmit = async e => {
 
       const newProductPayload={name:document.getElementById("productName").value.trim(),description:(document.getElementById("description").value.trim()+marketDetailsFromForm()).trim(),price:Number(document.getElementById("price").value),category:document.getElementById("category").value,image_url:imgs[0],images:imgs,seller_name:document.getElementById("sellerName").value.trim(),seller_id:user.id,status:"pending"};
       if(listingMarket==="retail"&&retailVideoFile)newProductPayload.product_video_url=videoUrlToSave;
-      const {error}=await sb.from("Products").insert(newProductPayload);
+      const {data:insertedProduct,error}=await sb.from("Products").insert(newProductPayload).select("status").single();
 
       if (error) throw error;
 
-      msgEl.textContent = "Product submitted successfully for approval.";
+      msgEl.textContent = insertedProduct?.status==="approved"
+        ? "Product published successfully — it was automatically approved."
+        : "Product submitted successfully and is waiting for administrator approval.";
     }
 
     form.reset();
