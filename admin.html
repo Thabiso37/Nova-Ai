@@ -1736,9 +1736,11 @@ async function loadMarketplacePermissions(){
    const storeMatches=!!st && st.primary_marketplace===r.marketplace;
    const canReview=r.status==="pending" && storeMatches && st.status==="pending";
    const storeLabel=st ? (st.status+" · "+String(st.primary_marketplace).toUpperCase()) : "No linked seller store";
-   const auditWarning=r.status!=="pending" && (!r.reviewed_at || !r.reviewed_by)
-    ? '<p class="notice">Review audit is incomplete: '+(!r.reviewed_at?'timestamp not recorded':'')+(!r.reviewed_at&&!r.reviewed_by?' · ':'')+(!r.reviewed_by?'reviewing administrator not recorded':'')+'. Historical reviewer details cannot be inferred.</p>'
-    : "";
+   const auditWarning=r.status==="approved" && r.reviewed_at && !r.reviewed_by
+    ? '<p class="notice">Automatically approved by the NOVAAI seller approval setting.</p>'
+    : (r.status!=="pending" && (!r.reviewed_at || !r.reviewed_by)
+      ? '<p class="notice">Review audit is incomplete: '+(!r.reviewed_at?'timestamp not recorded':'')+(!r.reviewed_at&&!r.reviewed_by?' · ':'')+(!r.reviewed_by?'reviewing administrator not recorded':'')+'. Historical reviewer details cannot be inferred.</p>'
+      : "");
    let actionMarkup="";
    if(r.status==="pending" && canReview){
     actionMarkup='<div class="actions"><button class="approve" onclick="reviewMarketplacePermission(\''+escapeHTML(r.id)+'\',\'approved\')">Approve '+escapeHTML(r.marketplace)+'</button><button class="reject" onclick="reviewMarketplacePermission(\''+escapeHTML(r.id)+'\',\'rejected\')">Reject '+escapeHTML(r.marketplace)+'</button></div>';
