@@ -948,7 +948,7 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}body{font-family:Inter,ui-sa
  <p id="productReportsStatus" class="muted" role="status" aria-live="polite">Reports load when this workspace opens.</p>
  <div class="table-responsive"><table class="admin-table"><thead><tr><th>Submitted</th><th>Listing</th><th>Reason</th><th>Details</th><th>Status</th><th>Admin review</th></tr></thead><tbody id="productReportsRows"><tr><td colspan="6">Open Product Reports to load reports.</td></tr></tbody></table></div>
 </section>
-<section class="panel" id="adminSettings"><h2>Administrator Settings</h2><p class="muted">Control how new seller applications are handled while you are away.</p><div class="record"><strong>Automatic Seller Approval</strong><p>When ON, new seller applications are approved automatically for the seller's selected marketplace. When OFF, applications wait for manual administrator review.</p><p id="automaticSellerApprovalStatus" role="status" aria-live="polite">Loading setting…</p><button class="primary" type="button" id="automaticSellerApprovalToggle" disabled>Loading…</button></div><div class="record"><strong>Administrator account</strong><p id="settingsAdminEmail">Not signed in</p><p>Authorization: <strong>Supabase Auth + is_novaai_admin() + existing administrator ID check</strong></p></div><button class="logout" type="button" id="settingsLogoutBtn">Sign Out</button></section>
+<section class="panel" id="adminSettings"><h2>Administrator Settings</h2><p class="muted">Control how new seller applications and product listings are handled while you are away.</p><div class="record"><strong>Automatic Seller Approval</strong><p>When ON, new seller applications are approved automatically for the seller's selected marketplace. When OFF, applications wait for manual administrator review.</p><p id="automaticSellerApprovalStatus" role="status" aria-live="polite">Loading setting…</p><button class="primary" type="button" id="automaticSellerApprovalToggle" disabled>Loading…</button></div><div class="record"><strong>Automatic Product Approval</strong><p>When ON, new complete product listings from approved sellers are automatically approved. Listings missing a name, valid price, description or product photo remain pending. Existing pending listings and edited listings still require manual review.</p><p id="automaticProductApprovalStatus" role="status" aria-live="polite">Loading setting…</p><button class="primary" type="button" id="automaticProductApprovalToggle" disabled>Loading…</button></div><div class="record"><strong>Administrator account</strong><p id="settingsAdminEmail">Not signed in</p><p>Authorization: <strong>Supabase Auth + is_novaai_admin() + existing administrator ID check</strong></p></div><button class="logout" type="button" id="settingsLogoutBtn">Sign Out</button></section>
 
     <section class="panel" id="supportManagement">
       <h2>Support Management</h2>
@@ -1077,6 +1077,7 @@ async function checkAdmin(user) {
         loadOperationalOrderData(),
         loadMarketplacePermissions(),
         loadAutomaticSellerApproval(),
+        loadAutomaticProductApproval(),
         loadSellerLocationReviews(),
         loadProductReports()
       ]);
@@ -2644,6 +2645,52 @@ async function toggleAutomaticSellerApproval(){
   await loadAutomaticSellerApproval();
  }finally{button.disabled=false;}
 }
+let automaticProductApprovalEnabled = false;
+async function loadAutomaticProductApproval(){
+ if(!currentAdmin)return;
+ const status=document.getElementById("automaticProductApprovalStatus");
+ const button=document.getElementById("automaticProductApprovalToggle");
+ if(!status||!button)return;
+ status.textContent="Loading automatic product approval setting…";
+ button.disabled=true;
+ try{
+  const {data,error}=await sb.from("platform_settings").select("value").eq("key","automatic_product_approval").maybeSingle();
+  if(error)throw error;
+  automaticProductApprovalEnabled=Number(data?.value||0)>=1;
+  status.textContent=automaticProductApprovalEnabled
+   ?"🟢 ON — new complete product listings are automatically approved."
+   :"🔴 OFF — new product listings wait for manual review.";
+  button.textContent=automaticProductApprovalEnabled?"Turn OFF":"Turn ON";
+  button.disabled=false;
+ }catch(error){
+  status.textContent="Could not read setting: "+(error?.message||"Unknown error");
+  button.textContent="Retry";
+  button.disabled=false;
+ }
+}
+async function toggleAutomaticProductApproval(){
+ if(!currentAdmin)return;
+ const button=document.getElementById("automaticProductApprovalToggle");
+ const status=document.getElementById("automaticProductApprovalStatus");
+ const next=!automaticProductApprovalEnabled;
+ if(!window.confirm("Turn automatic product approval "+(next?"ON":"OFF")+"? "+(next?"New complete listings from approved sellers will be approved automatically.":"New product listings will wait for manual review.")))return;
+ button.disabled=true;
+ status.textContent="Saving automatic product approval setting…";
+ try{
+  const {error}=await sb.from("platform_settings").upsert({
+   key:"automatic_product_approval",value:next?1:0,updated_at:new Date().toISOString()
+  },{onConflict:"key"});
+  if(error)throw error;
+  automaticProductApprovalEnabled=next;
+  status.textContent=next
+   ?"🟢 ON — new complete product listings are automatically approved."
+   :"🔴 OFF — new product listings wait for manual review.";
+  button.textContent=next?"Turn OFF":"Turn ON";
+ }catch(error){
+  status.textContent="Could not save setting: "+(error?.message||"Unknown error");
+  await loadAutomaticProductApproval();
+ }finally{button.disabled=false;}
+}
 function updateAdminOverview(){const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v);};set("overviewOrderCount",allAdminOrders.length);set("overviewSellerCount",document.querySelectorAll("#marketplacePermissionRecords .record").length);set("overviewCampaignCount",adCampaignRows.length);set("overviewAdImpressions",adCampaignRows.reduce((n,c)=>n+Number(c.impression_count||0),0).toLocaleString());set("reportProductCount",allProducts.length);set("reportOrderCount",allAdminOrders.length);set("reportFulfilmentCount",allAdminFulfillments.length);set("reportAdClicks",adCampaignRows.reduce((n,c)=>n+Number(c.click_count||0),0).toLocaleString());set("settingsAdminEmail",currentAdmin?.email||"Not signed in");}
 
 document.getElementById("adminLoginForm").addEventListener("submit", (event) => {
@@ -2668,6 +2715,7 @@ document.getElementById("orderStatusFilter").addEventListener("change",renderOpe
 document.getElementById("refreshOrdersBtn").onclick = loadOperationalOrderData;
 document.getElementById("refreshMarketplacePermissions").onclick = loadMarketplacePermissions;
 document.getElementById("automaticSellerApprovalToggle")?.addEventListener("click",toggleAutomaticSellerApproval);
+document.getElementById("automaticProductApprovalToggle")?.addEventListener("click",toggleAutomaticProductApproval);
 document.getElementById("refreshSellerLocationReviews").onclick = loadSellerLocationReviews;
 document.getElementById("adCampaignForm").addEventListener("submit",saveAdCampaign);
 document.getElementById("resetAdCampaignBtn").onclick=resetAdCampaignForm;
