@@ -1755,9 +1755,13 @@ function toast(s){let t=document.getElementById("toast");t.textContent=s;t.class
 async function loadShared() {
 try {
 
-    const productQuery=sb.from("Products").select("id,name,description,price,category,image_url,images,product_video_url,seller_name,seller_id,status,created_at").eq("status","approved").order("created_at",{ascending:false});
+    // Load the product catalogue and approved stores first. Public-location data is optional
+    // and must never hold the Shop catalogue behind a separate request.
     const [productResult, storeResult] = await Promise.all([
-      Promise.resolve(productQuery),
+      sb.from("Products")
+        .select("id,name,description,price,category,image_url,images,product_video_url,seller_name,seller_id,status,created_at")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false }),
       sb.from("seller_stores")
         .select("user_id,store_name,store_slug,description,status")
         .eq("status", "approved")
@@ -1768,8 +1772,6 @@ try {
     if (productError) throw productError;
     if (storeError) throw storeError;
     let publicLocations=Object.create(null);
-    const publicLocationResult=await sb.from("seller_public_locations").select("user_id,province,city,suburb").in("user_id",(approvedStores||[]).map(store=>store.user_id)).eq("public_location_enabled",true).eq("approval_status","approved");
-    if(!publicLocationResult.error)(publicLocationResult.data||[]).forEach(row=>{publicLocations[String(row.user_id)]=[row.suburb,row.city,row.province].filter(Boolean).join(", ");});
 
     sellerStoresById=Object.create(null);
     (approvedStores||[]).forEach(store=>{sellerStoresById[String(store.user_id)]=store;});
@@ -1812,6 +1814,26 @@ try {
 
     render();
     renderCart();
+
+    // Enrich product cards with optional public seller locations after the catalogue is visible.
+    const locationIds=(approvedStores||[]).map(store=>store.user_id).filter(Boolean);
+    if(locationIds.length){
+      sb.from("seller_public_locations")
+        .select("user_id,province,city,suburb")
+        .in("user_id",locationIds)
+        .eq("public_location_enabled",true)
+        .eq("approval_status","approved")
+        .then(result=>{
+          if(result.error)return;
+          (result.data||[]).forEach(row=>{
+            publicLocations[String(row.user_id)]=[row.suburb,row.city,row.province].filter(Boolean).join(", ");
+          });
+          products=products.map(product=>({...product,publicLocation:publicLocations[String(product.sellerId)]||""}));
+          render();
+        })
+        .catch(error=>console.warn("Optional seller location lookup failed:",error));
+    }
+
     // Refresh saved products after the approved live catalogue has loaded.
     renderWishlist();
 
