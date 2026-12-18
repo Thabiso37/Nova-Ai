@@ -1775,8 +1775,10 @@ try {
 
     sellerStoresById=Object.create(null);
     (approvedStores||[]).forEach(store=>{sellerStoresById[String(store.user_id)]=store;});
+    // Normalize UUIDs before matching products to approved stores.
+    // This avoids a type/format mismatch silently hiding every approved product.
     const approvedSellerIds = new Set(
-      (approvedStores || []).map(store => store.user_id)
+      (approvedStores || []).map(store => String(store.user_id || "").toLowerCase())
     );
 
     // Only show approved products belonging to approved sellers
@@ -1784,7 +1786,7 @@ try {
       .filter(product =>
         product.status === "approved" &&
         product.seller_id &&
-        approvedSellerIds.has(product.seller_id) &&
+        approvedSellerIds.has(String(product.seller_id).toLowerCase()) &&
         product.name &&
         Number(product.price) > 0
       )
